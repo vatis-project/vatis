@@ -10,8 +10,14 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      native: ${{ steps.filter.outputs.native }}
-      dotnet: ${{ steps.filter.outputs.dotnet }}
+      native: ${{ steps.filter.outputs.native == 'true' &&
+        !contains(github.event.pull_request.title, '[skip ci]') &&
+        !contains(github.event.pull_request.body, '[skip ci]') &&
+        !contains(join(github.event.pull_request.labels.*.name, ','), 'skip ci') }}
+      dotnet: ${{ steps.filter.outputs.dotnet == 'true' &&
+        !contains(github.event.pull_request.title, '[skip ci]') &&
+        !contains(github.event.pull_request.body, '[skip ci]') &&
+        !contains(join(github.event.pull_request.labels.*.name, ','), 'skip ci') }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -43,7 +49,7 @@ jobs:
           check() {
             local name=$1 files
             shift
-            files=$(changed "$@" .github/workflows/build.yml)
+            files=$(changed "$@")
             if [ -n "$files" ]; then
               echo "$name=true"
               echo "$files"
@@ -57,13 +63,11 @@ jobs:
           check dotnet vATIS.Desktop vATIS.Desktop.Tests Vatsim.Network vATIS.slnx \
             ':(glob)**/*.props' ':(glob)**/*.targets' ':(glob)**/global.json'
 
+  # No job-level condition here: a skipped matrix job never reports the
+  # per-platform checks that branch protection requires. The steps skip instead.
   build:
     needs: changes
     runs-on: ${{ matrix.os }}
-    if: ${{ (needs.changes.outputs.native == 'true' || needs.changes.outputs.dotnet == 'true') &&
-        !contains(github.event.pull_request.title, '[skip ci]') && 
-        !contains(github.event.pull_request.body, '[skip ci]') && 
-        !contains(join(github.event.pull_request.labels.*.name, ','), 'skip ci') }}
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
@@ -124,10 +128,7 @@ jobs:
   test:
     needs: changes
     runs-on: ubuntu-latest
-    if: ${{ needs.changes.outputs.dotnet == 'true' &&
-        !contains(github.event.pull_request.title, '[skip ci]') &&
-        !contains(github.event.pull_request.body, '[skip ci]') &&
-        !contains(join(github.event.pull_request.labels.*.name, ','), 'skip ci') }}
+    if: needs.changes.outputs.dotnet == 'true'
 
     steps:
       - uses: actions/checkout@v5
