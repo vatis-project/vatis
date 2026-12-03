@@ -114,9 +114,24 @@ public interface IAppConfig
     public bool AutoFetchDatis { get; set; }
 
     /// <summary>
+    /// Gets or sets the UI scale as a percentage, from 100 to 300.
+    /// </summary>
+    public int UiScale { get; set; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether to suppress the release notes window after updating.
     /// </summary>
     public bool SuppressReleaseNotes { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the Record ATIS dialog shows the voice script instead of the text script.
+    /// </summary>
+    public bool RecordAtisShowVoiceScript { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the voice script shows numbers and letters as digits instead of words.
+    /// </summary>
+    public bool RecordAtisUseDigits { get; set; }
 
     /// <summary>
     /// Loads the configuration settings for the application.
