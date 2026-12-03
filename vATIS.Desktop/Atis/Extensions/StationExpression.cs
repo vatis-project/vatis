@@ -114,9 +114,12 @@ public sealed class StationExpression
         }
 
         var any = string.Join(" OR ", list);
-        return condition == StationCondition.WhenOnline ? any
-            : list.Length == 1 ? $"NOT {any}"
-            : $"NOT ({any})";
+        if (condition == StationCondition.WhenOnline)
+        {
+            return any;
+        }
+
+        return list.Length == 1 ? $"NOT {any}" : $"NOT ({any})";
     }
 
     /// <summary>

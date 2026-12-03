@@ -72,7 +72,11 @@ public class WavPackClipEditorViewModel : ReactiveObject
     /// </summary>
     public string Filter
     {
-        get => _filter;
+        get
+        {
+            return _filter;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _filter, value);
@@ -103,7 +107,11 @@ public class WavPackClipEditorViewModel : ReactiveObject
     /// </summary>
     public bool IsPlaying
     {
-        get => _isPlaying;
+        get
+        {
+            return _isPlaying;
+        }
+
         private set
         {
             this.RaiseAndSetIfChanged(ref _isPlaying, value);

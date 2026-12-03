@@ -71,7 +71,9 @@ public class PduRoundTripRemainingTests
         Assert.Equal("1234567", parsed.CID);
         Assert.Equal("sysuid", parsed.SysUID);
         Assert.Equal("0123abcd", parsed.InitialChallenge);
+#pragma warning disable CS0618 // checks the obsolete alias still matches
         Assert.Equal(parsed.InitialChallenge, parsed.InitialChallengeKey);
+#pragma warning restore CS0618
     }
 
     [Fact]

@@ -248,7 +248,11 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? TextScript
     {
-        get => _textScript;
+        get
+        {
+            return _textScript;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _textScript, value);
@@ -261,7 +265,11 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? VoiceScript
     {
-        get => _voiceScript;
+        get
+        {
+            return _voiceScript;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _voiceScript, value);
@@ -280,7 +288,11 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool ShowVoiceScript
     {
-        get => _showVoiceScript;
+        get
+        {
+            return _showVoiceScript;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _showVoiceScript, value);
@@ -303,7 +315,11 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool UseDigits
     {
-        get => _useDigits;
+        get
+        {
+            return _useDigits;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _useDigits, value);
@@ -348,7 +364,11 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool IsPlaybackActive
     {
-        get => _isPlaybackActive;
+        get
+        {
+            return _isPlaybackActive;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _isPlaybackActive, value);
@@ -361,7 +381,11 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool IsRecordingActive
     {
-        get => _isRecordingActive;
+        get
+        {
+            return _isRecordingActive;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _isRecordingActive, value);
@@ -607,7 +631,7 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
         var temp = new List<byte[]>();
         NativeAudio.StopRecording((data, dataSize) =>
         {
-            if (data == IntPtr.Zero)
+            if (data == nint.Zero)
                 return;
 
             var buffer = new byte[dataSize];

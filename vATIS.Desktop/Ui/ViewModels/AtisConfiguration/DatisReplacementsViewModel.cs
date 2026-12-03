@@ -114,7 +114,11 @@ public class DatisReplacementsViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string PrependAirportConditions
     {
-        get => _prependAirportConditions;
+        get
+        {
+            return _prependAirportConditions;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _prependAirportConditions, value);
@@ -130,7 +134,11 @@ public class DatisReplacementsViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string AppendAirportConditions
     {
-        get => _appendAirportConditions;
+        get
+        {
+            return _appendAirportConditions;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _appendAirportConditions, value);
@@ -146,7 +154,11 @@ public class DatisReplacementsViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string PrependNotams
     {
-        get => _prependNotams;
+        get
+        {
+            return _prependNotams;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _prependNotams, value);
@@ -162,7 +174,11 @@ public class DatisReplacementsViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string AppendNotams
     {
-        get => _appendNotams;
+        get
+        {
+            return _appendNotams;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _appendNotams, value);

@@ -59,7 +59,11 @@ public class SortPresetsDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public ObservableCollection<AtisPreset> Presets
     {
-        get => _presets;
+        get
+        {
+            return _presets;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _presets, value);

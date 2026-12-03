@@ -11,6 +11,9 @@ namespace Vatsim.Vatis.Profiles.Models;
 /// <summary>
 /// Represents metadata information for a convective cloud type, including a key, its spoken value and its text value.
 /// </summary>
+/// <param name="Key">The convective cloud type code.</param>
+/// <param name="Value">The wording used in the voice ATIS.</param>
+/// <param name="Text">The wording used in the text ATIS.</param>
 public record ConvectiveCloudTypeMeta(string Key, string Value, string Text = "") : ReactiveRecord
 {
     /// <inheritdoc />

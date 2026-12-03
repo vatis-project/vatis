@@ -11,6 +11,8 @@ namespace Vatsim.Vatis.Profiles.Models;
 /// <summary>
 /// Represents an editable text ATIS output for a METAR code (e.g. a visibility direction or RVR tendency).
 /// </summary>
+/// <param name="Key">The METAR code.</param>
+/// <param name="Text">The wording used in the text ATIS.</param>
 public record TextOverrideMeta(string Key, string Text) : ReactiveRecord
 {
     /// <inheritdoc />

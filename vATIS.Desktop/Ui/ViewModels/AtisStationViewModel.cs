@@ -485,10 +485,9 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
                 Dispatcher.UIThread.Post(() =>
                 {
                     // Validate ATIS letter to make sure it's within the configured code range.
-                    AtisLetter = sync.Dto.AtisLetter < AtisStation.CodeRange.Low ||
-                                 sync.Dto.AtisLetter > AtisStation.CodeRange.High
-                        ? AtisStation.CodeRange.Low
-                        : sync.Dto.AtisLetter;
+                    var isOutOfRange = sync.Dto.AtisLetter < AtisStation.CodeRange.Low ||
+                                       sync.Dto.AtisLetter > AtisStation.CodeRange.High;
+                    AtisLetter = isOutOfRange ? AtisStation.CodeRange.Low : sync.Dto.AtisLetter;
                     Wind = null;
                     Altimeter = null;
                     Metar = null;
@@ -682,7 +681,11 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
     /// </summary>
     public string? TextAtis
     {
-        get => AtisStation.TextAtis;
+        get
+        {
+            return AtisStation.TextAtis;
+        }
+
         set
         {
             if (AtisStation.TextAtis == value)
@@ -757,7 +760,11 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
     /// </summary>
     public string? Wind
     {
-        get => _wind;
+        get
+        {
+            return _wind;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _wind, value?.Trim());

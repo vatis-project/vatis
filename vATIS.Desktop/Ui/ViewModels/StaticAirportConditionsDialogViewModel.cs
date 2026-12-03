@@ -181,7 +181,11 @@ public class StaticAirportConditionsDialogViewModel : ReactiveViewModelBase, IDi
     /// </summary>
     public ObservableCollection<StaticDefinition> Definitions
     {
-        get => _definitions;
+        get
+        {
+            return _definitions;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _definitions, value);

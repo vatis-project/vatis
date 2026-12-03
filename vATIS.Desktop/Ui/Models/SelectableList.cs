@@ -24,7 +24,11 @@ public sealed class SelectableList<T> : ReactiveObject
     /// </summary>
     public IReadOnlyList<T> Items
     {
-        get => _items;
+        get
+        {
+            return _items;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _items, value);
@@ -38,7 +42,11 @@ public sealed class SelectableList<T> : ReactiveObject
     /// </summary>
     public int SelectedIndex
     {
-        get => _selectedIndex;
+        get
+        {
+            return _selectedIndex;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _selectedIndex, value);

@@ -28,10 +28,3 @@ public interface IWavPackService
     /// <returns>The clip count and the problems found (empty when valid).</returns>
     public (int ClipCount, IReadOnlyList<string> Problems) Validate(string packFolder);
 }
-
-/// <summary>
-/// The result of stitching a voice pack.
-/// </summary>
-/// <param name="Pcm">The PCM audio, or null if tokens were missing.</param>
-/// <param name="MissingTokens">Tokens in the text that have no clip in the pack.</param>
-public record WavPackResult(byte[]? Pcm, IReadOnlyList<string> MissingTokens);

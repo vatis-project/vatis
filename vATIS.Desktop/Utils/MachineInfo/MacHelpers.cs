@@ -52,7 +52,7 @@ internal static class MacHelpers
     /// <param name="cf">The reference to the Core Foundation object to release. This value must not be null.</param>
     /// <exception cref="System.ExecutionEngineException">Thrown if there is an issue with releasing the Core Foundation object.</exception>
     [DllImport(CoreFoundationLibraryName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern void CFRelease(IntPtr cf);
+    public static extern void CFRelease(nint cf);
 
     /// <summary>
     /// Creates a Core Foundation string object from a specified C-style string and encoding.
@@ -99,7 +99,7 @@ internal static class MacHelpers
     /// <exception cref="System.DllNotFoundException">Thrown if the IOKit library is not found on the system.</exception>
     /// <exception cref="System.EntryPointNotFoundException">Thrown if the method does not exist in the IOKit library.</exception>
     [DllImport(IoKitLibraryName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern uint IOServiceGetMatchingService(uint masterPort, IntPtr matching);
+    public static extern uint IOServiceGetMatchingService(uint masterPort, nint matching);
 
     /// <summary>
     /// Creates a matching dictionary that specifies an IOService to search for, based on the given name.
@@ -108,7 +108,7 @@ internal static class MacHelpers
     /// <returns>A pointer to a matching dictionary (CFDictionaryRef) for the specified service, or IntPtr.Zero if the operation fails.</returns>
     /// <exception cref="System.ArgumentNullException">Thrown if the <paramref name="name"/> parameter is null.</exception>
     [DllImport(IoKitLibraryName, CallingConvention = CallingConvention.Cdecl)]
-    public static extern IntPtr IOServiceMatching(string name);
+    public static extern nint IOServiceMatching(string name);
 
     /// <summary>
     /// Releases an IOKit object, decrementing its reference count.
@@ -124,7 +124,7 @@ internal static class MacHelpers
     internal class CfTypeRef : SafeHandle
     {
         private CfTypeRef()
-            : base(IntPtr.Zero, ownsHandle: true)
+            : base(nint.Zero, ownsHandle: true)
         {
         }
 
@@ -135,7 +135,7 @@ internal static class MacHelpers
         public static CfTypeRef None => new();
 
         /// <inheritdoc/>
-        public override bool IsInvalid => handle == IntPtr.Zero;
+        public override bool IsInvalid => handle == nint.Zero;
 
         /// <inheritdoc/>
         protected override bool ReleaseHandle()

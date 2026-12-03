@@ -59,7 +59,11 @@ public class SortAtisStationsDialogViewModel : ReactiveViewModelBase, IDisposabl
     /// </summary>
     public ObservableCollection<AtisStation> AtisStations
     {
-        get => _stations;
+        get
+        {
+            return _stations;
+        }
+
         set
         {
             Source.Items = value;

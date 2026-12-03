@@ -23,13 +23,13 @@ public class DewpointNode : BaseNode<Value>
     }
 
     /// <inheritdoc/>
-    public override string ParseTextVariables(Value value, string? format)
+    public override string ParseTextVariables(Value node, string? format)
     {
         if (format == null)
             return "";
 
         return SignedValueFormatter.Format(
-            format, "dewpoint", value.ActualValue, Station?.AtisFormat.Dewpoint.Format.Text.Suffix ?? string.Empty);
+            format, "dewpoint", node.ActualValue, Station?.AtisFormat.Dewpoint.Format.Text.Suffix ?? string.Empty);
     }
 
     /// <inheritdoc/>
