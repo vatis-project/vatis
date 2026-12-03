@@ -9,6 +9,7 @@
         xmlns:atis="using:Vatsim.Vatis.Atis"
         mc:Ignorable="d"
         x:Name="Window"
+        Design.DataContext="{x:Static vm:MiniWindowDesignData.ViewModel}"
         x:Class="Vatsim.Vatis.Ui.Windows.MiniWindow"
         PointerPressed="OnPointerPressed"
         DoubleTapped="OnDoubleTapped"
@@ -18,7 +19,7 @@
         SizeToContent="WidthAndHeight"
         Background="Transparent"
         TransparencyLevelHint="Transparent"
-        SystemDecorations="None"
+        WindowDecorations="None"
         CanResize="False"
         WindowStartupLocation="CenterScreen"
         Topmost="{Binding IsTopMost, DataType=vm:MiniWindowTopMostViewModel,

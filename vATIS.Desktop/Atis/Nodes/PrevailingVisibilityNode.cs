@@ -24,30 +24,30 @@ public class PrevailingVisibilityNode : BaseNode<Visibility>
     }
 
     /// <inheritdoc/>
-    public override string ParseTextVariables(Visibility value, string? format)
+    public override string ParseTextVariables(Visibility node, string? format)
     {
         ArgumentNullException.ThrowIfNull(Station);
 
         if (format == null)
             return "";
 
-        if (value.IsCavok)
+        if (node.IsCavok)
         {
             return Station.AtisFormat.Visibility.CavokText;
         }
 
-        if (value.PrevailingVisibility is { ActualUnit: Value.Unit.Meter } &&
-            !UsesRawText(value))
+        if (node.PrevailingVisibility is { ActualUnit: Value.Unit.Meter } &&
+            !UsesRawText(node))
         {
-            return Regex.Replace(format, "{visibility}", _ => FormatWithRules(value), RegexOptions.IgnoreCase);
+            return Regex.Replace(format, "{visibility}", _ => FormatWithRules(node), RegexOptions.IgnoreCase);
         }
 
-        if (value.RawValue != null)
+        if (node.RawValue != null)
         {
             // A directional minimum (e.g. "7000 4000E") already carries its units; drop a unit suffix in the template.
-            var pattern = value.MinimumVisibility != null ? "{visibility}M?" : "{visibility}";
-            var raw = value.RawValue;
-            if (!string.IsNullOrEmpty(value.MinimumVisibilityDirection))
+            var pattern = node.MinimumVisibility != null ? "{visibility}M?" : "{visibility}";
+            var raw = node.RawValue;
+            if (!string.IsNullOrEmpty(node.MinimumVisibilityDirection))
             {
                 var directionText = Station.AtisFormat.Visibility.DirectionText;
                 raw = Regex.Replace(

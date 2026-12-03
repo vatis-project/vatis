@@ -131,7 +131,11 @@ public class StaticDefinitionEditorDialogViewModel : ReactiveViewModelBase, IDis
     /// </summary>
     public string? OnlineCondition
     {
-        get => _onlineCondition;
+        get
+        {
+            return _onlineCondition;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _onlineCondition, value);
@@ -146,7 +150,11 @@ public class StaticDefinitionEditorDialogViewModel : ReactiveViewModelBase, IDis
     /// </summary>
     public string? OnlineConditionError
     {
-        get => _onlineConditionError;
+        get
+        {
+            return _onlineConditionError;
+        }
+
         private set
         {
             this.RaiseAndSetIfChanged(ref _onlineConditionError, value);
@@ -164,7 +172,11 @@ public class StaticDefinitionEditorDialogViewModel : ReactiveViewModelBase, IDis
     /// </summary>
     public string? WeatherCondition
     {
-        get => _weatherCondition;
+        get
+        {
+            return _weatherCondition;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _weatherCondition, value);
@@ -179,7 +191,11 @@ public class StaticDefinitionEditorDialogViewModel : ReactiveViewModelBase, IDis
     /// </summary>
     public string? WeatherConditionError
     {
-        get => _weatherConditionError;
+        get
+        {
+            return _weatherConditionError;
+        }
+
         private set
         {
             this.RaiseAndSetIfChanged(ref _weatherConditionError, value);

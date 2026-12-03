@@ -10,11 +10,11 @@
         x:Class="Vatsim.Vatis.Ui.Dialogs.NewAtisStationDialog"
         Title="NewAtisStationDialog"
 		x:Name="Window"
-		Width="375" d:DesignHeight="315"
+		Width="375"
 		WindowStartupLocation="CenterOwner"
 		CanResize="False"
 		ShowInTaskbar="False"
-		SystemDecorations="None"
+		WindowDecorations="None"
 		Height="620"
         TransparencyLevelHint="Transparent"
 		Background="Transparent">

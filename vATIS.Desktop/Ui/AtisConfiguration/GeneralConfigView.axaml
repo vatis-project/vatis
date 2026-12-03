@@ -8,7 +8,7 @@
              xmlns:wavpack="using:Vatsim.Vatis.Voice.WavPack"
              xmlns:converters="using:Vatsim.Vatis.Ui.Converters"
              xmlns:models="clr-namespace:Vatsim.Vatis.Profiles.Models"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             mc:Ignorable="d" d:DesignWidth="840" d:DesignHeight="640"
              x:Class="Vatsim.Vatis.Ui.AtisConfiguration.GeneralConfigView">
 	<UserControl.Resources>
         <converters:EnumToBoolConverter x:Key="EnumToBoolConverter"/>

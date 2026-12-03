@@ -108,7 +108,11 @@ public class VoicePacksDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public WavPackInfo? SelectedPack
     {
-        get => _selectedPack;
+        get
+        {
+            return _selectedPack;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _selectedPack, value);

@@ -9,6 +9,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -274,7 +275,7 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
             .Throttle(TimeSpan.FromSeconds(5))
             .DistinctUntilChanged()
             .WhereNotNull()
-            .ObserveOn(RxApp.MainThreadScheduler).Subscribe(_ =>
+            .ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ =>
             {
                 // Apply but don't save to profile
                 ApplyAirportConditionsCommand.Execute(false).Subscribe();
@@ -285,7 +286,7 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
             .Throttle(TimeSpan.FromSeconds(5))
             .DistinctUntilChanged()
             .WhereNotNull()
-            .ObserveOn(RxApp.MainThreadScheduler).Subscribe(_ =>
+            .ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ =>
             {
                 // Apply but don't save to profile
                 ApplyNotamsCommand.Execute(false).Subscribe();
@@ -484,10 +485,9 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
                 Dispatcher.UIThread.Post(() =>
                 {
                     // Validate ATIS letter to make sure it's within the configured code range.
-                    AtisLetter = sync.Dto.AtisLetter < AtisStation.CodeRange.Low ||
-                                 sync.Dto.AtisLetter > AtisStation.CodeRange.High
-                        ? AtisStation.CodeRange.Low
-                        : sync.Dto.AtisLetter;
+                    var isOutOfRange = sync.Dto.AtisLetter < AtisStation.CodeRange.Low ||
+                                       sync.Dto.AtisLetter > AtisStation.CodeRange.High;
+                    AtisLetter = isOutOfRange ? AtisStation.CodeRange.Low : sync.Dto.AtisLetter;
                     Wind = null;
                     Altimeter = null;
                     Metar = null;
@@ -557,6 +557,18 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
             .Concat()
             .Subscribe(_ => { }, ex => Log.Error(ex, "Error in HandleNetworkStatusChanged"));
     }
+
+#pragma warning disable CS8618 // The services are never used by the XAML previewer.
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AtisStationViewModel"/> class without any services,
+    /// for example data in the XAML previewer.
+    /// </summary>
+    /// <param name="station">The example ATIS station.</param>
+    internal AtisStationViewModel(AtisStation station)
+    {
+        AtisStation = station;
+    }
+#pragma warning restore CS8618
 
     /// <summary>
     /// Gets or sets the collection of read-only airport condition text segments.
@@ -681,7 +693,11 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
     /// </summary>
     public string? TextAtis
     {
-        get => AtisStation.TextAtis;
+        get
+        {
+            return AtisStation.TextAtis;
+        }
+
         set
         {
             if (AtisStation.TextAtis == value)
@@ -756,7 +772,11 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
     /// </summary>
     public string? Wind
     {
-        get => _wind;
+        get
+        {
+            return _wind;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _wind, value?.Trim());

@@ -93,12 +93,12 @@ public class Downloader : IDownloader
     }
 
     /// <inheritdoc />
-    public async Task<HttpResponseMessage> PostJsonResponse(string url, string content, string? jwtToken = null,
+    public async Task<HttpResponseMessage> PostJsonResponse(string url, string jsonContent, string? jwtToken = null,
         CancellationToken? cancellationToken = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, url)
         {
-            Content = new StringContent(content, Encoding.UTF8, "application/json")
+            Content = new StringContent(jsonContent, Encoding.UTF8, "application/json")
         };
 
         if (!string.IsNullOrEmpty(jwtToken))
@@ -110,12 +110,12 @@ public class Downloader : IDownloader
     }
 
     /// <inheritdoc />
-    public async Task PostJson(string url, string content, string? jwtToken = null,
+    public async Task PostJson(string url, string jsonContent, string? jwtToken = null,
         CancellationToken? cancellationToken = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, url)
         {
-            Content = new StringContent(content, Encoding.UTF8, "application/json")
+            Content = new StringContent(jsonContent, Encoding.UTF8, "application/json")
         };
 
         if (!string.IsNullOrEmpty(jwtToken))

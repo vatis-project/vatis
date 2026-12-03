@@ -207,7 +207,11 @@ public class SandboxViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
     /// </summary>
     public AtisPreset? SelectedPreset
     {
-        get => _selectedPreset;
+        get
+        {
+            return _selectedPreset;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _selectedPreset, value);

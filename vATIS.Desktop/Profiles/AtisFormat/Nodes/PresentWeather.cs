@@ -463,7 +463,11 @@ public class PresentWeather : BaseFormat
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Dictionary<string, string>? LegacyWeatherTypes
     {
-        get => null;
+        get
+        {
+            return null;
+        }
+
         set
         {
             if (value != null)
@@ -484,7 +488,11 @@ public class PresentWeather : BaseFormat
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Dictionary<string, string>? LegacyWeatherDescriptors
     {
-        get => null;
+        get
+        {
+            return null;
+        }
+
         set
         {
             if (value != null)

@@ -179,7 +179,11 @@ public class SettingsDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool AutoFetchDatis
     {
-        get => _autoFetchDatis;
+        get
+        {
+            return _autoFetchDatis;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _autoFetchDatis, value);

@@ -25,7 +25,7 @@ public class RecentWeatherNode : BaseNode<WeatherPhenomenon>
     }
 
     /// <inheritdoc/>
-    public override string ParseTextVariables(WeatherPhenomenon value, string? format)
+    public override string ParseTextVariables(WeatherPhenomenon node, string? format)
     {
         throw new NotImplementedException();
     }

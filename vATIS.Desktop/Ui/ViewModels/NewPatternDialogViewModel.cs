@@ -110,7 +110,11 @@ public class NewPatternDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? SampleText
     {
-        get => _sampleText;
+        get
+        {
+            return _sampleText;
+        }
+
         set
         {
             // Typing a sample stops it being replaced from the pattern; clearing the box resumes that.

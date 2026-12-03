@@ -49,7 +49,7 @@ public class TrendNode : BaseNode<TrendForecast>
     }
 
     /// <inheritdoc/>
-    public override string ParseTextVariables(TrendForecast value, string? format)
+    public override string ParseTextVariables(TrendForecast node, string? format)
     {
         throw new NotImplementedException();
     }
