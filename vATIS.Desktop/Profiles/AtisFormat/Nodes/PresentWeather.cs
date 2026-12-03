@@ -13,7 +13,7 @@ namespace Vatsim.Vatis.Profiles.AtisFormat.Nodes;
 /// <summary>
 /// Represents the present weather component of the ATIS format.
 /// </summary>
-public class PresentWeather : BaseFormat
+public class PresentWeather : BaseFormat, IJsonOnDeserialized
 {
     private static readonly Dictionary<string, string> s_defaultWeatherDescriptors = new()
     {
@@ -495,6 +495,14 @@ public class PresentWeather : BaseFormat
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Adds the default weather types that a profile leaves out.
+    /// </summary>
+    void IJsonOnDeserialized.OnDeserialized()
+    {
+        EnsureDefaultWeatherTypes();
     }
 
     /// <summary>
