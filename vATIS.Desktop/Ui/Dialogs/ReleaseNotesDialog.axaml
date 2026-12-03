@@ -17,6 +17,23 @@
         WindowDecorations="None"
         TransparencyLevelHint="Transparent"
         Background="Transparent">
+    <!-- Example notes for the XAML previewer. -->
+    <Design.DataContext>
+        <vm:ReleaseNotesDialogViewModel>
+            <vm:ReleaseNotesDialogViewModel.ReleaseNotes>
+                <x:String xml:space="preserve">## v1.2.3
+### Added
+- Example of a short added entry.
+- Example of a longer added entry that wraps onto a second line, with an inline `[VARIABLE]` and a code sample (e.g., `RMK EXAMPLE 1234`).
+### Changed
+- Example of a changed entry that is long enough to wrap onto a second line in the preview window.
+### Fixed
+- Example of a short fixed entry.
+- Example of a longer fixed entry that wraps onto a second line so the spacing between wrapped entries can be checked.
+- Example of an entry with a `--command-line-option` in it.</x:String>
+            </vm:ReleaseNotesDialogViewModel.ReleaseNotes>
+        </vm:ReleaseNotesDialogViewModel>
+    </Design.DataContext>
     <Window.Styles>
         <Style Selector="ctxt|CTextBlock.ReleaseNote">
             <Setter Property="FontSize" Value="{DynamicResource UiFontSize}"/>

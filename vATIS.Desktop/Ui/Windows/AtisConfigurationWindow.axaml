@@ -4,7 +4,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:Vatsim.Vatis.Ui.ViewModels"
         xmlns:views="using:Vatsim.Vatis.Ui.AtisConfiguration"
-        mc:Ignorable="d" d:DesignWidth="1050" d:DesignHeight="600"
+        mc:Ignorable="d"
         x:Class="Vatsim.Vatis.Ui.Windows.AtisConfigurationWindow"
 		x:Name="Window"
         x:DataType="vm:AtisConfigurationWindowViewModel"
@@ -129,39 +129,7 @@
 		<Style Selector="TabControl /template/ ContentPresenter#PART_SelectedContentHost">
 			<Setter Property="Padding" Value="-9,8,0,0"/>
 		</Style>
-		<Style Selector="TabItem">
-			<Setter Property="FontSize" Value="{DynamicResource UiFontSize}"/>
-			<Setter Property="Padding" Value="8,4"/>
-			<Setter Property="Margin" Value="3,0" />
-			<Setter Property="MinHeight" Value="0"/>
-			<Setter Property="CornerRadius" Value="4"/>
-			<Setter Property="BorderBrush" Value="#646464"/>
-			<Setter Property="BorderThickness" Value="1"/>
-			<Style Selector="^:selected">
-				<Setter Property="Background" Value="#0C548D" />
-				<Setter Property="BorderThickness" Value="1"/>
-				<Setter Property="BorderBrush" Value="#0666B2"/>
-			</Style>
-			<Style Selector="^:selected:disabled">
-				<Setter Property="BorderThickness" Value="1"/>
-				<Setter Property="BorderBrush" Value="#646464"/>
-			</Style>
-			<Style Selector="^:pointerover /template/ Border#PART_LayoutRoot">
-				<Setter Property="Background" Value="#1E1E1E" />
-				<Setter Property="TextElement.Foreground" Value="White"/>
-			</Style>
-			<Style Selector="^:selected:pointerover /template/ Border#PART_LayoutRoot">
-				<Setter Property="Background" Value="#0C548D" />
-				<Setter Property="TextElement.Foreground" Value="White" />
-			</Style>
-			<Style Selector="^:selected:pressed /template/ Border#PART_LayoutRoot">
-				<Setter Property="Background" Value="#036EC4" />
-				<Setter Property="TextElement.Foreground" Value="White" />
-			</Style>
-			<Style Selector="^:selected /template/ Border#PART_SelectedPipe">
-				<Setter Property="IsVisible" Value="false"/>
-			</Style>
-		</Style>
+		<StyleInclude Source="/Ui/Styles/ConfigTabStyles.axaml"/>
 		<Style Selector="ListBoxItem:selected /template/ ContentPresenter">
 			<Setter Property="Background" Value="#0666B2"/>
 		</Style>

@@ -15,6 +15,10 @@
 	Icon="/Assets/MainIcon.ico" 
 	Background="Transparent" 
 	WindowStartupLocation="CenterScreen">
+	<!-- Example status for the XAML previewer. -->
+	<Design.DataContext>
+		<vm:StartupWindowViewModel Status="Checking for new navigation data..."/>
+	</Design.DataContext>
 	<Border Background="#323232" BorderBrush="Black" BorderThickness="1" CornerRadius="5">
 		<StackPanel VerticalAlignment="Center" HorizontalAlignment="Stretch" Spacing="10">
 			<TextBlock FontSize="32" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Stretch" TextAlignment="Center" Text="vATIS" />

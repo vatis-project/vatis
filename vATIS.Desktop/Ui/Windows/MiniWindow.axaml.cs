@@ -54,6 +54,10 @@ public partial class MiniWindow : ReactiveWindow<MiniWindowViewModel>, ICloseabl
     {
         base.OnLoaded(e);
 
+        // There is no saved position to work with in the XAML previewer.
+        if (Design.IsDesignMode)
+            return;
+
         PositionChanged += OnPositionChanged;
 
         ViewModel?.RestorePosition(this);

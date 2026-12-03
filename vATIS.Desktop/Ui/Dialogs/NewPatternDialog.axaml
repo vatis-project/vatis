@@ -4,7 +4,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:Vatsim.Vatis.Ui.ViewModels"
         xmlns:behaviors="using:Vatsim.Vatis.Ui.Behaviors"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d"
         x:Class="Vatsim.Vatis.Ui.Dialogs.NewPatternDialog"
         Title="NewPatternDialog"
         x:Name="Window"

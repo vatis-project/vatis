@@ -35,6 +35,11 @@
             <Setter Property="IsVisible" Value="False" />
         </Style>
 
+        <!-- The corner between the two bars would stand out as a square without the tracks behind it. -->
+        <Style Selector="^ Panel#PART_ScrollBarsSeparator">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
         <Style Selector="^ Grid#Root">
             <Setter Property="Margin" Value="8" />
         </Style>

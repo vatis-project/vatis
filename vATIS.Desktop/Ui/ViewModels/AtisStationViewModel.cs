@@ -558,6 +558,18 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
             .Subscribe(_ => { }, ex => Log.Error(ex, "Error in HandleNetworkStatusChanged"));
     }
 
+#pragma warning disable CS8618 // The services are never used by the XAML previewer.
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AtisStationViewModel"/> class without any services,
+    /// for example data in the XAML previewer.
+    /// </summary>
+    /// <param name="station">The example ATIS station.</param>
+    internal AtisStationViewModel(AtisStation station)
+    {
+        AtisStation = station;
+    }
+#pragma warning restore CS8618
+
     /// <summary>
     /// Gets or sets the collection of read-only airport condition text segments.
     /// </summary>

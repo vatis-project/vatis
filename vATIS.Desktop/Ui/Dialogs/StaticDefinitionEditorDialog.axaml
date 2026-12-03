@@ -9,7 +9,7 @@
         x:Class="Vatsim.Vatis.Ui.Dialogs.StaticDefinitionEditorDialog"
         Title="StaticDefinitionEditorDialog"
         x:Name="Window"
-        Width="700" d:DesignHeight="325"
+        Width="700"
         SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         CanResize="False"

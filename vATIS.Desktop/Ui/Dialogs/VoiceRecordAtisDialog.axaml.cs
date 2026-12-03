@@ -45,7 +45,12 @@ public partial class VoiceRecordAtisDialog : ReactiveWindow<VoiceRecordAtisDialo
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
-        ViewModel!.DialogOwner = this;
+
+        // The view model is missing in the IDE previewer.
+        if (ViewModel != null)
+        {
+            ViewModel.DialogOwner = this;
+        }
     }
 
     /// <summary>

@@ -11,6 +11,7 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Vatsim.Vatis.Ui.AtisConfiguration.PresetsView">
     <UserControl.Styles>
+        <StyleInclude Source="/Ui/Styles/ConfigTabStyles.axaml"/>
         <!-- Hide the sub-tab strip when only the Template sub-tab is available. -->
         <!-- The tab control pads its content by itself, so the content is lined up with the controls above here. -->
         <Style Selector="TabControl.PresetPages /template/ ContentPresenter#PART_SelectedContentHost">
