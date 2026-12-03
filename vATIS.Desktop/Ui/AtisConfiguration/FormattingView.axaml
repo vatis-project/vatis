@@ -82,7 +82,7 @@
 				</DataTemplate>
 			</ComboBox.ItemTemplate>
 		</ComboBox>
-		<WrapPanel Grid.Row="1" Orientation="Horizontal" ItemSpacing="10" LineSpacing="6" Margin="0,0,0,10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Wind'}">
+		<WrapPanel Grid.Row="1" Orientation="Horizontal" ItemSpacing="10" LineSpacing="6" Margin="0,0,0,10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Wind', FallbackValue=False}">
                     <CheckBox x:Name="SpeakWindSpeedGroupFormat" IsChecked="{Binding SpeakWindSpeedGroupFormat, DataType=vm:FormattingViewModel}" Theme="{StaticResource CheckBox}">Speak wind speed in group format</CheckBox>
                     <CheckBox IsEnabled="{Binding !#SpeakWindSpeedGroupFormat.IsChecked}" IsChecked="{Binding SpeakWindSpeedLeadingZero, DataType=vm:FormattingViewModel}" Theme="{StaticResource CheckBox}">Speak wind speed leading zero</CheckBox>
 			<StackPanel Orientation="Horizontal" Spacing="10">
@@ -94,7 +94,7 @@
 				</TextBox>
 			</StackPanel>
 		</WrapPanel>
-		<ScrollViewer Grid.Row="2" Margin="0,0,0,-1" ZIndex="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding HasFormattingPages, DataType=vm:FormattingViewModel}">
+		<ScrollViewer Grid.Row="2" Margin="0,0,0,-1" ZIndex="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding HasFormattingPages, DataType=vm:FormattingViewModel, FallbackValue=False}">
 			<ListBox Classes="PageTabs" Background="Transparent" BorderThickness="0" Padding="0" SelectionMode="Single" ItemsSource="{Binding FormattingPages, DataType=vm:FormattingViewModel}" SelectedItem="{Binding SelectedFormattingPageItem, DataType=vm:FormattingViewModel}">
 				<ListBox.ItemsPanel>
 					<ItemsPanelTemplate>
@@ -111,7 +111,8 @@
 		<Border Grid.Row="3" Name="PartFormattingBorder" Classes.HasTabs="{Binding HasFormattingPages, DataType=vm:FormattingViewModel}" Background="#1E1E1E" BorderBrush="#646464" BorderThickness="1" Padding="10">
 			<Grid>
 			<!--Observation Time-->
-			<Grid RowDefinitions="Auto,*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Observation Time'}">
+			<!-- Without a view model, as in the XAML previewer, only this section is shown so the others do not stack on top of it. -->
+			<Grid RowDefinitions="Auto,*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Observation Time', FallbackValue=True}">
 				<StackPanel Grid.Row="0" Orientation="Vertical" Spacing="5">
 					<TextBlock Text="Routine Observation Time:" VerticalAlignment="Center" ToolTip.Tip="The routine observation time (minutes) of this METAR station. For example, if the METAR is normally updated at 53 minutes past the hour, enter 53. If the METAR has multiple routine observation times, enter the intervals separated by a comma (e.g. 15, 45)"/>
 					<TextBox FontFamily="{StaticResource Monospace}" Text="{Binding RoutineObservationTime, DataType=vm:FormattingViewModel}" MinWidth="150" Theme="{StaticResource DarkTextBox}">
@@ -179,7 +180,7 @@
 				</groupBox:GroupBoxControl>
 			</Grid>
 			<!--Wind-->
-			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Wind'}">
+			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Wind', FallbackValue=False}">
 				<TabControl Grid.Row="0" Classes="Pages" SelectedIndex="{Binding SelectedFormattingPage, DataType=vm:FormattingViewModel, Mode=OneWay}">
 					<TabItem Header="Standard">
 						<groupBox:GroupBoxControl Theme="{StaticResource GroupBoxSection}">
@@ -508,7 +509,7 @@
 				</TabControl>
 			</Grid>
 			<!--Visibility-->
-			<Grid IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Visibility'}">
+			<Grid IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Visibility', FallbackValue=False}">
 				<TabControl Classes="Pages" SelectedIndex="{Binding SelectedFormattingPage, DataType=vm:FormattingViewModel, Mode=OneWay}">
 					<TabItem Header="Template">
 						<groupBox:GroupBoxControl Theme="{StaticResource GroupBoxSection}">
@@ -626,7 +627,7 @@
 				</TabControl>
 			</Grid>
             <!--Runway Visual Range-->
-			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Runway Visual Range'}">
+			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Runway Visual Range', FallbackValue=False}">
 				<TabControl Grid.Row="0" Classes="Pages" SelectedIndex="{Binding SelectedFormattingPage, DataType=vm:FormattingViewModel, Mode=OneWay}">
 					<TabItem Header="Voice">
 						<ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -686,7 +687,7 @@
 				</TabControl>
 			</Grid>
 			<!--Weather-->
-			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Weather'}">
+			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Weather', FallbackValue=False}">
 				<TabControl Grid.Row="0" Classes="Pages" SelectedIndex="{Binding SelectedFormattingPage, DataType=vm:FormattingViewModel, Mode=OneWay}">
 					<TabItem Header="Template">
 						<groupBox:GroupBoxControl Theme="{StaticResource GroupBoxSection}">
@@ -771,7 +772,7 @@
 				</TabControl>
 			</Grid>
 			<!--Clouds-->
-			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Clouds'}">
+			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Clouds', FallbackValue=False}">
 				<TabControl Grid.Row="0" Classes="Pages" SelectedIndex="{Binding SelectedFormattingPage, DataType=vm:FormattingViewModel, Mode=OneWay}">
 					<TabItem Header="Template">
 						<Grid>
@@ -1002,7 +1003,7 @@
 				</TabControl>
 			</Grid>
 			<!--Temperature-->
-			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Temperature'}">
+			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Temperature', FallbackValue=False}">
 				<TabControl Grid.Row="0" Classes="Pages" SelectedIndex="{Binding SelectedFormattingPage, DataType=vm:FormattingViewModel, Mode=OneWay}">
 					<TabItem Header="Template">
 				<Grid RowDefinitions="Auto,*" RowSpacing="10">
@@ -1090,7 +1091,7 @@
 				</TabControl>
 			</Grid>
 			<!--Dewpoint-->
-			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Dewpoint'}">
+			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Dewpoint', FallbackValue=False}">
 				<TabControl Grid.Row="0" Classes="Pages" SelectedIndex="{Binding SelectedFormattingPage, DataType=vm:FormattingViewModel, Mode=OneWay}">
 					<TabItem Header="Template">
 				<Grid RowDefinitions="Auto,*" RowSpacing="10">
@@ -1178,7 +1179,7 @@
 				</TabControl>
 			</Grid>
 			<!--Altimeter-->
-			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Altimeter'}">
+			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Altimeter', FallbackValue=False}">
 				<TabControl Grid.Row="0" Classes="Pages" SelectedIndex="{Binding SelectedFormattingPage, DataType=vm:FormattingViewModel, Mode=OneWay}">
 					<TabItem Header="Template">
 				<groupBox:GroupBoxControl Theme="{StaticResource GroupBoxSection}">
@@ -1303,7 +1304,7 @@
 				</TabControl>
 			</Grid>
 			<!--Runway Condition-->
-			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Runway Condition'}">
+			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Runway Condition', FallbackValue=False}">
 				<TabControl Grid.Row="0" Classes="Pages" SelectedIndex="{Binding SelectedFormattingPage, DataType=vm:FormattingViewModel, Mode=OneWay}">
 					<TabItem Header="Template">
 						<Grid>
@@ -1387,7 +1388,7 @@
 				</TabControl>
 			</Grid>
             <!--Remark Wind-->
-            <Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Remark Wind'}">
+            <Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Remark Wind', FallbackValue=False}">
 				<Grid Grid.Row="0" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
 					<Grid RowDefinitions="Auto,Auto" Grid.Row="0">
 						<TextBlock Text="Text:" VerticalAlignment="Center"/>
@@ -1423,7 +1424,7 @@
 				</Grid>
 			</Grid>
             <!--Density Altitude-->
-            <Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Density Altitude'}">
+            <Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Density Altitude', FallbackValue=False}">
 				<Grid Grid.Row="0" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="16">
 					<Grid RowDefinitions="Auto,Auto" Grid.Row="0">
 						<TextBlock Text="Text:" VerticalAlignment="Center"/>
@@ -1470,7 +1471,7 @@
 				</Grid>
 			</Grid>
             <!--Automatic Observation-->
-            <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Automatic Observation'}">
+            <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Automatic Observation', FallbackValue=False}">
 				<TextBlock Grid.Row="0" TextWrapping="Wrap" Text="Used by the [AUTO] variable. Only output when the METAR is flagged AUTO."/>
 				<Grid RowDefinitions="Auto,Auto" Grid.Row="1">
 					<TextBlock Text="Text:" VerticalAlignment="Center"/>
@@ -1482,7 +1483,7 @@
 				</Grid>
 			</Grid>
             <!--Wind Shear-->
-			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Wind Shear'}">
+			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Wind Shear', FallbackValue=False}">
 				<Grid Grid.Row="0" RowDefinitions="Auto,Auto,Auto" RowSpacing="16">
 					<groupBox:GroupBoxControl Grid.Row="0" Header="Runway Specific" Theme="{StaticResource GroupBoxSection}">
 						<Grid RowDefinitions="Auto,Auto" RowSpacing="10">
@@ -1520,7 +1521,7 @@
 				</Grid>
 			</Grid>
             <!--Trend Forecast-->
-            <Grid RowDefinitions="Auto,Auto" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Trend Forecast'}">
+            <Grid RowDefinitions="Auto,Auto" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Trend Forecast', FallbackValue=False}">
                 <groupBox:GroupBoxControl Grid.Row="0" Header="Change Indicator" Theme="{StaticResource GroupBoxClassic}">
                     <StackPanel Orientation="Vertical" Spacing="10">
                         <Grid ColumnDefinitions="100,10,*,10,*">
@@ -1573,7 +1574,7 @@
                 </groupBox:GroupBoxControl>
             </Grid>
 			<!--Transition Level-->
-			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Transition Level'}">
+			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Transition Level', FallbackValue=False}">
 				<TabControl Grid.Row="0" Classes="Pages" SelectedIndex="{Binding SelectedFormattingPage, DataType=vm:FormattingViewModel, Mode=OneWay}">
 					<TabItem Header="Template">
 						<groupBox:GroupBoxControl Theme="{StaticResource GroupBoxSection}">
@@ -1631,7 +1632,7 @@
 				</TabControl>
 			</Grid>
 			<!--NOTAMs-->
-			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='NOTAMs'}">
+			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='NOTAMs', FallbackValue=False}">
 				<groupBox:GroupBoxControl Grid.Row="0" Theme="{StaticResource GroupBoxSection}">
 					<Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
 						<Grid RowDefinitions="Auto,Auto" Grid.Row="0">
@@ -1655,7 +1656,7 @@
 				</groupBox:GroupBoxControl>
 			</Grid>
 			<!--Closing Statement-->
-			<Grid RowDefinitions="Auto,*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Closing Statement'}">
+			<Grid RowDefinitions="Auto,*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Closing Statement', FallbackValue=False}">
 				<CheckBox Grid.Row="0" IsChecked="{Binding ClosingStatementAutoIncludeClosingStatement, DataType=vm:FormattingViewModel}" Theme="{StaticResource CheckBox}" ToolTip.Tip="If enabled, the closing statement will be automatically appended to the end of the ATIS without requiring the [CLOSING] variable in the ATIS preset template. This is useful if you want to customize the position of the closing statement in the ATIS.">Automatically include closing statement at the end of the ATIS</CheckBox>
 				<groupBox:GroupBoxControl Grid.Row="1" Theme="{StaticResource GroupBoxSection}">
 					<Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
