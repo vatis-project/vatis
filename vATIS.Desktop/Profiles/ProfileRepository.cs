@@ -132,6 +132,7 @@ public class ProfileRepository : IProfileRepository
         var (profile, json) = IsBundle(path) ? ReadBundle(path) : await Read(path);
         Log.Information($"Importing profile {profile.Name}");
         profile.Id = Guid.NewGuid().ToString();
+        ProfileMigrator.Migrate(profile);
         Save(profile, json);
         return profile;
     }
@@ -146,6 +147,7 @@ public class ProfileRepository : IProfileRepository
         }
 
         Log.Information($"Importing profile {profile.Name} ({profile.Id})");
+        ProfileMigrator.Migrate(profile);
         Save(profile, json);
         return profile;
     }
@@ -292,8 +294,7 @@ public class ProfileRepository : IProfileRepository
     private async Task<Profile> LoadAndMigrate(string path)
     {
         var profile = await Load(path);
-        EnsureLatestVersion(profile, out var wasUpdated);
-        if (wasUpdated)
+        if (ProfileMigrator.Migrate(profile))
         {
             Save(profile);
         }
@@ -351,6 +352,7 @@ public class ProfileRepository : IProfileRepository
                             }
 
                             PreserveVoicePacks(localProfile, updatedProfile);
+                            ProfileMigrator.Migrate(updatedProfile);
                             Delete(localProfile);
                             Save(updatedProfile, remoteProfileJson);
                         }
@@ -380,33 +382,5 @@ public class ProfileRepository : IProfileRepository
             Log.Information($"Creating Profiles folder {PathProvider.ProfilesFolderPath}");
             Directory.CreateDirectory(PathProvider.ProfilesFolderPath);
         }
-    }
-
-    private void EnsureLatestVersion(Profile profile, out bool wasUpdated)
-    {
-        wasUpdated = false;
-        if (profile.Version < 4)
-        {
-            UpdateTo4(profile);
-            wasUpdated = true;
-        }
-    }
-
-    private void UpdateTo4(Profile profile)
-    {
-        Log.Information($"Updating profile {profile.Name} to version 4");
-
-        if (profile.Stations != null)
-        {
-            foreach (var station in profile.Stations)
-            {
-                foreach (var preset in station.Presets)
-                {
-                    preset.ExternalGenerator?.MigrateUrl();
-                }
-            }
-        }
-
-        profile.Version = 4;
     }
 }

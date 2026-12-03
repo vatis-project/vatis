@@ -244,7 +244,7 @@ public sealed class ProfileRepositoryTests : IDisposable
     public async Task Save_DefaultsListedInFile_AreKept()
     {
         var (repository, _) = Create();
-        const string format = """{"surfaceWind":{"speakLeadingZero":false},"presentWeather":{"presentWeatherTypes":{"RA":{"text":"RA","spoken":"Rain"}}}}""";
+        const string format = """{"surfaceWind":{"speakLeadingZero":false},"presentWeather":{"presentWeatherTypes":{"RA":{"text":"RA","spoken":"rain"}}}}""";
         var profile = await LoadWritten(repository, $", \"atisFormat\": {format}");
 
         repository.Save(profile);
@@ -342,6 +342,27 @@ public sealed class ProfileRepositoryTests : IDisposable
         var exported = JsonNode.Parse(await File.ReadAllTextAsync(path))!["stations"]![0]!.AsObject();
         Assert.Equal(["id", "identifier", "name", "presets"], exported.Select(x => x.Key).Order());
         Assert.Equal(["name", "id"], exported["presets"]![0]!.AsObject().Select(x => x.Key));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Version4Profile_UpdatesFormerWeatherDefaults(bool import)
+    {
+        var (repository, _) = Create();
+        const string types = """{"DS":{"text":"DS","spoken":"Duststorm"},"RA":{"text":"RA","spoken":"Rain"},"DU":{"text":"DU","spoken":"Brown Stuff"}}""";
+        var id = Guid.NewGuid().ToString();
+        var json = MinimalProfile(id, $", \"atisFormat\": {{ \"presentWeather\": {{ \"presentWeatherTypes\": {types} }} }}")
+            .Replace($"\"version\": {Profile.CurrentVersion}", "\"version\": 4");
+        var path = import ? Path.Combine(_appDataPath, "import.json") : PathProvider.GetProfilePath(id);
+        await File.WriteAllTextAsync(path, json);
+
+        var profile = import ? await repository.Import(path) : (await repository.LoadById(id))!;
+
+        Assert.Equal(Profile.CurrentVersion, profile.Version);
+        Assert.Equal(
+            """{"presentWeather":{"presentWeatherTypes":{"DS":{"text":"DS","spoken":"dust storm"},"RA":{"text":"RA","spoken":"rain"},"DU":{"text":"DU","spoken":"Brown Stuff"}}}}""",
+            ReadFormat(profile.Id)!.ToJsonString());
     }
 
     private static JsonObject ReadStation(string id)

@@ -45,7 +45,7 @@ internal static class ProfileDefaults
 
             foreach (var station in Objects(Get(result, "stations")))
             {
-                StripStation(station, removeListed ? null : FindStation(source, station),
+                StripStation(station, removeListed ? null : FindStation(source, station), removeListed,
                     stationDefaults.DeepClone().AsObject());
             }
 
@@ -58,7 +58,7 @@ internal static class ProfileDefaults
         }
     }
 
-    private static void StripStation(JsonObject station, JsonObject? source, JsonObject defaults)
+    private static void StripStation(JsonObject station, JsonObject? source, bool removeListed, JsonObject defaults)
     {
         var context = SourceGenerationContext.NewDefault;
         var defaultFormat = defaults["atisFormat"]!;
@@ -78,6 +78,11 @@ internal static class ProfileDefaults
 
         if (format != null)
         {
+            if (removeListed)
+            {
+                MatchDefaultCapitalization(format, defaultFormat);
+            }
+
             var sourceFormat = Get(source, "atisFormat", out var listed) as JsonObject;
             StripUnit(format, defaultFormat, sourceFormat, context.AtisFormat);
             if (listed || format.Count > 0)
@@ -197,6 +202,26 @@ internal static class ProfileDefaults
         return defaultValue == null
             ? IsEmptyString(value)
             : JsonNode.DeepEquals(Comparable(value, defaultValue), defaultValue);
+    }
+
+    // Older profiles list the default weather types capitalized, which still counts as the default.
+    private static void MatchDefaultCapitalization(JsonObject format, JsonNode defaults)
+    {
+        if (Get(Get(format, "presentWeather"), "presentWeatherTypes") is not JsonObject types)
+        {
+            return;
+        }
+
+        var defaultTypes = Get(Get(defaults, "presentWeather"), "presentWeatherTypes");
+        foreach (var (key, value) in types.ToList())
+        {
+            var defaultValue = Get(defaultTypes, key);
+            if (defaultValue != null && string.Equals(value?.ToJsonString(), defaultValue.ToJsonString(),
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                types[key] = defaultValue.DeepClone();
+            }
+        }
     }
 
     private static void StripObject(JsonObject node, JsonNode? defaults, JsonObject? source)

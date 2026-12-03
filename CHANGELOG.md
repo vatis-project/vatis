@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 ### Added
+- Added default present weather types for `BC`, `BL`, `DR`, `FZ`, `GR`, `GS`, `IC`, `MI`, `PR`, `PY`, and `SH`.
 - Added a UI Scale setting in the user settings to scale the whole app from 100% to 300%.
 - Added a Words/Digits switch next to the Voice switch in the Record ATIS dialog to show numbers, runways and letters in the voice script as digits and letters (e.g., "wind 090 at 8" instead of "wind zero niner zero at eight"). It defaults to Digits. The Text/Voice and Words/Digits switches are remembered between openings and sessions.
 - Added a `[DENSITY_ALT]` variable and a Density Altitude formatting tab for non-FAA stations to read the density altitude from the METAR remarks (e.g., `RMK DENSITY ALT 1100FT`), with Default and Group styles and a suffix for the `{altitude}` value (e.g., "one thousand one hundred feet").
@@ -14,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Refreshed the look of buttons, checkboxes, radio buttons, drop-downs, and menus for a more consistent style.
 - Updated profiles to no longer fill in default settings when saved or imported, and to leave all default settings out when exported.
+- Updated the default present weather spoken values to lowercase, with new wording for `DS`, `DU`, `FC`, `PO` and `UP`, and updated existing profiles still using the old defaults.
 
 ### Fixed
 - Fixed the update flash on an ATIS published by another controller appearing a second time after it was acknowledged, when the new METAR and the new letter arrived separately.
