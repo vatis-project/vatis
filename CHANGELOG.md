@@ -8,10 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 ### Added
 - Added a `letterLink` station option to the profile file that keeps the departure and arrival ATIS letters for an airport a set number of letters apart (13 for A-Z by default, or a custom `offset`), so changing one also changes the other.
+- Added a UI Scale setting in the user settings to scale the whole app from 100% to 300%.
+- Added a Words/Digits switch next to the Voice switch in the Record ATIS dialog to show numbers, runways and letters in the voice script as digits and letters (e.g., "wind 090 at 8" instead of "wind zero niner zero at eight"). It defaults to Digits. The Text/Voice and Words/Digits switches are remembered between openings and sessions.
+- Added a `[DENSITY_ALT]` variable and a Density Altitude formatting tab for non-FAA stations to read the density altitude from the METAR remarks (e.g., `RMK DENSITY ALT 1100FT`), with Default and Group styles and a suffix for the `{altitude}` value (e.g., "one thousand one hundred feet").
+- Added "Record Airport Conditions..." and "Record NOTAMs..." items to their context menus on the ATIS view and in the sandbox. A recording is spliced into the voice ATIS in place of the text-to-speech or WAV voice pack audio for that section, is reused when the ATIS letter changes, and is discarded when the text changes or the station disconnects.
+
+### Changed
+- Refreshed the look of buttons, checkboxes, radio buttons, drop-downs, and menus for a more consistent style.
 
 ### Fixed
+- Fixed the update flash on an ATIS published by another controller appearing a second time after it was acknowledged, when the new METAR and the new letter arrived separately.
+- Fixed the mini window shifting left after restoring it from the main window when a voice ATIS recording indicator had appeared or cleared in the meantime.
 - Fixed the main window not having focus after double-clicking a profile to open it, which required clicking into it before the controls could be used.
 - Fixed the mini window ATIS tooltip being blank or showing an outdated ATIS after the ATIS letter changed.
+- Fixed `--import-profile` opening the session with an outdated profile when the imported file was older than the version at its update URL.
 
 ## v4.1.0-beta.23
 ### Added
