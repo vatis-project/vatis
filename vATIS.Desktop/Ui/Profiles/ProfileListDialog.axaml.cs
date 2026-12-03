@@ -5,12 +5,14 @@
 
 using System;
 using Avalonia.Controls;
+using Avalonia.Controls.Notifications;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.ReactiveUI;
 using Avalonia.Threading;
 using Vatsim.Vatis.Ui.Extensions;
 using Vatsim.Vatis.Ui.ViewModels;
+using WindowNotificationManager = Vatsim.Vatis.Ui.Controls.Notification.WindowNotificationManager;
 
 namespace Vatsim.Vatis.Ui.Profiles;
 
@@ -28,6 +30,7 @@ public partial class ProfileListDialog : ReactiveWindow<ProfileListViewModel>, I
         InitializeComponent();
 
         ViewModel = viewModel;
+        viewModel.NotificationManager = CreateNotificationManager();
         RestorePositionBeforeShow();
 
         Opened += OnOpened;
@@ -43,6 +46,18 @@ public partial class ProfileListDialog : ReactiveWindow<ProfileListViewModel>, I
     public ProfileListDialog()
     {
         InitializeComponent();
+    }
+
+    private WindowNotificationManager CreateNotificationManager()
+    {
+        var manager = new WindowNotificationManager(this)
+        {
+            MaxItems = 1, Position = NotificationPosition.BottomCenter
+        };
+
+        // This window is narrower than the default notification width.
+        manager.Resources["NotificationCardMinWidth"] = 240d;
+        return manager;
     }
 
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
