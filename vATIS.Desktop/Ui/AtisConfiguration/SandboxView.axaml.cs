@@ -9,7 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
 using Vatsim.Vatis.Ui.Common;
 using Vatsim.Vatis.Ui.ViewModels.AtisConfiguration;
 

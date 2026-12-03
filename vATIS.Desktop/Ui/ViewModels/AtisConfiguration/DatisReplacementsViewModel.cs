@@ -12,6 +12,7 @@ using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Avalonia.Threading;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 using Vatsim.Vatis.Profiles;
 using Vatsim.Vatis.Profiles.Models;
 using Vatsim.Vatis.Sessions;

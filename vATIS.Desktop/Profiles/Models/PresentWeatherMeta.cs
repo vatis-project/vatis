@@ -4,7 +4,7 @@
 // </copyright>
 
 using System;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace Vatsim.Vatis.Profiles.Models;
 

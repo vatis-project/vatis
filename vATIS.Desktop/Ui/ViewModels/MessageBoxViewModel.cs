@@ -8,6 +8,7 @@ using System.ComponentModel;
 using System.Reactive;
 using Avalonia.Controls;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 using Vatsim.Vatis.Ui.Dialogs.MessageBox;
 
 namespace Vatsim.Vatis.Ui.ViewModels;

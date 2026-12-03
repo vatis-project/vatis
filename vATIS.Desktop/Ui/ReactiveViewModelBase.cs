@@ -8,6 +8,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace Vatsim.Vatis.Ui;
 

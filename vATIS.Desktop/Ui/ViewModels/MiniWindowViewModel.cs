@@ -17,6 +17,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using DynamicData;
 using DynamicData.Binding;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 using Vatsim.Vatis.Atis;
 using Vatsim.Vatis.Networking;
 using Vatsim.Vatis.Profiles.Models;

@@ -6,6 +6,7 @@
 using System;
 using System.Reactive.Disposables;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 using Vatsim.Vatis.Events;
 using Vatsim.Vatis.Events.EventBus;
 

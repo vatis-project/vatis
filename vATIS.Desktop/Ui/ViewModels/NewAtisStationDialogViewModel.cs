@@ -6,6 +6,7 @@
 using System;
 using System.Reactive;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 using Vatsim.Vatis.Profiles.Models;
 using Vatsim.Vatis.Ui.Dialogs;
 

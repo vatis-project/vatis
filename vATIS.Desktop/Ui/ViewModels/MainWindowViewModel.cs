@@ -21,6 +21,7 @@ using Avalonia.Threading;
 using DynamicData;
 using DynamicData.Binding;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 using Serilog;
 using Vatsim.Vatis.Events;
 using Vatsim.Vatis.Events.EventBus;

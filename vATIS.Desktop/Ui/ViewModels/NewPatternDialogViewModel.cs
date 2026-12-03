@@ -6,6 +6,8 @@
 using System;
 using System.Reactive;
 using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Vatsim.Vatis.Atis;
 using Vatsim.Vatis.Ui.Dialogs;
 

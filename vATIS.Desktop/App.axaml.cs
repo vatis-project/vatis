@@ -21,6 +21,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 using Serilog;
 using Vatsim.Vatis.Config;
 using Vatsim.Vatis.Events;

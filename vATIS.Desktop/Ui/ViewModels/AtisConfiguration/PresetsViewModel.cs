@@ -21,6 +21,7 @@ using Avalonia.Input;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Editing;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 using Serilog;
 using Vatsim.Vatis.Atis;
 using Vatsim.Vatis.Atis.Extensions;

@@ -19,6 +19,8 @@ using Avalonia.Threading;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Document;
 using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Vatsim.Vatis.Atis.Extensions;
 using Vatsim.Vatis.Config;
 using Vatsim.Vatis.Ui.Common;

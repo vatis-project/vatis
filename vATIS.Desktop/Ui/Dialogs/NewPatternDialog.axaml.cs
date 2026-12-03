@@ -6,7 +6,7 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Xaml.Interactivity;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
 using Vatsim.Vatis.Ui.Behaviors;
 using Vatsim.Vatis.Ui.ViewModels;
 
