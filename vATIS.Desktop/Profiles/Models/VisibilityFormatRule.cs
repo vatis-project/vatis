@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 using Vatsim.Vatis.Atis.Extensions;
 
 namespace Vatsim.Vatis.Profiles.Models;

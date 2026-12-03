@@ -22,7 +22,9 @@ using Avalonia.Threading;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using ReactiveUI;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Serilog;
 using Vatsim.Vatis.Networking;
 using Vatsim.Vatis.Profiles.Models;
@@ -72,6 +74,9 @@ public partial class AtisStationView : ReactiveUserControl<AtisStationViewModel>
     {
         base.OnDataContextChanged(e);
 
+        if (ViewModel == null)
+            return;
+
         ViewModel.WhenAnyValue(x => x.IsAtisLetterInputMode).Subscribe(mode =>
         {
             if (mode)
@@ -93,31 +98,28 @@ public partial class AtisStationView : ReactiveUserControl<AtisStationViewModel>
             }
         });
 
-        if (ViewModel != null)
-        {
-            if (ViewModel.NetworkConnectionStatus == NetworkConnectionStatus.Observer)
-                return;
+        if (ViewModel.NetworkConnectionStatus == NetworkConnectionStatus.Observer)
+            return;
 
-            // Assign empty read-only section providers before setting new ones
-            AirportConditions.TextArea.ReadOnlySectionProvider = new TextSegmentReadOnlySectionProvider<TextSegment>([]);
-            NotamText.TextArea.ReadOnlySectionProvider = new TextSegmentReadOnlySectionProvider<TextSegment>([]);
+        // Assign empty read-only section providers before setting new ones
+        AirportConditions.TextArea.ReadOnlySectionProvider = new TextSegmentReadOnlySectionProvider<TextSegment>([]);
+        NotamText.TextArea.ReadOnlySectionProvider = new TextSegmentReadOnlySectionProvider<TextSegment>([]);
 
-            // Remove previous transformers
-            ReadOnlySegmentTransformer.RemoveFrom(AirportConditions.TextArea.TextView);
-            ReadOnlySegmentTransformer.RemoveFrom(NotamText.TextArea.TextView);
+        // Remove previous transformers
+        ReadOnlySegmentTransformer.RemoveFrom(AirportConditions.TextArea.TextView);
+        ReadOnlySegmentTransformer.RemoveFrom(NotamText.TextArea.TextView);
 
-            // Assign new read-only sections
-            AirportConditions.TextArea.ReadOnlySectionProvider =
-                new TextSegmentReadOnlySectionProvider<TextSegment>(ViewModel.ReadOnlyAirportConditions);
-            NotamText.TextArea.ReadOnlySectionProvider =
-                new TextSegmentReadOnlySectionProvider<TextSegment>(ViewModel.ReadOnlyNotams);
+        // Assign new read-only sections
+        AirportConditions.TextArea.ReadOnlySectionProvider =
+            new TextSegmentReadOnlySectionProvider<TextSegment>(ViewModel.ReadOnlyAirportConditions);
+        NotamText.TextArea.ReadOnlySectionProvider =
+            new TextSegmentReadOnlySectionProvider<TextSegment>(ViewModel.ReadOnlyNotams);
 
-            // Add new line transformers
-            AirportConditions.TextArea.TextView.LineTransformers.Add(
-                new ReadOnlySegmentTransformer(ViewModel.ReadOnlyAirportConditions));
-            NotamText.TextArea.TextView.LineTransformers.Add(
-                new ReadOnlySegmentTransformer(ViewModel.ReadOnlyNotams));
-        }
+        // Add new line transformers
+        AirportConditions.TextArea.TextView.LineTransformers.Add(
+            new ReadOnlySegmentTransformer(ViewModel.ReadOnlyAirportConditions));
+        NotamText.TextArea.TextView.LineTransformers.Add(
+            new ReadOnlySegmentTransformer(ViewModel.ReadOnlyNotams));
     }
 
     private static Button CreateMoveButton(string glyph, bool enabled, Action onClick)

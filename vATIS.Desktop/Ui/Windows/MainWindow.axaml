@@ -52,7 +52,7 @@
 				</controls:CustomTabControl.ItemContainerTheme>
 				<TabControl.ContentTemplate>
 					<DataTemplate DataType="{x:Type vm:AtisStationViewModel}">
-						<components:AtisStationView ViewModel="{Binding}" />
+						<components:AtisStationView />
 					</DataTemplate>
 				</TabControl.ContentTemplate>
 			</controls:CustomTabControl>

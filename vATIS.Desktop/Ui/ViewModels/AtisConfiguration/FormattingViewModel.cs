@@ -22,6 +22,7 @@ using Avalonia.Input;
 using Avalonia.VisualTree;
 using AvaloniaEdit.Editing;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 using Vatsim.Vatis.Atis.Extensions;
 using Vatsim.Vatis.Events;
 using Vatsim.Vatis.Profiles;

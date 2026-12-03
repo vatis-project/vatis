@@ -4,6 +4,7 @@
 // </copyright>
 
 using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace Vatsim.Vatis.Ui.ViewModels.AtisConfiguration;
 

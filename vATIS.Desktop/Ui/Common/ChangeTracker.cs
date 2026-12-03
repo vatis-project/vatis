@@ -10,6 +10,7 @@ using System.Linq;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace Vatsim.Vatis.Ui.Common;
 

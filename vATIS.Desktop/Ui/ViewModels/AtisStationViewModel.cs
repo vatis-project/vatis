@@ -26,6 +26,8 @@ using DynamicData;
 using DynamicData.Binding;
 using Microsoft.AspNetCore.SignalR;
 using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Serilog;
 using Vatsim.Vatis.Atis;
 using Vatsim.Vatis.Atis.Extensions;
@@ -958,15 +960,19 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
     /// <inheritdoc/>
     public IReadOnlyDictionary<string, string> BuiltInContractions => _atisBuilder.BuiltInContractions;
 
-    private ReactiveCommand<char, Unit> SetAtisLetterCommand { get; }
-
-    private WindowNotificationManager? NotificationManager { get; }
-
-    private bool UseTexToSpeech
+    /// <summary>
+    /// Gets or sets a value indicating whether the station uses text to speech rather than a recorded voice.
+    /// </summary>
+    // Not private, as the generated WhenAnyValue code has to be able to read it.
+    internal bool UseTexToSpeech
     {
         get => _useTexToSpeech;
         set => this.RaiseAndSetIfChanged(ref _useTexToSpeech, value);
     }
+
+    private ReactiveCommand<char, Unit> SetAtisLetterCommand { get; }
+
+    private WindowNotificationManager? NotificationManager { get; }
 
     /// <summary>
     /// Disconnects the current network connection and updates the network connection status

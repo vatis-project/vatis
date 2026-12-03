@@ -10,6 +10,7 @@ using System.Reactive;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Document;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 using Vatsim.Vatis.Atis.Extensions;
 using Vatsim.Vatis.Profiles.Models;
 using Vatsim.Vatis.Ui.Common;

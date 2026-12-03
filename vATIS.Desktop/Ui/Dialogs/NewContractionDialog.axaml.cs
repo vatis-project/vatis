@@ -7,7 +7,7 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
 using Slugify;
 using Vatsim.Vatis.Ui.ViewModels;
 

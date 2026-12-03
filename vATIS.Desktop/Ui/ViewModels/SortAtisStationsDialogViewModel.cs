@@ -9,6 +9,8 @@ using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
 using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Vatsim.Vatis.Profiles.Models;
 using Vatsim.Vatis.Ui.Models;
 

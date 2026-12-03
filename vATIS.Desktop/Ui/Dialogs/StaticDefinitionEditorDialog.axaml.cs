@@ -7,7 +7,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
 using Vatsim.Vatis.Ui.ViewModels;
 
 namespace Vatsim.Vatis.Ui.Dialogs;

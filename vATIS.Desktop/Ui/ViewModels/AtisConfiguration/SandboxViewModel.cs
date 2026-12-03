@@ -18,6 +18,8 @@ using AvaloniaEdit.Document;
 using DynamicData;
 using DynamicData.Binding;
 using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Serilog;
 using Vatsim.Vatis.Atis;
 using Vatsim.Vatis.Atis.Extensions;

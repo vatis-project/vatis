@@ -6,6 +6,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace Vatsim.Vatis.Ui.Models;
 

@@ -5,6 +5,7 @@
 
 using System.Text.Json.Serialization;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 using Vatsim.Vatis.Atis.Extensions;
 
 namespace Vatsim.Vatis.Profiles.Models;

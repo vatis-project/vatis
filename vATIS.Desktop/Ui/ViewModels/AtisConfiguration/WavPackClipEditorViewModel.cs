@@ -11,6 +11,7 @@ using System.Linq;
 using System.Reactive;
 using Avalonia.Platform.Storage;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 using Vatsim.Vatis.Utils;
 using Vatsim.Vatis.Voice.Audio;
 using Vatsim.Vatis.Voice.WavPack;

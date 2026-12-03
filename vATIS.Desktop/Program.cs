@@ -7,7 +7,7 @@ using System;
 using System.IO;
 using System.Threading;
 using Avalonia;
-using ReactiveUI.Avalonia;
+using ReactiveUI.Avalonia.Reactive;
 using Serilog;
 using Velopack;
 

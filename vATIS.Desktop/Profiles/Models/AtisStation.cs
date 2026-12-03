@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
 using ReactiveUI;
+using ReactiveUI.Reactive;
 using Slugify;
 
 namespace Vatsim.Vatis.Profiles.Models;

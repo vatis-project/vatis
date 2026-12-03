@@ -4,6 +4,7 @@
 // </copyright>
 
 using ReactiveUI;
+using ReactiveUI.Reactive;
 using Vatsim.Vatis.Profiles.Models;
 
 namespace Vatsim.Vatis.Ui.ViewModels;
