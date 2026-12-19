@@ -107,10 +107,11 @@ public sealed class WavPackBundleTests : IDisposable
     [Fact]
     public void Library_ImportsManifestPackCopyingOnlyReferencedClips()
     {
-        var (pack, report, reused) = WavPackLibrary.Import(_pack);
+        var result = WavPackLibrary.Import(_pack);
+        var pack = result.Pack;
 
-        Assert.Null(report);
-        Assert.False(reused);
+        Assert.Null(result.Report);
+        Assert.Equal(WavPackImportOutcome.Imported, result.Outcome);
         Assert.StartsWith(PathProvider.VoicePacksFolderPath, pack.Folder);
         Assert.True(File.Exists(Path.Combine(pack.Folder, "one.wav")));
         Assert.False(File.Exists(Path.Combine(pack.Folder, "unused.wav")));
@@ -121,11 +122,11 @@ public sealed class WavPackBundleTests : IDisposable
     [Fact]
     public void Library_ReusesIdenticalPackButNotEditedOne()
     {
-        var (first, _, _) = WavPackLibrary.Import(_pack);
-        var (second, _, reused) = WavPackLibrary.Import(_pack);
+        var first = WavPackLibrary.Import(_pack).Pack;
+        var second = WavPackLibrary.Import(_pack);
 
-        Assert.True(reused);
-        Assert.Equal(first.Id, second.Id);
+        Assert.Equal(WavPackImportOutcome.Reused, second.Outcome);
+        Assert.Equal(first.Id, second.Pack.Id);
         Assert.Single(WavPackLibrary.List());
 
         // editing the stored pack must not make a later import of the original resolve to the edited copy
@@ -134,16 +135,16 @@ public sealed class WavPackBundleTests : IDisposable
         WavPackManifestStore.Save(first.Folder, manifest);
         WavPackLibrary.StampContentHash(first.Folder);
 
-        var (third, _, reusedAgain) = WavPackLibrary.Import(_pack);
-        Assert.False(reusedAgain);
-        Assert.NotEqual(first.Id, third.Id);
-        Assert.Equal("My Pack (2)", third.Name);
+        var third = WavPackLibrary.Import(_pack);
+        Assert.Equal(WavPackImportOutcome.Imported, third.Outcome);
+        Assert.NotEqual(first.Id, third.Pack.Id);
+        Assert.Equal("My Pack (2)", third.Pack.Name);
     }
 
     [Fact]
     public void Library_RenameAndDelete()
     {
-        var (pack, _, _) = WavPackLibrary.Import(_pack);
+        var pack = WavPackLibrary.Import(_pack).Pack;
 
         WavPackLibrary.Rename(pack.Id!, "UK ATIS");
         Assert.Equal("UK ATIS", Assert.Single(WavPackLibrary.List()).Name);
@@ -157,7 +158,7 @@ public sealed class WavPackBundleTests : IDisposable
     [Fact]
     public void Library_ResolveFolderPrefersIdAndFallsBackToLegacyPath()
     {
-        var (pack, _, _) = WavPackLibrary.Import(_pack);
+        var pack = WavPackLibrary.Import(_pack).Pack;
 
         Assert.Equal(pack.Folder, WavPackLibrary.ResolveFolder(new AtisVoiceMeta { WavPackId = pack.Id }));
         Assert.Equal(_pack, WavPackLibrary.ResolveFolder(new AtisVoiceMeta { WavPackPath = _pack }));
@@ -170,9 +171,10 @@ public sealed class WavPackBundleTests : IDisposable
     {
         File.Delete(Path.Combine(_pack, "manifest.json"));
 
-        var (pack, report, _) = WavPackLibrary.Import(_pack);
+        var result = WavPackLibrary.Import(_pack);
+        var pack = result.Pack;
 
-        Assert.NotNull(report);
+        Assert.NotNull(result.Report);
         Assert.False(File.Exists(Path.Combine(_pack, "manifest.json")));
         Assert.NotNull(new WavPackService().Build("ONE", pack.Folder).Pcm);
     }

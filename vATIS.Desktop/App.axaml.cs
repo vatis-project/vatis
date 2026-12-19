@@ -40,6 +40,7 @@ using Vatsim.Vatis.Ui.ViewModels;
 using Vatsim.Vatis.Updates;
 using Vatsim.Vatis.Utils;
 using Vatsim.Vatis.Voice.Audio;
+using Vatsim.Vatis.Voice.WavPack;
 using Velopack.Locators;
 
 namespace Vatsim.Vatis;
@@ -209,9 +210,10 @@ public class App : Application
                     }
                 }
 
-                // Profile updates, navdata and the voice list are independent network round trips, so run them
-                // concurrently instead of one after another.
+                // Profile updates, navdata, the voice list and voice pack updates are independent network round
+                // trips, so run them concurrently instead of one after another.
                 var profileUpdatesTask = CheckForProfileUpdatesAsync();
+                var voicePackUpdatesTask = CheckForVoicePackUpdatesAsync();
                 var voicesTask = UpdateAvailableVoicesAsync();
                 try
                 {
@@ -224,6 +226,7 @@ public class App : Application
                 }
 
                 await profileUpdatesTask;
+                await voicePackUpdatesTask;
                 await voicesTask;
 
                 // Show release notes of new version
@@ -469,6 +472,26 @@ public class App : Application
             catch (Exception ex)
             {
                 HandleError(ex, "Error checking for profile updates", false);
+            }
+        }
+    }
+
+    private async Task CheckForVoicePackUpdatesAsync()
+    {
+        if (_serviceProvider != null)
+        {
+            try
+            {
+                Log.Information("Checking for voice pack updates...");
+                var results = await _serviceProvider.GetService<IWavPackUpdateService>().CheckForUpdates();
+                foreach (var result in results)
+                {
+                    Log.Information($"Voice pack update: {result}");
+                }
+            }
+            catch (Exception ex)
+            {
+                HandleError(ex, "Error checking for voice pack updates", false);
             }
         }
     }

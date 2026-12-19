@@ -99,15 +99,14 @@ public static class WavPackLibrary
     /// <summary>
     /// Copies a voice pack folder into the library. The folder must contain either a <c>manifest.json</c> or a legacy
     /// <c>ATIS.txt</c> (which is converted); the source folder is never modified. Only the WAV files the manifest
-    /// references are copied. Importing a pack identical to one already in the library reuses that pack.
+    /// references are copied. Importing a pack identical to one already in the library reuses that pack; importing a
+    /// pack that carries the <see cref="WavPackManifest.Id"/> of a pack already in the library replaces that pack in
+    /// place, keeping its folder (and therefore the stations that point at it).
     /// </summary>
     /// <param name="sourceFolder">The folder to import.</param>
-    /// <returns>
-    /// The pack, the conversion report for a legacy pack, and whether an identical pack was already in the library
-    /// (in which case nothing is copied).
-    /// </returns>
+    /// <returns>The pack, the conversion report for a legacy pack, and what the import did.</returns>
     /// <exception cref="WavPackException">The folder is not a valid voice pack.</exception>
-    public static (WavPackInfo Pack, WavPackImportReport? Report, bool Reused) Import(string sourceFolder)
+    public static WavPackImportResult Import(string sourceFolder)
     {
         if (!Directory.Exists(sourceFolder))
         {
@@ -145,10 +144,27 @@ public static class WavPackLibrary
         }
 
         var hash = ComputeContentHash(manifest, sourceRoot);
+
+        if (!string.IsNullOrWhiteSpace(manifest.Id))
+        {
+            var sameId = List().FirstOrDefault(p =>
+                string.Equals(ReadManifest(p.Folder)?.Id, manifest.Id, StringComparison.OrdinalIgnoreCase));
+            if (sameId != null)
+            {
+                if (StoredOrComputedHash(sameId.Folder) == hash)
+                {
+                    return new WavPackImportResult(sameId, report, WavPackImportOutcome.Reused);
+                }
+
+                return new WavPackImportResult(ApplyUpdate(sameId.Folder, sourceRoot, manifest), report,
+                    WavPackImportOutcome.Updated);
+            }
+        }
+
         var existing = List().FirstOrDefault(p => StoredOrComputedHash(p.Folder) == hash);
         if (existing != null)
         {
-            return (existing, report, true);
+            return new WavPackImportResult(existing, report, WavPackImportOutcome.Reused);
         }
 
         var packs = List();
@@ -186,7 +202,74 @@ public static class WavPackLibrary
             throw;
         }
 
-        return (new WavPackInfo(id, target, name, manifest.Clips.Count, name), report, false);
+        return new WavPackImportResult(new WavPackInfo(id, target, name, manifest.Clips.Count, name), report,
+            WavPackImportOutcome.Imported);
+    }
+
+    /// <summary>
+    /// Replaces the contents of a library pack with the contents of <paramref name="sourceFolder"/>, keeping the pack's
+    /// folder, its id and the name it is known by in the library. Clips the new manifest no longer references are
+    /// removed.
+    /// </summary>
+    /// <param name="packFolder">The folder of the pack to replace.</param>
+    /// <param name="sourceFolder">The folder to copy from.</param>
+    /// <param name="manifest">The manifest of the incoming pack.</param>
+    /// <returns>The updated pack.</returns>
+    /// <exception cref="WavPackException">The pack doesn't exist, or a clip file is missing.</exception>
+    public static WavPackInfo ApplyUpdate(string packFolder, string sourceFolder, WavPackManifest manifest)
+    {
+        if (!Directory.Exists(packFolder))
+        {
+            throw new WavPackException($"Voice pack folder not found: {packFolder}");
+        }
+
+        if (!Directory.Exists(sourceFolder))
+        {
+            throw new WavPackException($"Folder not found: {sourceFolder}");
+        }
+
+        var sourceRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(sourceFolder));
+        var targetRoot = Path.TrimEndingDirectorySeparator(Path.GetFullPath(packFolder));
+        var files = manifest.Clips.Values.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        foreach (var relative in files)
+        {
+            var full = Path.GetFullPath(Path.Combine(sourceRoot, relative));
+            if (!full.StartsWith(sourceRoot + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
+                !File.Exists(full))
+            {
+                throw new WavPackException($"Clip file not found: {relative}");
+            }
+        }
+
+        // Drop clips the new manifest no longer references so a renamed or removed clip doesn't linger.
+        var referenced = new HashSet<string>(files, StringComparer.OrdinalIgnoreCase);
+        foreach (var file in Directory.EnumerateFiles(targetRoot, "*.*", SearchOption.AllDirectories))
+        {
+            if (string.Equals(Path.GetFileName(file), WavPackManifestStore.FileName, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var relativePath = Path.GetRelativePath(targetRoot, file).Replace('\\', '/');
+            if (!referenced.Contains(relativePath))
+            {
+                File.Delete(file);
+            }
+        }
+
+        foreach (var relative in files)
+        {
+            var destination = Path.Combine(targetRoot, relative);
+            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+            File.Copy(Path.Combine(sourceRoot, relative), destination, true);
+        }
+
+        // The pack keeps the name it is known by, so a remote rename doesn't surprise anyone using it.
+        var name = ReadManifest(packFolder)?.Name ?? manifest.Name ?? new DirectoryInfo(targetRoot).Name;
+        manifest.Name = name;
+        manifest.ContentHash = ComputeContentHash(manifest, sourceRoot);
+        WavPackManifestStore.Save(targetRoot, manifest);
+        return new WavPackInfo(Path.GetFileName(targetRoot), targetRoot, name, manifest.Clips.Count, name);
     }
 
     /// <summary>
@@ -237,6 +320,23 @@ public static class WavPackLibrary
         var manifest = WavPackManifestStore.Load(folder);
         manifest.ContentHash = ComputeContentHash(manifest, folder);
         WavPackManifestStore.Save(folder, manifest);
+    }
+
+    /// <summary>
+    /// Reads a pack's manifest, returning <c>null</c> when it can't be read.
+    /// </summary>
+    /// <param name="packFolder">The pack folder.</param>
+    /// <returns>The manifest, or <c>null</c>.</returns>
+    private static WavPackManifest? ReadManifest(string packFolder)
+    {
+        try
+        {
+            return WavPackManifestStore.Load(packFolder);
+        }
+        catch (WavPackException)
+        {
+            return null;
+        }
     }
 
     private static string? StoredOrComputedHash(string folder)

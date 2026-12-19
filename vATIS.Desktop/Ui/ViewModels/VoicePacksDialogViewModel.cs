@@ -27,6 +27,7 @@ namespace Vatsim.Vatis.Ui.ViewModels;
 public class VoicePacksDialogViewModel : ReactiveViewModelBase, IDisposable
 {
     private readonly IProfileRepository _profileRepository;
+    private readonly IWavPackUpdateService _wavPackUpdateService;
     private Dictionary<string, (int Stations, int Profiles)> _usage = new();
     private WavPackInfo? _selectedPack;
     private string _packName = string.Empty;
@@ -36,12 +37,15 @@ public class VoicePacksDialogViewModel : ReactiveViewModelBase, IDisposable
     /// Initializes a new instance of the <see cref="VoicePacksDialogViewModel"/> class.
     /// </summary>
     /// <param name="profileRepository">The profile repository, used to find which stations use a pack.</param>
-    public VoicePacksDialogViewModel(IProfileRepository profileRepository)
+    /// <param name="wavPackUpdateService">The service that updates packs from their update URL.</param>
+    public VoicePacksDialogViewModel(IProfileRepository profileRepository, IWavPackUpdateService wavPackUpdateService)
     {
         _profileRepository = profileRepository;
+        _wavPackUpdateService = wavPackUpdateService;
 
         CloseWindowCommand = ReactiveCommand.Create<ICloseable>(window => window.Close());
         ImportCommand = ReactiveCommand.CreateFromTask(HandleImport);
+        CheckForUpdatesCommand = ReactiveCommand.CreateFromTask(HandleCheckForUpdates);
         RenameCommand = ReactiveCommand.Create(HandleRename,
             this.WhenAnyValue(x => x.SelectedPack, x => x.PackName,
                 (pack, name) => pack != null && name.Trim().Length > 0 && name.Trim() != pack.Name));
@@ -62,6 +66,11 @@ public class VoicePacksDialogViewModel : ReactiveViewModelBase, IDisposable
     /// Gets the command that imports a voice pack folder into the library.
     /// </summary>
     public ReactiveCommand<Unit, Unit> ImportCommand { get; }
+
+    /// <summary>
+    /// Gets the command that updates every pack from its update URL.
+    /// </summary>
+    public ReactiveCommand<Unit, Unit> CheckForUpdatesCommand { get; }
 
     /// <summary>
     /// Gets the command that renames the selected pack.
@@ -171,6 +180,7 @@ public class VoicePacksDialogViewModel : ReactiveViewModelBase, IDisposable
     {
         CloseWindowCommand.Dispose();
         ImportCommand.Dispose();
+        CheckForUpdatesCommand.Dispose();
         RenameCommand.Dispose();
         DeleteCommand.Dispose();
         OpenFolderCommand.Dispose();
@@ -227,7 +237,9 @@ public class VoicePacksDialogViewModel : ReactiveViewModelBase, IDisposable
         ImportSummary = "Importing...";
         try
         {
-            var (pack, report, reused) = await Task.Run(() => WavPackLibrary.Import(folder));
+            var result = await Task.Run(() => WavPackLibrary.Import(folder));
+            var pack = result.Pack;
+            var report = result.Report;
 
             if (report != null)
             {
@@ -252,17 +264,37 @@ public class VoicePacksDialogViewModel : ReactiveViewModelBase, IDisposable
                 }
             }
 
-            ImportSummary = reused
-                ? "Already imported - selected the existing pack."
-                : report != null
+            ImportSummary = result.Outcome switch
+            {
+                WavPackImportOutcome.Reused => "Already imported - selected the existing pack.",
+                WavPackImportOutcome.Updated => "Updated the existing pack in place.",
+                _ => report != null
                     ? $"Converted ATIS.txt · {report.Skipped.Count} skipped · {report.Duplicates.Count} duplicate (details)"
-                    : "Imported.";
+                    : "Imported."
+            };
 
             await LoadAsync(pack.Id);
         }
         catch (Exception ex) when (ex is WavPackException or IOException or UnauthorizedAccessException)
         {
             ImportSummary = $"Import failed: {ex.Message}";
+        }
+    }
+
+    private async Task HandleCheckForUpdates()
+    {
+        ImportSummary = "Checking for updates...";
+        try
+        {
+            var results = await _wavPackUpdateService.CheckForUpdates();
+            ImportSummary = results.Count == 0
+                ? "All voice packs are up to date."
+                : string.Join(Environment.NewLine, results);
+            await LoadAsync();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ImportSummary = $"Update check failed: {ex.Message}";
         }
     }
 
