@@ -31,11 +31,13 @@ public class WavPackManifest
     public string? Id { get; set; }
 
     /// <summary>
-    /// Gets or sets the URL of the pack's <c>manifest.json</c>, used to update it automatically.
+    /// Gets or sets the URL checked for updates: either a small <see cref="WavPackUpdateInfo"/> document or the pack's
+    /// full <c>manifest.json</c>.
     /// </summary>
     /// <remarks>
-    /// This must point at a manifest rather than at an archive, so checking for an update costs a single small
-    /// download. Clip paths are resolved relative to it, so the pack's WAV files must sit next to its manifest.
+    /// Never point this at an archive. A large pack should publish a tiny update document here and keep the full
+    /// manifest inside the pack, so checking costs one small download. A document carrying a <c>clips</c> member is
+    /// treated as the full manifest, with clip paths resolved relative to it.
     /// </remarks>
     [JsonPropertyName("updateUrl")]
     public string? UpdateUrl { get; set; }

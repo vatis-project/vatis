@@ -15,9 +15,9 @@ public interface IWavPackUpdateService
 {
     /// <summary>
     /// Checks every library pack that declares an <see cref="WavPackManifest.UpdateUrl"/> and replaces the ones whose
-    /// remote <see cref="WavPackManifest.UpdateSerial"/> is newer. Packs are updated in place, so the folder, the id
-    /// and the name stay the same and stations keep pointing at them. The pack is downloaded from
-    /// <see cref="WavPackManifest.UpdateZipUrl"/> when it is set, and from the individual clips otherwise.
+    /// remote <see cref="WavPackUpdateInfo.UpdateSerial"/> is newer. Packs are updated in place, so the folder, the id
+    /// and the name stay the same and stations keep pointing at them. The pack is downloaded from the update
+    /// document's <see cref="WavPackUpdateInfo.UpdateZipUrl"/> when set, and from the individual clips otherwise.
     /// </summary>
     /// <returns>A line per pack that was updated or failed, for showing to the user.</returns>
     public Task<IReadOnlyList<string>> CheckForUpdates();

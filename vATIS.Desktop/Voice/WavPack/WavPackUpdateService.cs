@@ -53,38 +53,53 @@ public class WavPackUpdateService : IWavPackUpdateService
                 continue;
             }
 
+            // The serial lives in the document, so an archive here would mean downloading the whole pack to check.
+            if (updateUrl.AbsolutePath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+            {
+                results.Add($"{pack.DisplayName}: updateUrl must point at a manifest.json or an update document, not an archive.");
+                continue;
+            }
+
             try
             {
-                var remote = await FetchManifest(updateUrl);
-                if (remote == null)
-                {
-                    results.Add($"{pack.DisplayName}: the update URL did not return a manifest.");
-                    continue;
-                }
+                var document = await _downloader.DownloadStringAsync(BustCache(updateUrl));
 
-                if (remote.UpdateSerial == null)
-                {
-                    results.Add($"{pack.DisplayName}: the remote manifest has no updateSerial, skipping.");
-                    continue;
-                }
+                // A document carrying clips is the pack's full manifest; anything else is a small update document.
+                var isManifest = document.Contains("\"clips\"", StringComparison.Ordinal);
+                var remote = isManifest
+                    ? System.Text.Json.JsonSerializer.Deserialize(document, WavPackJsonContext.Default.WavPackManifest)
+                    : null;
+                var info = isManifest
+                    ? null
+                    : System.Text.Json.JsonSerializer.Deserialize(document, WavPackJsonContext.Default.WavPackUpdateInfo);
 
-                if (local.UpdateSerial != null && remote.UpdateSerial <= local.UpdateSerial)
+                int? serial;
+                if (isManifest)
                 {
-                    continue;
-                }
-
-                // A separate archive URL keeps the serial check cheap: the manifest is small, the archive is not.
-                if (!string.IsNullOrWhiteSpace(local.UpdateZipUrl) &&
-                    Uri.TryCreate(local.UpdateZipUrl, UriKind.Absolute, out var zipUrl))
-                {
-                    await ApplyArchive(pack, zipUrl);
+                    serial = remote?.UpdateSerial;
+                    if (serial == null)
+                    {
+                        results.Add($"{pack.DisplayName}: the remote manifest has no updateSerial, skipping.");
+                        continue;
+                    }
                 }
                 else
                 {
-                    await Update(pack, updateUrl, remote);
+                    serial = info?.UpdateSerial;
+                    if (serial == null)
+                    {
+                        results.Add($"{pack.DisplayName}: the update document has no updateSerial, skipping.");
+                        continue;
+                    }
                 }
 
-                results.Add($"{pack.DisplayName}: updated to serial {remote.UpdateSerial}.");
+                if (local.UpdateSerial != null && serial <= local.UpdateSerial)
+                {
+                    continue;
+                }
+
+                await Apply(pack, local, remote, info, updateUrl, serial.Value);
+                results.Add($"{pack.DisplayName}: updated to serial {serial}.");
             }
             catch (Exception ex)
             {
@@ -95,6 +110,12 @@ public class WavPackUpdateService : IWavPackUpdateService
 
         return results;
     }
+
+    /// <summary>
+    /// Parses a URL, returning null when it is blank or not absolute.
+    /// </summary>
+    private static Uri? ParseAbsolute(string? url) =>
+        !string.IsNullOrWhiteSpace(url) && Uri.TryCreate(url, UriKind.Absolute, out var parsed) ? parsed : null;
 
     /// <summary>
     /// Finds the folder inside an extracted archive that holds the pack's manifest, allowing the archive to wrap its
@@ -173,6 +194,37 @@ public class WavPackUpdateService : IWavPackUpdateService
         {
             // best effort
         }
+    }
+
+    /// <summary>
+    /// Replaces the pack from the archive or the clip URLs the update document points at.
+    /// </summary>
+    private async Task Apply(WavPackInfo pack, WavPackManifest local, WavPackManifest? remote,
+        WavPackUpdateInfo? info, Uri updateUrl, int serial)
+    {
+        var zipUrl = ParseAbsolute(info?.UpdateZipUrl) ?? ParseAbsolute(local.UpdateZipUrl);
+        if (zipUrl != null)
+        {
+            await ApplyArchive(pack, zipUrl);
+            return;
+        }
+
+        // A full manifest at updateUrl doubles as the clip base; otherwise the document must name one.
+        var manifestUrl = ParseAbsolute(info?.ManifestUrl) ?? (remote != null ? updateUrl : null);
+        if (manifestUrl != null)
+        {
+            var manifest = remote ?? await FetchManifest(manifestUrl);
+            if (manifest == null)
+            {
+                throw new WavPackException("The update document's manifestUrl did not return a manifest.");
+            }
+
+            await Update(pack, manifestUrl, manifest);
+            return;
+        }
+
+        throw new WavPackException(
+            $"The update document for serial {serial} has no updateZipUrl or manifestUrl to download from.");
     }
 
     /// <summary>

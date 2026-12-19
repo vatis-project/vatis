@@ -12,4 +12,5 @@ namespace Vatsim.Vatis.Voice.WavPack;
 /// </summary>
 [JsonSourceGenerationOptions(ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = true, WriteIndented = true)]
 [JsonSerializable(typeof(WavPackManifest))]
+[JsonSerializable(typeof(WavPackUpdateInfo))]
 internal partial class WavPackJsonContext : JsonSerializerContext;

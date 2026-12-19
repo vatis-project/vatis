@@ -207,6 +207,72 @@ public sealed class WavPackUpdateTests : IDisposable
     }
 
     [Fact]
+    public async Task CheckForUpdates_UsesASmallUpdateDocumentInsteadOfTheFullManifest()
+    {
+        WriteManifest(_source, "My Pack", id: "uk-pack", serial: 1,
+            zipUrl: "https://example.com/packs/uk/pack.zip");
+        var pack = WavPackLibrary.Import(_source).Pack;
+
+        var downloader = new FakeDownloader
+        {
+            Manifest = """{"id":"uk-pack","updateSerial":3,"updateZipUrl":"https://example.com/packs/uk/pack.zip"}""",
+            Zip = Zip(new (string, byte[])[]
+            {
+                ("manifest.json", System.Text.Encoding.UTF8.GetBytes(
+                    """{"id":"uk-pack","updateSerial":3,"gapMs":0,"clips":{"ONE":"one.wav"}}""")),
+                ("one.wav", Wav())
+            })
+        };
+
+        var results = await new WavPackUpdateService(downloader).CheckForUpdates();
+
+        Assert.Contains("updated to serial 3", Assert.Single(results));
+        Assert.True(File.Exists(Path.Combine(pack.Folder!, "one.wav")));
+    }
+
+    [Fact]
+    public async Task CheckForUpdates_FallsBackToTheManifestUrlWhenThereIsNoArchive()
+    {
+        WriteManifest(_source, "My Pack", id: "uk-pack", serial: 1);
+        var pack = WavPackLibrary.Import(_source).Pack;
+
+        var downloader = new FakeDownloader
+        {
+            Manifest = """{"id":"uk-pack","updateSerial":2,"manifestUrl":"https://example.com/packs/uk/manifest.json"}"""
+        };
+        downloader.Clips["one.wav"] = Wav();
+
+        var results = await new WavPackUpdateService(downloader).CheckForUpdates();
+
+        Assert.Contains("updated to serial 2", Assert.Single(results));
+        Assert.Equal(pack.Id, Assert.Single(WavPackLibrary.List()).Id);
+    }
+
+    [Fact]
+    public async Task CheckForUpdates_ReportsAnUpdateDocumentWithNothingToDownloadFrom()
+    {
+        WriteManifest(_source, "My Pack", id: "uk-pack", serial: 1);
+        WavPackLibrary.Import(_source);
+
+        var downloader = new FakeDownloader { Manifest = """{"id":"uk-pack","updateSerial":2}""" };
+
+        var results = await new WavPackUpdateService(downloader).CheckForUpdates();
+
+        Assert.Contains("no updateZipUrl or manifestUrl", Assert.Single(results));
+    }
+
+    [Fact]
+    public async Task CheckForUpdates_RejectsAnUpdateUrlThatPointsAtAnArchive()
+    {
+        WriteManifest(_source, "My Pack", id: "uk-pack", serial: 1, url: "https://example.com/packs/uk/pack.zip");
+        WavPackLibrary.Import(_source);
+
+        var results = await new WavPackUpdateService(new FakeDownloader()).CheckForUpdates();
+
+        Assert.Contains("updateUrl must point at a manifest.json", Assert.Single(results));
+    }
+
+    [Fact]
     public async Task CheckForUpdates_ReportsAZipWithoutAManifest()
     {
         WriteManifest(_source, "My Pack", id: "uk-pack", serial: 1, zipUrl: "https://example.com/packs/uk/pack.zip");
