@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 ### Added
+- Added a `[ATIS_TIME]` variable that shows the actual time the ATIS was issued or updated, with its own Text and Voice templates on a new ATIS Issue Time formatting tab (defaults to `{time}Z` and `{time} ZULU`). Unlike `[TIME]`, it reflects an ATIS change between METAR reports (e.g., a runway or controller change) instead of the METAR/SPECI observation time.
 - Added a UI Scale setting in the user settings to scale the whole app from 100% to 300%.
 - Added a Words/Digits switch next to the Voice switch in the Record ATIS dialog to show numbers, runways and letters in the voice script as digits and letters (e.g., "wind 090 at 8" instead of "wind zero niner zero at eight"). It defaults to Digits. The Text/Voice and Words/Digits switches are remembered between openings and sessions.
 - Added a `[DENSITY_ALT]` variable and a Density Altitude formatting tab for non-FAA stations to read the density altitude from the METAR remarks (e.g., `RMK DENSITY ALT 1100FT`), with Default and Group styles and a suffix for the `{altitude}` value (e.g., "one thousand one hundred feet").

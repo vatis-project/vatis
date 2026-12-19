@@ -791,6 +791,7 @@ public class AtisBuilder : IAtisBuilder
         DecodedMetar metar, Airport airportData, char currentAtisLetter)
     {
         var time = NodeParser.Parse<ObservationTimeNode, string>(metar, station);
+        var atisTime = new ObservationTimeNode { Station = station }.ParseIssueTime();
         var surfaceWind = NodeParser.Parse<SurfaceWindNode, SurfaceWind>(metar, station);
         var rvr = NodeParser.Parse<RunwayVisualRangeNode, RunwayVisualRange>(metar, station);
         var visibility = NodeParser.Parse<PrevailingVisibilityNode, Visibility>(metar, station);
@@ -907,6 +908,7 @@ public class AtisBuilder : IAtisBuilder
             new("ATIS_LETTER", currentAtisLetter.ToString(), currentAtisLetter.ToPhonetic(),
                 ["LETTER", "ATIS_CODE", "ID"]),
             new("TIME", time.TextAtis, time.VoiceAtis, ["OBS_TIME", "OBSTIME"]),
+            new("ATIS_TIME", atisTime.Text, atisTime.Voice),
             new("WIND", surfaceWind.TextAtis, surfaceWind.VoiceAtis, ["SURFACE_WIND"]),
             new("RVR", rvr.TextAtis, rvr.VoiceAtis),
             new("VIS", visibility.TextAtis, visibility.VoiceAtis, ["PREVAILING_VISIBILITY"]),
