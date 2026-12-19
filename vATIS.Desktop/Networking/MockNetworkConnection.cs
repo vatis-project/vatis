@@ -140,7 +140,7 @@ public class MockNetworkConnection : INetworkConnection, IDisposable
     private async Task RequestMetarAsync()
     {
         var metar = await _metarRepository.GetMetar(Station.Identifier, monitor: true,
-            customUrl: Station.CustomMetarUrl);
+            customUrl: Station.CustomMetarUrl, pollingIntervalSeconds: Station.MetarPollingIntervalSeconds);
 
         // The repository only publishes a METAR it has just downloaded. When another station at the same airport
         // already cached it, nothing is published, so hand it over here. A freshly published one has already been

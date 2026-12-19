@@ -91,6 +91,13 @@ public class AtisStation : ReactiveObject
     public string? CustomMetarUrl { get; set; }
 
     /// <summary>
+    /// Gets or sets the polling interval in seconds for this station's custom METAR URL. Zero or less uses the
+    /// default interval. Only applies when <see cref="CustomMetarUrl"/> is set; the default VATSIM source always
+    /// polls at its fixed interval.
+    /// </summary>
+    public int MetarPollingIntervalSeconds { get; set; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether decimal terminology should be used in the ATIS station.
     /// </summary>
     public bool UseDecimalTerminology { get; set; }
@@ -307,6 +314,7 @@ public class AtisStation : ReactiveObject
             Frequency = Frequency,
             IdsEndpoint = IdsEndpoint,
             CustomMetarUrl = CustomMetarUrl,
+            MetarPollingIntervalSeconds = MetarPollingIntervalSeconds,
             UseDecimalTerminology = UseDecimalTerminology,
             RandomizeAtisLetterOnConnect = RandomizeAtisLetterOnConnect,
             AtisVoice = AtisVoice.Clone(),

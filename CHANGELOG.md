@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 ### Added
+- Added a per-station `MetarPollingIntervalSeconds` option on ATIS stations with a custom (third-party) METAR URL, so each station can poll its feed at its own rate (default 5 minutes) and keep the ATIS in sync with fast METAR feeds. The default VATSIM source always polls at its fixed 5-minute interval.
 - Added a UI Scale setting in the user settings to scale the whole app from 100% to 300%.
 - Added a Words/Digits switch next to the Voice switch in the Record ATIS dialog to show numbers, runways and letters in the voice script as digits and letters (e.g., "wind 090 at 8" instead of "wind zero niner zero at eight"). It defaults to Digits. The Text/Voice and Words/Digits switches are remembered between openings and sessions.
 - Added a `[DENSITY_ALT]` variable and a Density Altitude formatting tab for non-FAA stations to read the density altitude from the METAR remarks (e.g., `RMK DENSITY ALT 1100FT`), with Default and Group styles and a suffix for the `{altitude}` value (e.g., "one thousand one hundred feet").

@@ -34,7 +34,7 @@ public class MockMetarRepository : IMetarRepository
 
     /// <inheritdoc />
     public async Task<DecodedMetar?> GetMetar(string station, bool monitor = false, bool triggerMessageBus = true,
-        string? customUrl = null)
+        string? customUrl = null, int pollingIntervalSeconds = 0)
     {
         if (!string.IsNullOrWhiteSpace(customUrl))
         {
