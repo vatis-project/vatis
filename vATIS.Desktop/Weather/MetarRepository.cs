@@ -104,6 +104,72 @@ public sealed class MetarRepository : IMetarRepository, IDisposable
     }
 
     /// <inheritdoc />
+    public async Task<Dictionary<string, DecodedMetar>> GetMetars(IEnumerable<string> stations, string? customUrl = null)
+    {
+        var stationList = stations.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var result = new Dictionary<string, DecodedMetar>(StringComparer.OrdinalIgnoreCase);
+        if (stationList.Count == 0)
+        {
+            return result;
+        }
+
+        foreach (var station in stationList)
+        {
+            _monitoredStations.Add(station);
+        }
+
+        if (!string.IsNullOrWhiteSpace(customUrl))
+        {
+            // A custom source is per-station; fetch each one individually.
+            foreach (var station in stationList)
+            {
+                var metar = await FetchCustomMetarAsync(station, customUrl.Trim());
+                if (metar != null)
+                {
+                    result[station] = metar;
+                }
+            }
+
+            return result;
+        }
+
+        var url = $"{_metarUrl}?id={string.Join(',', stationList)}&ts={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
+        Log.Information($"Downloading METARs from {url}");
+
+        string raw;
+        try
+        {
+            raw = await _downloader.DownloadStringAsync(url);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Error downloading METARs");
+            return result;
+        }
+
+        foreach (var rawMetar in raw.Split(s_separators, StringSplitOptions.None))
+        {
+            if (string.IsNullOrWhiteSpace(rawMetar))
+            {
+                continue;
+            }
+
+            try
+            {
+                var metar = _metarDecoder.ParseNotStrict(rawMetar);
+                _metars[metar.Icao] = metar;
+                result[metar.Icao] = metar;
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, $"ProcessMetarResponse Failed: {rawMetar}");
+            }
+        }
+
+        return result;
+    }
+
+    /// <inheritdoc />
     public void RemoveMetar(string station)
     {
         _metars.Remove(station);

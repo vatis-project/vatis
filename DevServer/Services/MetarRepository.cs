@@ -31,6 +31,7 @@ public class MetarRepository : IMetarRepository
         }
 
         var http = _httpClientFactory.CreateClient();
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("Vatsim.Vatis/DevServer");
         var response = await http.GetAsync(VatsimMetarServiceUrl + id.ToUpperInvariant());
         if (response.IsSuccessStatusCode)
         {
