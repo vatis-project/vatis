@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Vatsim.Vatis.Ui.Controls">
 
 	<Design.PreviewWith>
 		<Border Padding="20" Background="#323232" Height="200" Width="500">
@@ -30,7 +31,7 @@
 
 		<Setter Property="Template">
 			<ControlTemplate>
-				<Grid ColumnDefinitions="*,32">
+				<Grid x:Name="RootGrid" ColumnDefinitions="*,32">
 					<Border x:Name="Background"
 							Grid.Column="0"
 							Grid.ColumnSpan="2"
@@ -76,21 +77,80 @@
 							<Border x:Name="PopupShadowHost" Background="Transparent">
 								<Border
 									x:Name="PopupBorder"
-									MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
+									Width="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
 									HorizontalAlignment="Stretch"
 									Background="#141414"
 									BorderBrush="{TemplateBinding BorderBrush}"
 									BorderThickness="{TemplateBinding BorderThickness}"
 									ClipToBounds="True"
 									CornerRadius="{TemplateBinding CornerRadius}">
-									<ScrollViewer
-										MaxHeight="{TemplateBinding MaxDropDownHeight}"
-										HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
-										VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
-										<ItemsPresenter
-											Name="PART_ItemsPresenter"
-											ItemsPanel="{TemplateBinding ItemsPanel}" />
-									</ScrollViewer>
+									<Grid RowDefinitions="Auto,*">
+										<!-- The search field stays put while the list scrolls beneath it; only the searchable
+										         combo box shows it. -->
+										<Border
+											x:Name="SearchHost"
+											Grid.Row="0"
+											IsVisible="False"
+											Margin="4"
+											Background="#1E1E1E"
+											BorderBrush="#646464"
+											BorderThickness="1"
+											CornerRadius="3">
+											<Grid ColumnDefinitions="Auto,*,Auto">
+												<PathIcon
+													Grid.Column="0"
+													Width="14"
+													Height="14"
+													Margin="8,0,6,0"
+													VerticalAlignment="Center"
+													IsHitTestVisible="False"
+													Foreground="#9A9A9A"
+													Data="M15.5,14h-0.79l-0.28-0.27C15.41,12.59,16,11.11,16,9.5C16,5.86,13.14,3,9.5,3S3,5.86,3,9.5S5.86,16,9.5,16c1.61,0,3.09-0.59,4.23-1.57l0.27,0.28v0.79l5,4.99L20.49,19L15.5,14z M9.5,14C7.01,14,5,11.99,5,9.5S7.01,5,9.5,5S14,7.01,14,9.5S11.99,14,9.5,14z"/>
+												<TextBox
+													x:Name="PART_SearchBox"
+													Grid.Column="1"
+													Background="Transparent"
+													BorderThickness="0"
+													Foreground="White"
+													CaretBrush="White"
+													MinHeight="0"
+													Padding="6,5,0,5"
+													FontSize="{DynamicResource UiFontSize}"
+													/>
+												<Button
+													x:Name="ClearSearch"
+													Grid.Column="2"
+													VerticalAlignment="Stretch"
+													HorizontalContentAlignment="Center"
+													VerticalContentAlignment="Center"
+													IsVisible="False"
+													Content="&#x2715;"
+													BorderThickness="0"
+													Foreground="#9A9A9A"
+													FontSize="13"
+													Padding="8,0"/>
+											</Grid>
+										</Border>
+										<TextBlock
+											x:Name="NoMatches"
+											Grid.Row="1"
+											IsVisible="False"
+											Text="No matching presets"
+											Foreground="#9A9A9A"
+											FontSize="{DynamicResource UiFontSize}"
+											HorizontalAlignment="Center"
+											Margin="0,10"/>
+										<ScrollViewer
+											x:Name="PopupScroll"
+											Grid.Row="1"
+											MaxHeight="{TemplateBinding MaxDropDownHeight}"
+											HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+											VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
+											<ItemsPresenter
+												Name="PART_ItemsPresenter"
+												ItemsPanel="{TemplateBinding ItemsPanel}" />
+										</ScrollViewer>
+									</Grid>
 								</Border>
 							</Border>
 						</Popup>
@@ -136,25 +196,25 @@
 
 			<!--  PointerOver state  -->
 			<Style Selector="^:pointerover /template/ ContentPresenter">
-				<Setter Property="Background" Value="#323232" />
+				<Setter Property="Background" Value="#383838" />
 				<Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
 			</Style>
 
 			<!--  Pressed state  -->
 			<Style Selector="^:pressed /template/ ContentPresenter">
-				<Setter Property="Background" Value="#323232" />
+				<Setter Property="Background" Value="#383838" />
 				<Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
 			</Style>
 
 			<!--  Selected state  -->
 			<Style Selector="^:selected">
 				<Style Selector="^ /template/ ContentPresenter">
-					<Setter Property="Background" Value="#323232" />
+					<Setter Property="Background" Value="#4F4F4F" />
 					<Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
 				</Style>
 				<!--  Selected Pressed state  -->
 				<Style Selector="^:pressed /template/ ContentPresenter">
-					<Setter Property="Background" Value="#323232" />
+					<Setter Property="Background" Value="#4F4F4F" />
 					<Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
 				</Style>
 			</Style>
@@ -210,14 +270,18 @@
 		<Style Selector="^ ComboBoxItem /template/ ContentPresenter">
 			<Setter Property="CornerRadius" Value="3"/>
 		</Style>
+		<!-- The keyboard highlight while arrowing through the filtered list, same shade as the pointer hover. -->
+		<Style Selector="^ ComboBoxItem.highlight /template/ ContentPresenter">
+			<Setter Property="Background" Value="#383838"/>
+		</Style>
 		<Style Selector="^ /template/ Popup#PART_Popup">
 			<Setter Property="VerticalOffset" Value="-9"/>
 		</Style>
 		<Style Selector="^ ComboBoxItem:pointerover /template/ ContentPresenter">
-			<Setter Property="Background" Value="#454545"/>
+			<Setter Property="Background" Value="#383838"/>
 		</Style>
 		<Style Selector="^ ComboBoxItem:selected /template/ ContentPresenter">
-			<Setter Property="Background" Value="#454545"/>
+			<Setter Property="Background" Value="#4F4F4F"/>
 		</Style>
 		<!-- Disabled: dim everything so it reads as unavailable, like the disabled buttons. -->
 		<Style Selector="^ /template/ ContentControl#ContentPresenter">
@@ -239,5 +303,26 @@
 				<Setter Property="Foreground" Value="#646464"/>
 			</Style>
 		</Style>
+	</Style>
+
+	<!-- The clear button paints its own background so the hover fills its whole area, rounded like the field. -->
+	<Style Selector="Button#ClearSearch">
+		<Setter Property="Background" Value="Transparent"/>
+		<Setter Property="CornerRadius" Value="3"/>
+	</Style>
+	<Style Selector="Button#ClearSearch:pointerover">
+		<Setter Property="Background" Value="#454545"/>
+	</Style>
+	<Style Selector="Button#ClearSearch:pressed">
+		<Setter Property="Background" Value="#555555"/>
+	</Style>
+	<!-- The search field keeps its own dark chrome, so the theme's blue focus ring is suppressed. -->
+	<Style Selector="TextBox#PART_SearchBox:focus /template/ Border#PART_BorderElement">
+		<Setter Property="BorderBrush" Value="Transparent"/>
+		<Setter Property="BorderThickness" Value="0"/>
+	</Style>
+	<Style Selector="TextBox#PART_SearchBox:focus-visible /template/ Border#PART_BorderElement">
+		<Setter Property="BorderBrush" Value="Transparent"/>
+		<Setter Property="BorderThickness" Value="0"/>
 	</Style>
 </Styles>
