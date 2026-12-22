@@ -13,6 +13,19 @@ namespace Vatsim.Vatis.Profiles.AtisFormat.Nodes;
 public class RunwayVisualRange : BaseFormat
 {
     /// <summary>
+    /// The default value of the text and voice templates.
+    /// </summary>
+    public const string DefaultTemplate = "{rvr}";
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RunwayVisualRange"/> class.
+    /// </summary>
+    public RunwayVisualRange()
+    {
+        Template = new Template { Text = DefaultTemplate, Voice = DefaultTemplate };
+    }
+
+    /// <summary>
     /// Gets or sets the spoken text used to announce runway visual range.
     /// </summary>
     public string? SpokenText { get; set; } = "R-V-R";

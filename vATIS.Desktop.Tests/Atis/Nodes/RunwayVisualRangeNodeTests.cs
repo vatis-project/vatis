@@ -109,4 +109,44 @@ public class RunwayVisualRangeNodeTests
         var voice = Voice("VVTS 011650Z 25009KT 0800 R25L/M0600 FG 25/24 Q1015", f => f.VoicePhrases.Clear());
         Assert.Contains("less than", voice);
     }
+
+    [Fact]
+    public void Template_DefaultsToRvrVariable()
+    {
+        var station = new AtisStation { Identifier = "VVTS", Name = "VVTS" };
+        Assert.Equal("{rvr}", station.AtisFormat.RunwayVisualRange.Template.Text);
+        Assert.Equal("{rvr}", station.AtisFormat.RunwayVisualRange.Template.Voice);
+    }
+
+    [Fact]
+    public void TextTemplate_IsAppliedToTextAtis()
+    {
+        var station = new AtisStation { Identifier = "VVTS", Name = "VVTS" };
+        station.AtisFormat.RunwayVisualRange.Template.Text = "RVR: {rvr}";
+        var node = new RunwayVisualRangeNode { Station = station };
+        node.Parse(new MetarDecoder().ParseNotStrict(Metar));
+        Assert.Equal("RVR: R25L/0600U", node.TextAtis);
+    }
+
+    [Fact]
+    public void VoiceTemplate_IsAppliedToVoiceAtis()
+    {
+        var station = new AtisStation { Identifier = "VVTS", Name = "VVTS" };
+        station.AtisFormat.RunwayVisualRange.Template.Voice = "The runway visual range is {rvr}";
+        var node = new RunwayVisualRangeNode { Station = station };
+        node.Parse(new MetarDecoder().ParseNotStrict(Metar));
+        Assert.StartsWith("The runway visual range is Runway two five left", node.VoiceAtis);
+    }
+
+    [Fact]
+    public void NullTemplate_FallsBackToDefaultOutput()
+    {
+        var station = new AtisStation { Identifier = "VVTS", Name = "VVTS" };
+        station.AtisFormat.RunwayVisualRange.Template.Text = null;
+        station.AtisFormat.RunwayVisualRange.Template.Voice = null;
+        var node = new RunwayVisualRangeNode { Station = station };
+        node.Parse(new MetarDecoder().ParseNotStrict(Metar));
+        Assert.Equal("R25L/0600U", node.TextAtis);
+        Assert.Contains("R-V-R", node.VoiceAtis);
+    }
 }

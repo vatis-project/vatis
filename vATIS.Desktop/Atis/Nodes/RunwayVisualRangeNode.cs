@@ -156,7 +156,18 @@ public class RunwayVisualRangeNode : BaseNode<RunwayVisualRange>
             tts.Add($"{sentence}.");
         }
 
-        TextAtis = string.Join(" ", acars);
-        VoiceAtis = string.Join(" ", tts).TrimEnd('.');
+        var voiceText = string.Join(" ", tts).TrimEnd('.');
+        var textText = string.Join(" ", acars);
+
+        var voiceTemplate = Station?.AtisFormat.RunwayVisualRange.Template.Voice;
+        var textTemplate = Station?.AtisFormat.RunwayVisualRange.Template.Text;
+
+        TextAtis = textTemplate != null && acars.Count > 0
+            ? Regex.Replace(textTemplate, "{rvr}", textText, RegexOptions.IgnoreCase)
+            : textText;
+
+        VoiceAtis = voiceTemplate != null && tts.Count > 0
+            ? Regex.Replace(voiceTemplate, "{rvr}", voiceText, RegexOptions.IgnoreCase)
+            : voiceText;
     }
 }
