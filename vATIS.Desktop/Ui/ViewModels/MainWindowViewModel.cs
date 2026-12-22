@@ -4,6 +4,7 @@
 // </copyright>
 
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Globalization;
@@ -33,6 +34,7 @@ using Vatsim.Vatis.Ui.Dialogs.MessageBox;
 using Vatsim.Vatis.Ui.Services;
 using Vatsim.Vatis.Ui.Services.Websocket;
 using Vatsim.Vatis.Ui.Services.Websocket.Messages;
+using Vatsim.Vatis.Weather;
 
 namespace Vatsim.Vatis.Ui.ViewModels;
 
@@ -48,6 +50,7 @@ public class MainWindowViewModel : ReactiveViewModelBase, IDisposable
     private readonly IViewModelFactory _viewModelFactory;
     private readonly IWindowLocationService _windowLocationService;
     private readonly IAtisHubConnection _atisHubConnection;
+    private readonly IMetarRepository _metarRepository;
     private readonly IWebsocketService _websocketService;
     private readonly SourceList<AtisStationViewModel> _atisStationSource = new();
     private readonly DispatcherTimer _dispatcherTimer;
@@ -65,9 +68,10 @@ public class MainWindowViewModel : ReactiveViewModelBase, IDisposable
     /// <param name="windowLocationService">The service responsible for managing window locations.</param>
     /// <param name="atisHubConnection">The connection to the ATIS hub for fetching station data.</param>
     /// <param name="websocketService">The service responsible for managing WebSocket communication.</param>
+    /// <param name="metarRepository">The METAR repository, used to pre-fetch conditions for all stations.</param>
     public MainWindowViewModel(ISessionManager sessionManager, IWindowFactory windowFactory,
         IViewModelFactory viewModelFactory, IWindowLocationService windowLocationService,
-        IAtisHubConnection atisHubConnection, IWebsocketService websocketService)
+        IAtisHubConnection atisHubConnection, IWebsocketService websocketService, IMetarRepository metarRepository)
     {
         _sessionManager = sessionManager;
         _windowFactory = windowFactory;
@@ -75,6 +79,7 @@ public class MainWindowViewModel : ReactiveViewModelBase, IDisposable
         _windowLocationService = windowLocationService;
         _websocketService = websocketService;
         _atisHubConnection = atisHubConnection;
+        _metarRepository = metarRepository;
 
         OpenSettingsDialogCommand = ReactiveCommand.Create(OpenSettingsDialog);
         OpenProfileConfigurationWindowCommand = ReactiveCommand.CreateFromTask(OpenProfileConfigurationWindow);
@@ -315,6 +320,8 @@ public class MainWindowViewModel : ReactiveViewModelBase, IDisposable
         if (_sessionManager.CurrentProfile?.Stations == null)
             return;
 
+        var createdStations = new List<AtisStationViewModel>();
+
         foreach (var station in _sessionManager.CurrentProfile.Stations.OrderBy(x => x.Identifier))
         {
             try
@@ -324,6 +331,7 @@ public class MainWindowViewModel : ReactiveViewModelBase, IDisposable
                     var atisStationViewModel = _viewModelFactory.CreateAtisStationViewModel(station, NotificationManager);
                     _disposables.Add(atisStationViewModel);
                     _atisStationSource.Add(atisStationViewModel);
+                    createdStations.Add(atisStationViewModel);
                 }
             }
             catch (Exception ex)
@@ -338,6 +346,35 @@ public class MainWindowViewModel : ReactiveViewModelBase, IDisposable
         }
 
         SelectedTabIndex = 0;
+
+        // Pre-fetch the conditions for every station in a single request so they're visible before any
+        // preset is selected or the ATIS is connected.
+        if (createdStations.Count > 0)
+        {
+            var identifiers = createdStations.Select(x => x.Identifier)
+                .Where(id => !string.IsNullOrEmpty(id)).Select(id => id!).ToList();
+            _metarRepository.GetMetars(identifiers)
+                .ContinueWith(task =>
+                {
+                    if (task.IsFaulted || task.IsCanceled)
+                    {
+                        Log.Error(task.Exception, "Error pre-fetching METARs");
+                        return;
+                    }
+
+                    foreach (var (identifier, metar) in task.Result)
+                    {
+                        // A profile can host several stations (e.g. arrival and departure) at the same
+                        // identifier, so apply the METAR to every matching station.
+                        foreach (var vm in createdStations.Where(x =>
+                                     string.Equals(x.Identifier, identifier, StringComparison.OrdinalIgnoreCase)))
+                        {
+                            vm.ApplyInitialMetar(metar);
+                        }
+                    }
+                }, TaskScheduler.Default)
+                .SafeFireAndForget(onException: ex => Log.Error(ex, "Error pre-fetching METARs"));
+        }
     }
 
     /// <inheritdoc />

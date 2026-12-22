@@ -49,6 +49,7 @@ using Vatsim.Vatis.Ui.Services.Websocket.Messages;
 using Vatsim.Vatis.Voice.Audio;
 using Vatsim.Vatis.Voice.Network;
 using Vatsim.Vatis.Voice.Utils;
+using Vatsim.Vatis.Weather;
 using Vatsim.Vatis.Weather.Decoder;
 using Vatsim.Vatis.Weather.Decoder.Entity;
 using Vatsim.Vatis.Weather.Extensions;
@@ -444,10 +445,19 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
                 }
 
                 AtisLetter = sync.Dto.AtisLetter;
-                Wind = sync.Dto.Wind;
-                Altimeter = sync.Dto.Altimeter;
-                Metar = sync.Dto.Metar;
-                ObservationTime = _decodedMetar?.Time.Replace(":", "");
+
+                // Only overwrite the weather fields when the hub sync actually carries a METAR. An offline
+                // station's sync has an empty METAR, which would otherwise wipe the pre-connection METAR
+                // fetched when the station was opened.
+                if (!string.IsNullOrEmpty(sync.Dto.Metar))
+                {
+                    Log.Information("AtisHubAtisReceived: applying hub METAR for {Station}", AtisStation.Identifier);
+                    Wind = sync.Dto.Wind;
+                    Altimeter = sync.Dto.Altimeter;
+                    Metar = sync.Dto.Metar;
+                    ObservationTime = _decodedMetar?.Time.Replace(":", "");
+                }
+
                 TextAtis = sync.Dto.TextAtis;
                 NetworkConnectionStatus = sync.Dto.IsOnline
                     ? NetworkConnectionStatus.Observer
@@ -562,6 +572,28 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
             .Select(status => Observable.FromAsync(() => HandleNetworkStatusChanged(status)))
             .Concat()
             .Subscribe(_ => { }, ex => Log.Error(ex, "Error in HandleNetworkStatusChanged"));
+
+        // Keep the pre-connection display current with the repository's monitored updates.
+        _disposables.Add(EventBus.Instance.Subscribe<MetarReceived>(evt =>
+        {
+            if (!string.Equals(evt.Metar.Icao, AtisStation.Identifier, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            Log.Information("MetarReceived: refreshing pre-connection METAR for {Station}", AtisStation.Identifier);
+            Dispatcher.UIThread.Post(() =>
+            {
+                // Once connected, the network METAR path takes over.
+                if (NetworkConnectionStatus != NetworkConnectionStatus.Disconnected)
+                    return;
+
+                Metar = evt.Metar.RawMetar?.ToUpperInvariant();
+                Altimeter = evt.Metar.Pressure?.Value?.ActualUnit == Value.Unit.HectoPascal
+                    ? "Q" + evt.Metar.Pressure?.Value?.ActualValue.ToString("0000")
+                    : "A" + evt.Metar.Pressure?.Value?.ActualValue.ToString("0000");
+                Wind = evt.Metar.SurfaceWind?.RawValue;
+                ObservationTime = evt.Metar.Time;
+            });
+        }));
     }
 
     /// <summary>
@@ -1186,6 +1218,32 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
     {
         _atisHubConnection.SubscribeToAtis(new SubscribeDto(AtisStation.Identifier, AtisStation.AtisType))
             .SafeFireAndForget(onException: ex => Log.Error(ex, "Failed to subscribe to ATIS on hub server"));
+    }
+
+    /// <summary>
+    /// Applies a pre-fetched METAR to the pre-connection display. The batch fetch in
+    /// <see cref="MainWindowViewModel.PopulateAtisStations"/> supplies these when the profile is loaded.
+    /// </summary>
+    /// <param name="metar">
+    /// The decoded METAR to display.
+    /// </param>
+    public void ApplyInitialMetar(DecodedMetar metar)
+    {
+        Log.Information("ApplyInitialMetar: {Station} -> {Metar}", AtisStation.Identifier, metar.RawMetar);
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            // Don't clobber a METAR that arrived over the network or hub while fetching.
+            if (NetworkConnectionStatus != NetworkConnectionStatus.Disconnected)
+                return;
+
+            Metar = metar.RawMetar?.ToUpperInvariant();
+            Altimeter = metar.Pressure?.Value?.ActualUnit == Value.Unit.HectoPascal
+                ? "Q" + metar.Pressure?.Value?.ActualValue.ToString("0000")
+                : "A" + metar.Pressure?.Value?.ActualValue.ToString("0000");
+            Wind = metar.SurfaceWind?.RawValue;
+            ObservationTime = metar.Time;
+        });
     }
 
     /// <inheritdoc />
