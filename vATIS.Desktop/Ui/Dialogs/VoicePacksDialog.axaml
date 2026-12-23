@@ -38,7 +38,10 @@
 							</ListBox.ItemTemplate>
 						</ListBox>
 					</Border>
-					<Button Grid.Row="1" Theme="{StaticResource Dark}" Height="28" HorizontalAlignment="Stretch" Content="Import voice pack..." Command="{Binding ImportCommand, DataType=vm:VoicePacksDialogViewModel}" ToolTip.Tip="Choose a folder containing manifest.json (or a legacy ATIS.txt, which is converted) and its WAV files. The clips are copied into vATIS's data folder, so the original folder isn't needed afterwards."/>
+					<StackPanel Grid.Row="1" Spacing="8">
+						<Button Theme="{StaticResource Dark}" Height="28" HorizontalAlignment="Stretch" Content="Import voice pack..." Command="{Binding ImportCommand, DataType=vm:VoicePacksDialogViewModel}" ToolTip.Tip="Choose a folder containing manifest.json (or a legacy ATIS.txt, which is converted) and its WAV files. The clips are copied into vATIS's data folder, so the original folder isn't needed afterwards. A pack whose manifest.json carries the id of a pack already in the library replaces that pack instead of adding a duplicate."/>
+						<Button Theme="{StaticResource Dark}" Height="28" HorizontalAlignment="Stretch" Content="Check for updates" Command="{Binding CheckForUpdatesCommand, DataType=vm:VoicePacksDialogViewModel}" ToolTip.Tip="Update every pack that declares an updateUrl in its manifest.json. Packs are also checked automatically when vATIS starts."/>
+					</StackPanel>
 				</Grid>
 				<Grid Grid.Column="2" RowDefinitions="Auto,Auto,*" RowSpacing="8">
 					<Border Grid.Row="0" Background="#1E1E1E" BorderBrush="#646464" BorderThickness="1" CornerRadius="4" Padding="10" IsEnabled="{Binding SelectedPack, DataType=vm:VoicePacksDialogViewModel, Converter={x:Static ObjectConverters.IsNotNull}}">

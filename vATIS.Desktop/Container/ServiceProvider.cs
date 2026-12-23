@@ -48,6 +48,7 @@ namespace Vatsim.Vatis.Container;
 [Singleton(typeof(INavDataRepository), typeof(NavDataRepository))]
 [Singleton(typeof(ITextToSpeechService), typeof(TextToSpeechService))]
 [Singleton(typeof(IWavPackService), typeof(WavPackService))]
+[Singleton(typeof(IWavPackUpdateService), typeof(WavPackUpdateService))]
 [Singleton(typeof(IVatsimDataService), typeof(VatsimDataService))]
 [Singleton(typeof(IAtisBuilder), typeof(AtisBuilder))]
 [Singleton(typeof(IWindowLocationService), typeof(WindowLocationService))]
