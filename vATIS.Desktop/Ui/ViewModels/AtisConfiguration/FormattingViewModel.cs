@@ -97,6 +97,8 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     private ObservableCollection<VariableFormatMeta>? _cloudAltitudeFormats;
     private string? _visibilityCavokText;
     private string? _rvrSpokenText;
+    private string? _rvrTextTemplate;
+    private string? _rvrVoiceTemplate;
     private string? _rvrTendencyNeutralText;
     private string? _rvrTendencyGoingUpText;
     private string? _rvrTendencyGoingDownText;
@@ -866,6 +868,32 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
         {
             this.RaiseAndSetIfChanged(ref _rvrSpokenText, value);
             _changeTracker.TrackChange(nameof(RvrSpokenText), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the RVR text template.
+    /// </summary>
+    public string? RvrTextTemplate
+    {
+        get => _rvrTextTemplate;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _rvrTextTemplate, value);
+            _changeTracker.TrackChange(nameof(RvrTextTemplate), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the RVR voice template.
+    /// </summary>
+    public string? RvrVoiceTemplate
+    {
+        get => _rvrVoiceTemplate;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _rvrVoiceTemplate, value);
+            _changeTracker.TrackChange(nameof(RvrVoiceTemplate), value);
         }
     }
 
@@ -2010,6 +2038,16 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
             SelectedStation.AtisFormat.RunwayVisualRange.SpokenText = RvrSpokenText;
         }
 
+        if (SelectedStation.AtisFormat.RunwayVisualRange.Template.Text != RvrTextTemplate)
+        {
+            SelectedStation.AtisFormat.RunwayVisualRange.Template.Text = RvrTextTemplate;
+        }
+
+        if (SelectedStation.AtisFormat.RunwayVisualRange.Template.Voice != RvrVoiceTemplate)
+        {
+            SelectedStation.AtisFormat.RunwayVisualRange.Template.Voice = RvrVoiceTemplate;
+        }
+
         if (SelectedStation.AtisFormat.RunwayVisualRange.NeutralTendency != RvrTendencyNeutralText)
         {
             SelectedStation.AtisFormat.RunwayVisualRange.NeutralTendency = RvrTendencyNeutralText;
@@ -2456,7 +2494,7 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
             "Visibility" => isFaaAtis
                 ? [("Template", 0), ("Fractions (Voice)", 3)]
                 : [("Template", 0), ("ICAO Formatting", 1), ("Direction", 2)],
-            "Runway Visual Range" => [("Voice", 0), ("Text", 1)],
+            "Runway Visual Range" => [("Template", 0), ("Voice", 1), ("Text", 2)],
             "Weather" => [("Template", 0), ("Recent Weather", 1), ("Weather Descriptors", 2)],
             "Clouds" => [("Template", 0), ("Options", 1), ("Cloud Types", 2), ("Convective Cloud Types", 3), ("Variable Format", 4)],
             "Temperature" or "Dewpoint" or "Altimeter" => [("Template", 0), ("Variable Format", 1)],
@@ -2588,6 +2626,10 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
             new VariableFormatMeta(item.Key, item.TextStyle, item.TextSuffix, item.VoiceStyle, item.VoiceSuffix)).ToList());
         VisibilityCavokText = station.AtisFormat.Visibility.CavokText;
         RvrSpokenText = station.AtisFormat.RunwayVisualRange.SpokenText;
+        RvrTextTemplate = station.AtisFormat.RunwayVisualRange.Template.Text
+            ?? Vatsim.Vatis.Profiles.AtisFormat.Nodes.RunwayVisualRange.DefaultTemplate;
+        RvrVoiceTemplate = station.AtisFormat.RunwayVisualRange.Template.Voice
+            ?? Vatsim.Vatis.Profiles.AtisFormat.Nodes.RunwayVisualRange.DefaultTemplate;
         RvrTendencyNeutralText = station.AtisFormat.RunwayVisualRange.NeutralTendency;
         RvrTendencyGoingUpText = station.AtisFormat.RunwayVisualRange.GoingUpTendency;
         RvrTendencyGoingDownText = station.AtisFormat.RunwayVisualRange.GoingDownTendency;

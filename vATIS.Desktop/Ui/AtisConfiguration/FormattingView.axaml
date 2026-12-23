@@ -75,7 +75,7 @@
 		<converters:StringToBoolConverter x:Key="StringToBoolConverter"/>
 	</UserControl.Resources>
 	<Grid RowDefinitions="Auto,Auto,Auto,*">
-		<ComboBox Grid.Row="0" Margin="0,0,0,10" Padding="10,10" FontSize="15" MaxHeight="100" Name="ComponentDropdown" HorizontalContentAlignment="Left" Classes="Dark Large" MaxDropDownHeight="640" ItemsSource="{Binding FormattingOptions, DataType=vm:FormattingViewModel}" SelectedItem="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel}">
+		<ComboBox Grid.Row="0" Margin="0,0,0,10" Padding="10,10" FontSize="15" MaxHeight="100" Name="ComponentDropdown" HorizontalContentAlignment="Left" Classes="Dark Large" MaxDropDownHeight="400" ItemsSource="{Binding FormattingOptions, DataType=vm:FormattingViewModel}" SelectedItem="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel}">
 			<ComboBox.ItemTemplate>
 				<DataTemplate>
 					<TextBlock Text="{Binding}" />
@@ -628,6 +628,29 @@
             <!--Runway Visual Range-->
 			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Runway Visual Range'}">
 				<TabControl Grid.Row="0" Classes="Pages" SelectedIndex="{Binding SelectedFormattingPage, DataType=vm:FormattingViewModel, Mode=OneWay}">
+					<TabItem Header="Template">
+						<groupBox:GroupBoxControl Theme="{StaticResource GroupBoxSection}">
+							<Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+								<Grid RowDefinitions="Auto,Auto" Grid.Row="0">
+									<TextBlock Text="Text:" VerticalAlignment="Center"/>
+									<controls:TemplateVariableTextBox Grid.Row="1" Text="{Binding RvrTextTemplate, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="80" MaxHeight="180" Theme="{StaticResource DarkTextBox}"/>
+								</Grid>
+								<Grid RowDefinitions="Auto,Auto" Grid.Row="1">
+									<TextBlock Text="Voice:" VerticalAlignment="Center"/>
+									<controls:TemplateVariableTextBox Grid.Row="1" Text="{Binding RvrVoiceTemplate, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="80" MaxHeight="180" Theme="{StaticResource DarkTextBox}"/>
+								</Grid>
+								<WrapPanel Grid.Row="2" Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
+									<Button
+										Theme="{StaticResource DarkVariable}"
+										ToolTip.Tip="The runway visual range groups from the METAR for text, and the spoken runway visual range sentences for voice"
+										Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}"
+										CommandParameter="{Binding $self.Content}">
+										{rvr}
+									</Button>
+								</WrapPanel>
+							</Grid>
+						</groupBox:GroupBoxControl>
+					</TabItem>
 					<TabItem Header="Voice">
 						<ScrollViewer VerticalScrollBarVisibility="Auto">
 							<StackPanel Spacing="20" Margin="0,0,10,0">
