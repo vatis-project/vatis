@@ -11,6 +11,7 @@ using System.Globalization;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -133,6 +134,12 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     private string? _runwayConditionVoice;
     private string? _remarkWindText;
     private string? _remarkWindVoice;
+    private string? _densityAltitudeText;
+    private string? _densityAltitudeVoice;
+    private string _densityAltitudeTextStyle = nameof(NumberStyle.Default);
+    private string? _densityAltitudeTextSuffix;
+    private string _densityAltitudeVoiceStyle = nameof(NumberStyle.Default);
+    private string? _densityAltitudeVoiceSuffix;
     private string? _autoObservationText;
     private string? _autoObservationVoice;
     private string? _runwayWindShearText;
@@ -187,7 +194,7 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
         DeleteTransitionLevelCommand =
             ReactiveCommand.CreateFromTask<TransitionLevelMeta>(HandleDeleteTransitionLevel);
 
-        _changeTracker.HasUnsavedChangesObservable.ObserveOn(RxApp.MainThreadScheduler).Subscribe(hasUnsavedChanges =>
+        _changeTracker.HasUnsavedChangesObservable.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(hasUnsavedChanges =>
         {
             HasUnsavedChanges = hasUnsavedChanges;
         }).DisposeWith(_disposables);
@@ -273,7 +280,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? SelectedFormattingOption
     {
-        get => _selectedFormattingOption;
+        get
+        {
+            return _selectedFormattingOption;
+        }
+
         set
         {
             if (_selectedFormattingOption == value)
@@ -291,7 +302,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public ObservableCollection<FormattingPage> FormattingPages
     {
-        get => _formattingPages;
+        get
+        {
+            return _formattingPages;
+        }
+
         private set
         {
             this.RaiseAndSetIfChanged(ref _formattingPages, value);
@@ -309,7 +324,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public FormattingPage? SelectedFormattingPageItem
     {
-        get => _selectedFormattingPageItem;
+        get
+        {
+            return _selectedFormattingPageItem;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _selectedFormattingPageItem, value);
@@ -334,7 +353,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? RoutineObservationTime
     {
-        get => _routineObservationTime;
+        get
+        {
+            return _routineObservationTime;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _routineObservationTime, value);
@@ -347,7 +370,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? ObservationTimeTextTemplate
     {
-        get => _observationTimeTextTemplate;
+        get
+        {
+            return _observationTimeTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _observationTimeTextTemplate, value);
@@ -360,7 +387,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? ObservationTimeVoiceTemplate
     {
-        get => _observationTimeVoiceTemplate;
+        get
+        {
+            return _observationTimeVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _observationTimeVoiceTemplate, value);
@@ -373,7 +404,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool SpeakWindSpeedLeadingZero
     {
-        get => _speakWindSpeedLeadingZero;
+        get
+        {
+            return _speakWindSpeedLeadingZero;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _speakWindSpeedLeadingZero, value);
@@ -386,7 +421,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool SpeakWindSpeedGroupFormat
     {
-        get => _speakWindSpeedGroupFormat;
+        get
+        {
+            return _speakWindSpeedGroupFormat;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _speakWindSpeedGroupFormat, value);
@@ -399,7 +438,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool MagneticVariationEnabled
     {
-        get => _magneticVariationEnabled;
+        get
+        {
+            return _magneticVariationEnabled;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _magneticVariationEnabled, value);
@@ -412,7 +455,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? MagneticVariationValue
     {
-        get => _magneticVariationValue;
+        get
+        {
+            return _magneticVariationValue;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _magneticVariationValue, value);
@@ -425,7 +472,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? StandardWindTextTemplate
     {
-        get => _standardWindTextTemplate;
+        get
+        {
+            return _standardWindTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _standardWindTextTemplate, value);
@@ -438,7 +489,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? StandardWindVoiceTemplate
     {
-        get => _standardWindVoiceTemplate;
+        get
+        {
+            return _standardWindVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _standardWindVoiceTemplate, value);
@@ -451,7 +506,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? StandardGustWindTextTemplate
     {
-        get => _standardGustWindTextTemplate;
+        get
+        {
+            return _standardGustWindTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _standardGustWindTextTemplate, value);
@@ -464,7 +523,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? StandardGustWindVoiceTemplate
     {
-        get => _standardGustWindVoiceTemplate;
+        get
+        {
+            return _standardGustWindVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _standardGustWindVoiceTemplate, value);
@@ -477,7 +540,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? VariableWindTextTemplate
     {
-        get => _variableWindTextTemplate;
+        get
+        {
+            return _variableWindTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _variableWindTextTemplate, value);
@@ -490,7 +557,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? VariableWindVoiceTemplate
     {
-        get => _variableWindVoiceTemplate;
+        get
+        {
+            return _variableWindVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _variableWindVoiceTemplate, value);
@@ -503,7 +574,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? VariableGustWindTextTemplate
     {
-        get => _variableGustWindTextTemplate;
+        get
+        {
+            return _variableGustWindTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _variableGustWindTextTemplate, value);
@@ -516,7 +591,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? VariableGustWindVoiceTemplate
     {
-        get => _variableGustWindVoiceTemplate;
+        get
+        {
+            return _variableGustWindVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _variableGustWindVoiceTemplate, value);
@@ -529,7 +608,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? VariableDirectionWindTextTemplate
     {
-        get => _variableDirectionWindTextTemplate;
+        get
+        {
+            return _variableDirectionWindTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _variableDirectionWindTextTemplate, value);
@@ -542,7 +625,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? VariableDirectionWindVoiceTemplate
     {
-        get => _variableDirectionWindVoiceTemplate;
+        get
+        {
+            return _variableDirectionWindVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _variableDirectionWindVoiceTemplate, value);
@@ -555,7 +642,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? CalmWindTextTemplate
     {
-        get => _calmWindTextTemplate;
+        get
+        {
+            return _calmWindTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _calmWindTextTemplate, value);
@@ -568,7 +659,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? CalmWindVoiceTemplate
     {
-        get => _calmWindVoiceTemplate;
+        get
+        {
+            return _calmWindVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _calmWindVoiceTemplate, value);
@@ -581,7 +676,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? CalmWindSpeed
     {
-        get => _calmWindSpeed;
+        get
+        {
+            return _calmWindSpeed;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _calmWindSpeed, value);
@@ -594,7 +693,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? VisibilityTextTemplate
     {
-        get => _visibilityTextTemplate;
+        get
+        {
+            return _visibilityTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _visibilityTextTemplate, value);
@@ -607,7 +710,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? VisibilityVoiceTemplate
     {
-        get => _visibilityVoiceTemplate;
+        get
+        {
+            return _visibilityVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _visibilityVoiceTemplate, value);
@@ -620,7 +727,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? PresentWeatherTextTemplate
     {
-        get => _presentWeatherTextTemplate;
+        get
+        {
+            return _presentWeatherTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _presentWeatherTextTemplate, value);
@@ -633,7 +744,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? PresentWeatherVoiceTemplate
     {
-        get => _presentWeatherVoiceTemplate;
+        get
+        {
+            return _presentWeatherVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _presentWeatherVoiceTemplate, value);
@@ -646,7 +761,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? RecentWeatherTextTemplate
     {
-        get => _recentWeatherTextTemplate;
+        get
+        {
+            return _recentWeatherTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _recentWeatherTextTemplate, value);
@@ -659,7 +778,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? RecentWeatherVoiceTemplate
     {
-        get => _recentWeatherVoiceTemplate;
+        get
+        {
+            return _recentWeatherVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _recentWeatherVoiceTemplate, value);
@@ -672,7 +795,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? CloudsTextTemplate
     {
-        get => _cloudsTextTemplate;
+        get
+        {
+            return _cloudsTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _cloudsTextTemplate, value);
@@ -685,7 +812,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? CloudsVoiceTemplate
     {
-        get => _cloudsVoiceTemplate;
+        get
+        {
+            return _cloudsVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _cloudsVoiceTemplate, value);
@@ -698,7 +829,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? TemperatureTextTemplate
     {
-        get => _temperatureTextTemplate;
+        get
+        {
+            return _temperatureTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _temperatureTextTemplate, value);
@@ -711,7 +846,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? TemperatureVoiceTemplate
     {
-        get => _temperatureVoiceTemplate;
+        get
+        {
+            return _temperatureVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _temperatureVoiceTemplate, value);
@@ -724,7 +863,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? DewpointTextTemplate
     {
-        get => _dewpointTextTemplate;
+        get
+        {
+            return _dewpointTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _dewpointTextTemplate, value);
@@ -737,7 +880,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? DewpointVoiceTemplate
     {
-        get => _dewpointVoiceTemplate;
+        get
+        {
+            return _dewpointVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _dewpointVoiceTemplate, value);
@@ -750,7 +897,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? AltimeterTextTemplate
     {
-        get => _altimeterTextTemplate;
+        get
+        {
+            return _altimeterTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _altimeterTextTemplate, value);
@@ -763,7 +914,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? AltimeterVoiceTemplate
     {
-        get => _altimeterVoiceTemplate;
+        get
+        {
+            return _altimeterVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _altimeterVoiceTemplate, value);
@@ -776,7 +931,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? ClosingStatementTextTemplate
     {
-        get => _closingStatementTextTemplate;
+        get
+        {
+            return _closingStatementTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _closingStatementTextTemplate, value);
@@ -789,7 +948,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? ClosingStatementVoiceTemplate
     {
-        get => _closingStatementVoiceTemplate;
+        get
+        {
+            return _closingStatementVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _closingStatementVoiceTemplate, value);
@@ -802,7 +965,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? NotamsTextTemplate
     {
-        get => _notamsTextTemplate;
+        get
+        {
+            return _notamsTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _notamsTextTemplate, value);
@@ -815,7 +982,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? NotamsVoiceTemplate
     {
-        get => _notamsVoiceTemplate;
+        get
+        {
+            return _notamsVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _notamsVoiceTemplate, value);
@@ -828,7 +999,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? VisibilityCavokVoice
     {
-        get => _visibilityCavokVoice;
+        get
+        {
+            return _visibilityCavokVoice;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _visibilityCavokVoice, value);
@@ -842,7 +1017,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? VisibilityCavokText
     {
-        get => _visibilityCavokText;
+        get
+        {
+            return _visibilityCavokText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _visibilityCavokText, value);
@@ -856,7 +1035,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? RvrSpokenText
     {
-        get => _rvrSpokenText;
+        get
+        {
+            return _rvrSpokenText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _rvrSpokenText, value);
@@ -869,7 +1052,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? RvrTendencyNeutralText
     {
-        get => _rvrTendencyNeutralText;
+        get
+        {
+            return _rvrTendencyNeutralText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _rvrTendencyNeutralText, value);
@@ -882,7 +1069,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? RvrTendencyGoingUpText
     {
-        get => _rvrTendencyGoingUpText;
+        get
+        {
+            return _rvrTendencyGoingUpText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _rvrTendencyGoingUpText, value);
@@ -895,7 +1086,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? RvrTendencyGoingDownText
     {
-        get => _rvrTendencyGoingDownText;
+        get
+        {
+            return _rvrTendencyGoingDownText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _rvrTendencyGoingDownText, value);
@@ -908,7 +1103,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool CloudsIdentifyCeilingLayer
     {
-        get => _cloudsIdentifyCeilingLayer;
+        get
+        {
+            return _cloudsIdentifyCeilingLayer;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _cloudsIdentifyCeilingLayer, value);
@@ -921,7 +1120,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public ObservableCollection<string>? SelectedCeilingLayers
     {
-        get => _selectedCeilingLayers;
+        get
+        {
+            return _selectedCeilingLayers;
+        }
+
         set
         {
             if (_selectedCeilingLayers != null)
@@ -939,7 +1142,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? CloudCeilingLayerPrefixTextAtis
     {
-        get => _cloudCeilingLayerPrefixTextAtis;
+        get
+        {
+            return _cloudCeilingLayerPrefixTextAtis;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _cloudCeilingLayerPrefixTextAtis, value);
@@ -952,7 +1159,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool CloudsIdentifyCeilingLayerTextAtis
     {
-        get => _cloudsIdentifyCeilingLayerTextAtis;
+        get
+        {
+            return _cloudsIdentifyCeilingLayerTextAtis;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _cloudsIdentifyCeilingLayerTextAtis, value);
@@ -965,7 +1176,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool CloudsConvertToMetric
     {
-        get => _cloudsConvertToMetric;
+        get
+        {
+            return _cloudsConvertToMetric;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _cloudsConvertToMetric, value);
@@ -978,7 +1193,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? UndeterminedLayerAltitudeText
     {
-        get => _undeterminedLayerAltitudeText;
+        get
+        {
+            return _undeterminedLayerAltitudeText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _undeterminedLayerAltitudeText, value);
@@ -991,7 +1210,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? UndeterminedLayerAltitudeVoice
     {
-        get => _undeterminedLayerAltitudeVoice;
+        get
+        {
+            return _undeterminedLayerAltitudeVoice;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _undeterminedLayerAltitudeVoice, value);
@@ -1004,7 +1227,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? UndeterminedVerticalVisibilityText
     {
-        get => _undeterminedVerticalVisibilityText;
+        get
+        {
+            return _undeterminedVerticalVisibilityText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _undeterminedVerticalVisibilityText, value);
@@ -1017,7 +1244,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? UndeterminedVerticalVisibilityVoice
     {
-        get => _undeterminedVerticalVisibilityVoice;
+        get
+        {
+            return _undeterminedVerticalVisibilityVoice;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _undeterminedVerticalVisibilityVoice, value);
@@ -1030,7 +1261,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? AutomaticCbDetectionText
     {
-        get => _automaticCbDetectionText;
+        get
+        {
+            return _automaticCbDetectionText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _automaticCbDetectionText, value);
@@ -1043,7 +1278,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? AutomaticCbDetectionVoice
     {
-        get => _automaticCbDetectionVoice;
+        get
+        {
+            return _automaticCbDetectionVoice;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _automaticCbDetectionVoice, value);
@@ -1056,7 +1295,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool CloudHeightAltitudeInHundreds
     {
-        get => _cloudHeightAltitudeInHundreds;
+        get
+        {
+            return _cloudHeightAltitudeInHundreds;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _cloudHeightAltitudeInHundreds, value);
@@ -1069,7 +1312,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool TemperatureUsePlusPrefix
     {
-        get => _temperatureUsePlusPrefix;
+        get
+        {
+            return _temperatureUsePlusPrefix;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _temperatureUsePlusPrefix, value);
@@ -1082,7 +1329,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool TemperatureSpeakLeadingZero
     {
-        get => _temperatureSpeakLeadingZero;
+        get
+        {
+            return _temperatureSpeakLeadingZero;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _temperatureSpeakLeadingZero, value);
@@ -1095,7 +1346,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool DewpointUsePlusPrefix
     {
-        get => _dewpointUsePlusPrefix;
+        get
+        {
+            return _dewpointUsePlusPrefix;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _dewpointUsePlusPrefix, value);
@@ -1108,7 +1363,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool DewpointSpeakLeadingZero
     {
-        get => _dewpointSpeakLeadingZero;
+        get
+        {
+            return _dewpointSpeakLeadingZero;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _dewpointSpeakLeadingZero, value);
@@ -1121,7 +1380,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool AltimeterSpeakDecimal
     {
-        get => _altimeterSpeakDecimal;
+        get
+        {
+            return _altimeterSpeakDecimal;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _altimeterSpeakDecimal, value);
@@ -1134,7 +1397,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool ClosingStatementAutoIncludeClosingStatement
     {
-        get => _closingStatementAutoIncludeClosingStatement;
+        get
+        {
+            return _closingStatementAutoIncludeClosingStatement;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _closingStatementAutoIncludeClosingStatement, value);
@@ -1147,7 +1414,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? NosigTextValue
     {
-        get => _nosigTextValue;
+        get
+        {
+            return _nosigTextValue;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _nosigTextValue, value);
@@ -1160,7 +1431,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? NosigVoiceValue
     {
-        get => _nosigVoiceValue;
+        get
+        {
+            return _nosigVoiceValue;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _nosigVoiceValue, value);
@@ -1173,7 +1448,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? BecomingTextValue
     {
-        get => _becomingTextValue;
+        get
+        {
+            return _becomingTextValue;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _becomingTextValue, value);
@@ -1186,7 +1465,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? BecomingVoiceValue
     {
-        get => _becomingVoiceValue;
+        get
+        {
+            return _becomingVoiceValue;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _becomingVoiceValue, value);
@@ -1199,7 +1482,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? TemporaryTextValue
     {
-        get => _temporaryTextValue;
+        get
+        {
+            return _temporaryTextValue;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _temporaryTextValue, value);
@@ -1212,7 +1499,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? TemporaryVoiceValue
     {
-        get => _temporaryVoiceValue;
+        get
+        {
+            return _temporaryVoiceValue;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _temporaryVoiceValue, value);
@@ -1225,7 +1516,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? TrendTemplateText
     {
-        get => _trendTemplateText;
+        get
+        {
+            return _trendTemplateText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _trendTemplateText, value);
@@ -1238,7 +1533,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? TrendTemplateVoice
     {
-        get => _trendTemplateVoice;
+        get
+        {
+            return _trendTemplateVoice;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _trendTemplateVoice, value);
@@ -1251,7 +1550,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? TrendNotAvailableTextValue
     {
-        get => _trendNotAvailableText;
+        get
+        {
+            return _trendNotAvailableText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _trendNotAvailableText, value);
@@ -1264,7 +1567,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? TrendNotAvailableVoiceValue
     {
-        get => _trendNotAvailableVoice;
+        get
+        {
+            return _trendNotAvailableVoice;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _trendNotAvailableVoice, value);
@@ -1286,7 +1593,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? RunwayConditionText
     {
-        get => _runwayConditionText;
+        get
+        {
+            return _runwayConditionText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _runwayConditionText, value);
@@ -1299,7 +1610,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? RunwayConditionVoice
     {
-        get => _runwayConditionVoice;
+        get
+        {
+            return _runwayConditionVoice;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _runwayConditionVoice, value);
@@ -1312,7 +1627,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? RemarkWindText
     {
-        get => _remarkWindText;
+        get
+        {
+            return _remarkWindText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _remarkWindText, value);
@@ -1325,7 +1644,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? RemarkWindVoice
     {
-        get => _remarkWindVoice;
+        get
+        {
+            return _remarkWindVoice;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _remarkWindVoice, value);
@@ -1334,11 +1657,122 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     }
 
     /// <summary>
+    /// Gets or sets the text template for the density altitude.
+    /// </summary>
+    public string? DensityAltitudeText
+    {
+        get
+        {
+            return _densityAltitudeText;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _densityAltitudeText, value);
+            _changeTracker.TrackChange(nameof(DensityAltitudeText), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the voice template for the density altitude.
+    /// </summary>
+    public string? DensityAltitudeVoice
+    {
+        get
+        {
+            return _densityAltitudeVoice;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _densityAltitudeVoice, value);
+            _changeTracker.TrackChange(nameof(DensityAltitudeVoice), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets the number styles available for the density altitude.
+    /// </summary>
+    public IReadOnlyList<string> DensityAltitudeStyles { get; } = [nameof(NumberStyle.Default), nameof(NumberStyle.Group)];
+
+    /// <summary>
+    /// Gets or sets the number style of the density altitude in the text ATIS.
+    /// </summary>
+    public string DensityAltitudeTextStyle
+    {
+        get
+        {
+            return _densityAltitudeTextStyle;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _densityAltitudeTextStyle, value);
+            _changeTracker.TrackChange(nameof(DensityAltitudeTextStyle), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the suffix added after the density altitude in the text ATIS.
+    /// </summary>
+    public string? DensityAltitudeTextSuffix
+    {
+        get
+        {
+            return _densityAltitudeTextSuffix;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _densityAltitudeTextSuffix, value);
+            _changeTracker.TrackChange(nameof(DensityAltitudeTextSuffix), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the number style of the density altitude in the voice ATIS.
+    /// </summary>
+    public string DensityAltitudeVoiceStyle
+    {
+        get
+        {
+            return _densityAltitudeVoiceStyle;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _densityAltitudeVoiceStyle, value);
+            _changeTracker.TrackChange(nameof(DensityAltitudeVoiceStyle), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the suffix added after the density altitude in the voice ATIS.
+    /// </summary>
+    public string? DensityAltitudeVoiceSuffix
+    {
+        get
+        {
+            return _densityAltitudeVoiceSuffix;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _densityAltitudeVoiceSuffix, value);
+            _changeTracker.TrackChange(nameof(DensityAltitudeVoiceSuffix), value);
+        }
+    }
+
+    /// <summary>
     /// Gets or sets the text template for the automatic observation.
     /// </summary>
     public string? AutoObservationText
     {
-        get => _autoObservationText;
+        get
+        {
+            return _autoObservationText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _autoObservationText, value);
@@ -1351,7 +1785,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? AutoObservationVoice
     {
-        get => _autoObservationVoice;
+        get
+        {
+            return _autoObservationVoice;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _autoObservationVoice, value);
@@ -1364,7 +1802,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? RunwayWindShearText
     {
-        get => _runwayWindShearText;
+        get
+        {
+            return _runwayWindShearText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _runwayWindShearText, value);
@@ -1377,7 +1819,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? RunwayWindShearVoice
     {
-        get => _runwayWindShearVoice;
+        get
+        {
+            return _runwayWindShearVoice;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _runwayWindShearVoice, value);
@@ -1390,7 +1836,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? AllRunwayWindShearText
     {
-        get => _allRunwayWindShearText;
+        get
+        {
+            return _allRunwayWindShearText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _allRunwayWindShearText, value);
@@ -1403,7 +1853,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? AllRunwayWindShearVoice
     {
-        get => _allRunwayWindShearVoice;
+        get
+        {
+            return _allRunwayWindShearVoice;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _allRunwayWindShearVoice, value);
@@ -1438,7 +1892,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? TransitionLevelTextTemplate
     {
-        get => _transitionLevelTextTemplate;
+        get
+        {
+            return _transitionLevelTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _transitionLevelTextTemplate, value);
@@ -1451,7 +1909,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? TransitionLevelVoiceTemplate
     {
-        get => _transitionLevelVoiceTemplate;
+        get
+        {
+            return _transitionLevelVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _transitionLevelVoiceTemplate, value);
@@ -1482,7 +1944,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string PresentWeatherSearchTerm
     {
-        get => _presentWeatherSearchTerm;
+        get
+        {
+            return _presentWeatherSearchTerm;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _presentWeatherSearchTerm, value);
@@ -1495,7 +1961,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool PresentWeatherFilterAcronym
     {
-        get => _presentWeatherFilterAcronym;
+        get
+        {
+            return _presentWeatherFilterAcronym;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _presentWeatherFilterAcronym, value);
@@ -1508,7 +1978,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool PresentWeatherFilterText
     {
-        get => _presentWeatherFilterText;
+        get
+        {
+            return _presentWeatherFilterText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _presentWeatherFilterText, value);
@@ -1521,7 +1995,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool PresentWeatherFilterSpoken
     {
-        get => _presentWeatherFilterSpoken;
+        get
+        {
+            return _presentWeatherFilterSpoken;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _presentWeatherFilterSpoken, value);
@@ -2232,6 +2710,23 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
             SelectedStation.AtisFormat.RemarkWind.VoiceTemplate = RemarkWindVoice;
         }
 
+        if (SelectedStation.AtisFormat.DensityAltitude.TextTemplate != DensityAltitudeText)
+        {
+            SelectedStation.AtisFormat.DensityAltitude.TextTemplate = DensityAltitudeText;
+        }
+
+        if (SelectedStation.AtisFormat.DensityAltitude.VoiceTemplate != DensityAltitudeVoice)
+        {
+            SelectedStation.AtisFormat.DensityAltitude.VoiceTemplate = DensityAltitudeVoice;
+        }
+
+        var densityAltitudeFormat = ToFormat(new VariableFormatMeta(
+            "altitude", DensityAltitudeTextStyle, DensityAltitudeTextSuffix ?? string.Empty, DensityAltitudeVoiceStyle, DensityAltitudeVoiceSuffix ?? string.Empty));
+        if (!FormatsEqual(SelectedStation.AtisFormat.DensityAltitude.Format, densityAltitudeFormat))
+        {
+            SelectedStation.AtisFormat.DensityAltitude.Format = densityAltitudeFormat;
+        }
+
         if (SelectedStation.AtisFormat.AutoObservation.TextTemplate != AutoObservationText)
         {
             SelectedStation.AtisFormat.AutoObservation.TextTemplate = AutoObservationText;
@@ -2425,6 +2920,7 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
             items.Add("Wind Shear");
             items.Add("Runway Condition");
             items.Add("Remark Wind");
+            items.Add("Density Altitude");
             items.Add("Trend Forecast");
             items.Add("Transition Level");
         }
@@ -2547,6 +3043,13 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
         _changeTracker.TrackChange(nameof(RunwayConditionTerms), RunwayConditionTerms.ToList());
         RemarkWindText = station.AtisFormat.RemarkWind.TextTemplate;
         RemarkWindVoice = station.AtisFormat.RemarkWind.VoiceTemplate;
+        DensityAltitudeText = station.AtisFormat.DensityAltitude.TextTemplate;
+        DensityAltitudeVoice = station.AtisFormat.DensityAltitude.VoiceTemplate;
+        var densityAltitudeFormat = ToMeta("altitude", station.AtisFormat.DensityAltitude.Format);
+        DensityAltitudeTextStyle = densityAltitudeFormat.TextStyle;
+        DensityAltitudeTextSuffix = densityAltitudeFormat.TextSuffix;
+        DensityAltitudeVoiceStyle = densityAltitudeFormat.VoiceStyle;
+        DensityAltitudeVoiceSuffix = densityAltitudeFormat.VoiceSuffix;
         AutoObservationText = station.AtisFormat.AutoObservation.TextTemplate;
         AutoObservationVoice = station.AtisFormat.AutoObservation.VoiceTemplate;
         RunwayWindShearText = station.AtisFormat.WindShear.RunwayText;

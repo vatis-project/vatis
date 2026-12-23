@@ -30,6 +30,7 @@ using Vatsim.Vatis.NavData;
 using Vatsim.Vatis.Profiles;
 using Vatsim.Vatis.Sessions;
 using Vatsim.Vatis.TextToSpeech;
+using Vatsim.Vatis.Ui.Behaviors;
 using Vatsim.Vatis.Ui.Dialogs;
 using Vatsim.Vatis.Ui.Dialogs.MessageBox;
 using Vatsim.Vatis.Ui.Services;
@@ -55,6 +56,16 @@ public class App : Application
     private StartupWindow? _startupWindow;
 
     /// <summary>
+    /// Gets the handler for errors that ReactiveUI observables and commands do not handle themselves.
+    /// </summary>
+    internal static IObserver<Exception> ReactiveUIExceptionHandler { get; } = Observer.Create<Exception>(ex =>
+    {
+        Log.Error(ex, "RxAppException");
+
+        ShowErrorAsync(ex.Message);
+    });
+
+    /// <summary>
     /// Initializes the application.
     /// </summary>
     public override void Initialize()
@@ -62,13 +73,9 @@ public class App : Application
         AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
         Dispatcher.UIThread.UnhandledException += UIThread_UnhandledException;
-        RxApp.DefaultExceptionHandler = Observer.Create<Exception>(ex =>
-        {
-            Log.Error(ex, "RxAppException");
-
-            ShowErrorAsync(ex.Message);
-        });
         AvaloniaXamlLoader.Load(this);
+        ComboBoxPopupPlacement.Register();
+        UiScaling.Register();
     }
 
     /// <inheritdoc/>
@@ -147,6 +154,7 @@ public class App : Application
                     appConfig.SaveConfig();
                 }
 
+                UiScaling.SetPercent(appConfig.UiScale);
                 TopMostViewModel.Instance.Initialize(appConfig);
                 MiniWindowTopMostViewModel.Instance.Initialize(appConfig);
 
@@ -185,6 +193,24 @@ public class App : Application
                 catch (Exception ex)
                 {
                     Log.Error(ex, "Error running client updater.");
+                }
+
+                // Imported before the profile updates are checked, so that the imported profile is brought up to date
+                // like the others rather than starting the session with the version that was imported.
+                string? importedProfileId = null;
+                var importProfile = arguments.TryGetValue("--import-profile", out var importProfilePath);
+                if (importProfile)
+                {
+                    try
+                    {
+                        Log.Information($"Launching vATIS with --import-profile {importProfilePath}");
+                        importedProfileId = (await _serviceProvider.GetService<IProfileRepository>()
+                            .ImportWithId(importProfilePath!)).Id;
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error(ex, $"Failed to import profile from path {importProfilePath}");
+                    }
                 }
 
                 // Profile updates, navdata and the voice list are independent network round trips, so run them
@@ -234,20 +260,21 @@ public class App : Application
                 _startupWindow.Close();
 
                 var sessionManager = _serviceProvider.GetService<ISessionManager>();
-                if (arguments.TryGetValue("--import-profile", out var importProfilePath))
+                if (importedProfileId != null)
                 {
                     try
                     {
-                        Log.Information($"Launching vATIS with --import-profile {importProfilePath}");
-                        var importedProfile =
-                            await _serviceProvider.GetService<IProfileRepository>().ImportWithId(importProfilePath);
-                        await sessionManager.StartSession(importedProfile.Id);
+                        await sessionManager.StartSession(importedProfileId);
                     }
                     catch (Exception ex)
                     {
-                        Log.Error(ex, $"Failed to import profile from path {importProfilePath}");
+                        Log.Error(ex, $"Failed to start a session with imported profile {importedProfileId}");
                         sessionManager.Run();
                     }
+                }
+                else if (importProfile)
+                {
+                    sessionManager.Run();
                 }
                 else if (arguments.TryGetValue("--profile", out var profileId))
                 {

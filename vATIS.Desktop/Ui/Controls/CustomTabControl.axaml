@@ -5,6 +5,15 @@
 
 	<Design.PreviewWith>
 		<Border Width="360" Background="#323232" Padding="20">
+			<!-- The tab text normally comes from the station view model, so the preview takes it from the tab itself. -->
+			<Border.Styles>
+				<Style Selector="local|CustomTabItem /template/ TextBlock#PART_AtisIdentifier">
+					<Setter Property="Text" Value="{ReflectionBinding $parent[local:CustomTabItem].Header}"/>
+				</Style>
+				<Style Selector="local|CustomTabItem /template/ TextBlock#PART_AtisLetter">
+					<Setter Property="Text" Value="{ReflectionBinding $parent[local:CustomTabItem].AtisLetter}"/>
+				</Style>
+			</Border.Styles>
 			<local:CustomTabControl>
 				<local:CustomTabItem Header="KLAX" AtisLetter="G"/>
 				<local:CustomTabItem Header="KLAS"/>
