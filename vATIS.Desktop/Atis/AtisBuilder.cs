@@ -504,7 +504,7 @@ public class AtisBuilder : IAtisBuilder
             }
             else if (station.AtisVoice.UseWavPack)
             {
-                audio.Add(BuildWavPackAudio(piece, station).Pcm);
+                audio.Add((await BuildWavPackAudio(piece, station, currentAtisLetter, cancellationToken)).Audio!);
             }
             else
             {

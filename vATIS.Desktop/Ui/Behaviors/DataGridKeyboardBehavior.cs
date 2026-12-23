@@ -21,8 +21,8 @@ namespace Vatsim.Vatis.Ui.Behaviors;
 /// Makes a list that has Edit and Delete buttons usable from the keyboard. Tabbing into the list selects its first row
 /// when nothing is selected, so the buttons can act on it straight away, and Enter runs the edit command on the
 /// selected row. Space toggles the check box of the selected row, and Alt+Up and Alt+Down run the move commands, for
-/// lists that can be reordered. After the list is tabbed into it has the <c>:keynav</c> pseudo-class until it is
-/// clicked, so the focus box can be shown only then.
+/// lists that can be reordered. Enter or a double click on the row runs the edit command. After the list is tabbed into
+/// it has the <c>:keynav</c> pseudo-class until it is clicked, so the focus box can be shown only then.
 /// </summary>
 public class DataGridKeyboardBehavior : Behavior<DataGrid>
 {
@@ -116,6 +116,7 @@ public class DataGridKeyboardBehavior : Behavior<DataGrid>
         grid.AddHandler(InputElement.GotFocusEvent, OnGotFocus);
         grid.AddHandler(InputElement.KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         grid.AddHandler(InputElement.PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
+        grid.AddHandler(InputElement.DoubleTappedEvent, OnDoubleTapped);
 
         if (FocusFirstRow)
         {
@@ -133,6 +134,7 @@ public class DataGridKeyboardBehavior : Behavior<DataGrid>
             grid.RemoveHandler(InputElement.GotFocusEvent, OnGotFocus);
             grid.RemoveHandler(InputElement.KeyDownEvent, OnKeyDown);
             grid.RemoveHandler(InputElement.PointerPressedEvent, OnPointerPressed);
+            grid.RemoveHandler(InputElement.DoubleTappedEvent, OnDoubleTapped);
         }
 
         base.OnDetaching();
@@ -168,6 +170,24 @@ public class DataGridKeyboardBehavior : Behavior<DataGrid>
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         SetKeyboardNavigation(false);
+    }
+
+    // Double clicking a row edits it. The check box is left alone, because two clicks on it would toggle it twice and
+    // then open the editor.
+    private void OnDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (AssociatedObject is not { } grid || EditCommand is not { } edit ||
+            (e.Source as Visual)?.FindAncestorOfType<CheckBox>(includeSelf: true) != null)
+        {
+            return;
+        }
+
+        var parameter = PassSelectedItem ? grid.SelectedItem : null;
+        if (edit.CanExecute(parameter))
+        {
+            edit.Execute(parameter);
+            e.Handled = true;
+        }
     }
 
     private void OnGotFocus(object? sender, FocusChangedEventArgs e)
