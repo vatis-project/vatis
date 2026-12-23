@@ -14,28 +14,54 @@ jobs:
       dotnet: ${{ steps.filter.outputs.dotnet }}
     steps:
       - uses: actions/checkout@v5
-
-      - uses: dorny/paths-filter@v4
-        id: filter
         with:
-          filters: |
-            native:
-              - 'NativeAudio/**'
-              - '.github/workflows/build.yml'
-            dotnet:
-              - 'vATIS.Desktop/**'
-              - 'vATIS.Desktop.Tests/**'
-              - 'Vatsim.Network/**'
-              - 'vATIS.slnx'
-              - '**/*.props'
-              - '**/*.targets'
-              - '**/global.json'
-              - '.github/workflows/build.yml'
+          fetch-depth: 0
+
+      # On a PR update, only look at the commits that push added. Commits already
+      # on the base branch are ignored, and a merge only counts what was changed
+      # by hand to resolve it. New and reopened PRs and force pushes look at the
+      # whole PR.
+      - name: Check for native and dotnet changes
+        id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          BEFORE: ${{ github.event.before || github.event.merge_group.base_sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          changed() {
+            if [ "$EVENT" != pull_request ]; then
+              git diff --name-only "$BEFORE" "$HEAD" -- "$@"
+            elif [ "$ACTION" = synchronize ] && git merge-base --is-ancestor "$BEFORE" "$HEAD" 2>/dev/null; then
+              git log --full-history --remerge-diff --name-only --format= "$HEAD" "^$BEFORE" "^origin/$BASE_REF" -- "$@"
+            else
+              git diff --name-only "origin/$BASE_REF...$HEAD" -- "$@"
+            fi
+          }
+
+          check() {
+            local name=$1 files
+            shift
+            files=$(changed "$@" .github/workflows/build.yml)
+            if [ -n "$files" ]; then
+              echo "$name=true"
+              echo "$files"
+            else
+              echo "$name=false"
+            fi
+            echo "$name=$([ -n "$files" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          }
+
+          check native NativeAudio
+          check dotnet vATIS.Desktop vATIS.Desktop.Tests Vatsim.Network vATIS.slnx \
+            ':(glob)**/*.props' ':(glob)**/*.targets' ':(glob)**/global.json'
 
   build:
     needs: changes
     runs-on: ${{ matrix.os }}
-    if: ${{ !contains(github.event.pull_request.title, '[skip ci]') && 
+    if: ${{ (needs.changes.outputs.native == 'true' || needs.changes.outputs.dotnet == 'true') &&
+        !contains(github.event.pull_request.title, '[skip ci]') && 
         !contains(github.event.pull_request.body, '[skip ci]') && 
         !contains(join(github.event.pull_request.labels.*.name, ','), 'skip ci') }}
     strategy:
