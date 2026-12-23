@@ -140,7 +140,11 @@ public class StaticDefinitionEditorDialogViewModel : ReactiveViewModelBase, IDis
     /// </summary>
     public string? Condition
     {
-        get => _condition;
+        get
+        {
+            return _condition;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _condition, value);
@@ -155,7 +159,11 @@ public class StaticDefinitionEditorDialogViewModel : ReactiveViewModelBase, IDis
     /// </summary>
     public string? ConditionError
     {
-        get => _conditionError;
+        get
+        {
+            return _conditionError;
+        }
+
         private set
         {
             this.RaiseAndSetIfChanged(ref _conditionError, value);

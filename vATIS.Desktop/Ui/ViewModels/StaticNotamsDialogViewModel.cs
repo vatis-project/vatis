@@ -359,7 +359,7 @@ public class StaticNotamsDialogViewModel : ReactiveViewModelBase, IDisposable
             {
                 vm.Title = "New NOTAM";
                 vm.ContractionCompletionData = ContractionCompletionData;
-                    vm.Runways = Runways;
+                vm.Runways = Runways;
                 vm.SpokenTextSource = SpokenTextSource;
                 vm.DialogResultChanged += (_, result) =>
                 {

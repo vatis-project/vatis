@@ -18,6 +18,38 @@ namespace Vatsim.Vatis.Atis.Extensions;
 /// </summary>
 public static partial class WeatherExpression
 {
+    /// <summary>
+    /// The unit names a condition can use, mapped to the unit they mean.
+    /// </summary>
+    internal static readonly Dictionary<string, WeatherUnit> Units = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["ft"] = WeatherUnit.Feet,
+        ["feet"] = WeatherUnit.Feet,
+        ["m"] = WeatherUnit.Meters,
+        ["meters"] = WeatherUnit.Meters,
+        ["metres"] = WeatherUnit.Meters,
+        ["km"] = WeatherUnit.Kilometers,
+        ["sm"] = WeatherUnit.StatuteMiles,
+        ["mi"] = WeatherUnit.StatuteMiles,
+        ["miles"] = WeatherUnit.StatuteMiles,
+        ["kt"] = WeatherUnit.Knots,
+        ["kts"] = WeatherUnit.Knots,
+        ["knots"] = WeatherUnit.Knots,
+        ["kmh"] = WeatherUnit.KilometersPerHour,
+        ["km/h"] = WeatherUnit.KilometersPerHour,
+        ["kph"] = WeatherUnit.KilometersPerHour,
+        ["mps"] = WeatherUnit.MetersPerSecond,
+        ["m/s"] = WeatherUnit.MetersPerSecond,
+        ["deg"] = WeatherUnit.Degrees,
+        ["degrees"] = WeatherUnit.Degrees,
+        ["c"] = WeatherUnit.Celsius,
+        ["f"] = WeatherUnit.Fahrenheit,
+        ["hpa"] = WeatherUnit.HectoPascals,
+        ["mb"] = WeatherUnit.HectoPascals,
+        ["inhg"] = WeatherUnit.InchesOfMercury,
+        ["mm"] = WeatherUnit.Millimeters,
+    };
+
     private static readonly Dictionary<string, WeatherField> s_fields = new(StringComparer.OrdinalIgnoreCase)
     {
         ["ceiling"] = WeatherField.Ceiling,
@@ -73,35 +105,6 @@ public static partial class WeatherExpression
         WeatherField.Cavok,
     ];
 
-    internal static readonly Dictionary<string, WeatherUnit> s_units = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["ft"] = WeatherUnit.Feet,
-        ["feet"] = WeatherUnit.Feet,
-        ["m"] = WeatherUnit.Meters,
-        ["meters"] = WeatherUnit.Meters,
-        ["metres"] = WeatherUnit.Meters,
-        ["km"] = WeatherUnit.Kilometers,
-        ["sm"] = WeatherUnit.StatuteMiles,
-        ["mi"] = WeatherUnit.StatuteMiles,
-        ["miles"] = WeatherUnit.StatuteMiles,
-        ["kt"] = WeatherUnit.Knots,
-        ["kts"] = WeatherUnit.Knots,
-        ["knots"] = WeatherUnit.Knots,
-        ["kmh"] = WeatherUnit.KilometersPerHour,
-        ["km/h"] = WeatherUnit.KilometersPerHour,
-        ["kph"] = WeatherUnit.KilometersPerHour,
-        ["mps"] = WeatherUnit.MetersPerSecond,
-        ["m/s"] = WeatherUnit.MetersPerSecond,
-        ["deg"] = WeatherUnit.Degrees,
-        ["degrees"] = WeatherUnit.Degrees,
-        ["c"] = WeatherUnit.Celsius,
-        ["f"] = WeatherUnit.Fahrenheit,
-        ["hpa"] = WeatherUnit.HectoPascals,
-        ["mb"] = WeatherUnit.HectoPascals,
-        ["inhg"] = WeatherUnit.InchesOfMercury,
-        ["mm"] = WeatherUnit.Millimeters,
-    };
-
     /// <summary>
     /// Gets a short description of the syntax, for tooltips and error messages.
     /// </summary>
@@ -156,7 +159,7 @@ public static partial class WeatherExpression
     /// <returns>The unit as typed in a condition.</returns>
     public static string GetUnitName(WeatherUnit unit)
     {
-        return s_units.First(x => x.Value == unit).Key;
+        return Units.First(x => x.Value == unit).Key;
     }
 
     // A number is a whole or decimal number, or a fraction such as 1/2 as in 1/2SM.

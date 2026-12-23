@@ -366,7 +366,11 @@ public class PresetsViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
     /// </summary>
     public string ArrivalRunways
     {
-        get => _arrivalRunways;
+        get
+        {
+            return _arrivalRunways;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _arrivalRunways, value);
@@ -379,7 +383,11 @@ public class PresetsViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
     /// </summary>
     public string DepartureRunways
     {
-        get => _departureRunways;
+        get
+        {
+            return _departureRunways;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _departureRunways, value);

@@ -253,7 +253,11 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public TimeSpan MinimumRecordingDuration
     {
-        get => _minimumRecordingDuration;
+        get
+        {
+            return _minimumRecordingDuration;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _minimumRecordingDuration, value);

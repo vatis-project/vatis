@@ -660,30 +660,30 @@ public class SandboxViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
 
     private async Task HandleOpenStaticNotamsDialog()
     {
-        if (DialogOwner == null || SelectedStation == null)
+        if (DialogOwner is not Window owner || SelectedStation is not { } station)
             return;
 
         var dlg = _windowFactory.CreateStaticNotamsDialog();
-        dlg.Topmost = ((Window)DialogOwner).Topmost;
+        dlg.Topmost = owner.Topmost;
         if (dlg.DataContext is StaticNotamsDialogViewModel viewModel)
         {
-            viewModel.Definitions = new ObservableCollection<StaticDefinition>(SelectedStation.NotamDefinitions);
+            viewModel.Definitions = new ObservableCollection<StaticDefinition>(station.NotamDefinitions);
             viewModel.ContractionCompletionData = ContractionCompletionData;
-            viewModel.Runways = ActiveRunways.FromPresets(SelectedStation?.Presets ?? []);
+            viewModel.Runways = ActiveRunways.FromPresets(station.Presets);
             viewModel.SpokenTextSource = this;
-            viewModel.IncludeBeforeFreeText = SelectedStation.NotamsBeforeFreeText;
-            viewModel.Separator = SelectedStation.NotamsSeparator;
+            viewModel.IncludeBeforeFreeText = station.NotamsBeforeFreeText;
+            viewModel.Separator = station.NotamsSeparator;
 
             viewModel.WhenAnyValue(x => x.Separator).Skip(1).Subscribe(val =>
             {
-                SelectedStation.NotamsSeparator = val;
+                station.NotamsSeparator = val;
                 if (_sessionManager.CurrentProfile != null)
                     _profileRepository.Save(_sessionManager.CurrentProfile);
             });
 
             viewModel.WhenAnyValue(x => x.IncludeBeforeFreeText).Subscribe(val =>
             {
-                SelectedStation.NotamsBeforeFreeText = val;
+                station.NotamsBeforeFreeText = val;
                 if (_sessionManager.CurrentProfile != null)
                     _profileRepository.Save(_sessionManager.CurrentProfile);
             });
@@ -691,8 +691,8 @@ public class SandboxViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
             viewModel.Definitions.ToObservableChangeSet().AutoRefresh(x => x.Enabled).Bind(out var changes).Subscribe(
                 _ =>
                 {
-                    SelectedStation.NotamDefinitions.Clear();
-                    SelectedStation.NotamDefinitions.AddRange(changes);
+                    station.NotamDefinitions.Clear();
+                    station.NotamDefinitions.AddRange(changes);
                     if (_sessionManager.CurrentProfile != null)
                         _profileRepository.Save(_sessionManager.CurrentProfile);
                 });
@@ -700,11 +700,11 @@ public class SandboxViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
             viewModel.Definitions.CollectionChanged += (_, _) =>
             {
                 var idx = 0;
-                SelectedStation.NotamDefinitions.Clear();
+                station.NotamDefinitions.Clear();
                 foreach (var item in viewModel.Definitions)
                 {
                     item.Ordinal = ++idx;
-                    SelectedStation.NotamDefinitions.Add(item);
+                    station.NotamDefinitions.Add(item);
                 }
 
                 if (_sessionManager.CurrentProfile != null)
@@ -712,7 +712,7 @@ public class SandboxViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
             };
         }
 
-        await dlg.ShowDialog((Window)DialogOwner);
+        await dlg.ShowDialog(owner);
 
         MonitorOnlineControllersIfNeeded();
 
@@ -735,31 +735,31 @@ public class SandboxViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
 
     private async Task HandleOpenStaticAirportConditionsDialog()
     {
-        if (DialogOwner == null || SelectedStation == null)
+        if (DialogOwner is not Window owner || SelectedStation is not { } station)
             return;
 
         var dlg = _windowFactory.CreateStaticAirportConditionsDialog();
-        dlg.Topmost = ((Window)DialogOwner).Topmost;
+        dlg.Topmost = owner.Topmost;
         if (dlg.DataContext is StaticAirportConditionsDialogViewModel viewModel)
         {
             viewModel.Definitions =
-                new ObservableCollection<StaticDefinition>(SelectedStation.AirportConditionDefinitions);
+                new ObservableCollection<StaticDefinition>(station.AirportConditionDefinitions);
             viewModel.ContractionCompletionData = ContractionCompletionData;
-            viewModel.Runways = ActiveRunways.FromPresets(SelectedStation?.Presets ?? []);
+            viewModel.Runways = ActiveRunways.FromPresets(station.Presets);
             viewModel.SpokenTextSource = this;
-            viewModel.IncludeBeforeFreeText = SelectedStation.AirportConditionsBeforeFreeText;
-            viewModel.Separator = SelectedStation.AirportConditionsSeparator;
+            viewModel.IncludeBeforeFreeText = station.AirportConditionsBeforeFreeText;
+            viewModel.Separator = station.AirportConditionsSeparator;
 
             viewModel.WhenAnyValue(x => x.Separator).Skip(1).Subscribe(val =>
             {
-                SelectedStation.AirportConditionsSeparator = val;
+                station.AirportConditionsSeparator = val;
                 if (_sessionManager.CurrentProfile != null)
                     _profileRepository.Save(_sessionManager.CurrentProfile);
             });
 
             viewModel.WhenAnyValue(x => x.IncludeBeforeFreeText).Subscribe(val =>
             {
-                SelectedStation.AirportConditionsBeforeFreeText = val;
+                station.AirportConditionsBeforeFreeText = val;
                 if (_sessionManager.CurrentProfile != null)
                     _profileRepository.Save(_sessionManager.CurrentProfile);
             });
@@ -767,8 +767,8 @@ public class SandboxViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
             viewModel.Definitions.ToObservableChangeSet().AutoRefresh(x => x.Enabled).Bind(out var changes).Subscribe(
                 _ =>
                 {
-                    SelectedStation.AirportConditionDefinitions.Clear();
-                    SelectedStation.AirportConditionDefinitions.AddRange(changes);
+                    station.AirportConditionDefinitions.Clear();
+                    station.AirportConditionDefinitions.AddRange(changes);
                     if (_sessionManager.CurrentProfile != null)
                         _profileRepository.Save(_sessionManager.CurrentProfile);
                 });
@@ -776,11 +776,11 @@ public class SandboxViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
             viewModel.Definitions.CollectionChanged += (_, _) =>
             {
                 var idx = 0;
-                SelectedStation.AirportConditionDefinitions.Clear();
+                station.AirportConditionDefinitions.Clear();
                 foreach (var item in viewModel.Definitions)
                 {
                     item.Ordinal = ++idx;
-                    SelectedStation.AirportConditionDefinitions.Add(item);
+                    station.AirportConditionDefinitions.Add(item);
                 }
 
                 if (_sessionManager.CurrentProfile != null)
@@ -788,7 +788,7 @@ public class SandboxViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
             };
         }
 
-        await dlg.ShowDialog((Window)DialogOwner);
+        await dlg.ShowDialog(owner);
 
         MonitorOnlineControllersIfNeeded();
 

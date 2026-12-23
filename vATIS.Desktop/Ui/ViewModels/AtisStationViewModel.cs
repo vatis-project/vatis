@@ -1132,8 +1132,8 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
         return StaticDefinitionFilter.GetActive(
                 notams ? AtisStation.NotamDefinitions : AtisStation.AirportConditionDefinitions,
                 _vatsimDataService.OnlineControllers, _decodedMetar, AtisStation.AtisFormat,
-                forced: AtisStation.ForcedDefinitions, ordinalOverrides: AtisStation.OrdinalOverrides, hidden: AtisStation.HiddenDefinitions,
-            runways: ActiveRunways.From(SelectedAtisPreset))
+                forced: AtisStation.ForcedDefinitions, ordinalOverrides: AtisStation.OrdinalOverrides,
+                hidden: AtisStation.HiddenDefinitions, runways: ActiveRunways.From(SelectedAtisPreset))
             .Where(x => !x.IsSpacer)
             .ToList();
     }
@@ -2712,12 +2712,12 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
         return
             StaticDefinitionFilter.GetActive(
                     AtisStation.NotamDefinitions, online, _decodedMetar, AtisStation.AtisFormat,
-                    forced: AtisStation.ForcedDefinitions, ordinalOverrides: AtisStation.OrdinalOverrides, hidden: AtisStation.HiddenDefinitions,
-            runways: ActiveRunways.From(SelectedAtisPreset))
+                    forced: AtisStation.ForcedDefinitions, ordinalOverrides: AtisStation.OrdinalOverrides,
+                    hidden: AtisStation.HiddenDefinitions, runways: ActiveRunways.From(SelectedAtisPreset))
                 .Concat(StaticDefinitionFilter.GetActive(
                     AtisStation.AirportConditionDefinitions, online, _decodedMetar, AtisStation.AtisFormat,
-                    forced: AtisStation.ForcedDefinitions, ordinalOverrides: AtisStation.OrdinalOverrides, hidden: AtisStation.HiddenDefinitions,
-            runways: ActiveRunways.From(SelectedAtisPreset)))
+                    forced: AtisStation.ForcedDefinitions, ordinalOverrides: AtisStation.OrdinalOverrides,
+                    hidden: AtisStation.HiddenDefinitions, runways: ActiveRunways.From(SelectedAtisPreset)))
                 .Select(x => x.Text)
                 .ToList();
     }

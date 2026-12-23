@@ -360,7 +360,7 @@ public class StaticAirportConditionsDialogViewModel : ReactiveViewModelBase, IDi
             {
                 vm.Title = "New Airport Condition";
                 vm.ContractionCompletionData = ContractionCompletionData;
-                    vm.Runways = Runways;
+                vm.Runways = Runways;
                 vm.SpokenTextSource = SpokenTextSource;
                 vm.DialogResultChanged += (_, result) =>
                 {
