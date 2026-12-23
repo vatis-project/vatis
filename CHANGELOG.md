@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added "Record Airport Conditions..." and "Record NOTAMs..." items to their context menus on the ATIS view and in the sandbox. A recording is spliced into the voice ATIS in place of the text-to-speech or WAV voice pack audio for that section, is reused when the ATIS letter changes, and is discarded when the text changes or the station disconnects.
 
 ### Changed
+- Updated Avalonia to 12.2.
 - Refreshed the look of buttons, checkboxes, radio buttons, drop-downs, and menus for a more consistent style.
 - Changed the voice ATIS to speak any words a WAV voice pack has no clip for (e.g., in free-text airport conditions or NOTAMs) with text-to-speech instead of failing to generate it.
 

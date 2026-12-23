@@ -76,6 +76,13 @@ public sealed class ConditionExpression
         End,
     }
 
+    private enum RunwayKind
+    {
+        Any,
+        Arrival,
+        Departure,
+    }
+
     /// <summary>
     /// Gets a value indicating whether the condition depends on the time of day, so it needs checking again as time
     /// passes.
@@ -196,9 +203,12 @@ public sealed class ConditionExpression
         }
 
         var any = string.Join(" OR ", list);
-        return condition == StationCondition.WhenOnline ? any
-            : list.Length == 1 ? $"NOT {any}"
-            : $"NOT ({any})";
+        if (condition == StationCondition.WhenOnline)
+        {
+            return any;
+        }
+
+        return list.Length == 1 ? $"NOT {any}" : $"NOT ({any})";
     }
 
     /// <summary>
@@ -385,13 +395,6 @@ public sealed class ConditionExpression
     private static Matcher Not(Matcher inner)
     {
         return context => !inner(context);
-    }
-
-    private enum RunwayKind
-    {
-        Any,
-        Arrival,
-        Departure,
     }
 
     private readonly record struct Token(TokenKind Kind, string Text, int Position, int Start = 0, int End = 0);
@@ -775,7 +778,7 @@ public sealed class ConditionExpression
             }
 
             // The unit can also follow after a space, e.g. "200 ft".
-            if (unitText.Length == 0 && Current.Kind == TokenKind.Word && WeatherExpression.s_units.ContainsKey(Current.Text))
+            if (unitText.Length == 0 && Current.Kind == TokenKind.Word && WeatherExpression.Units.ContainsKey(Current.Text))
             {
                 unitToken = Current;
                 unitText = Current.Text;
@@ -785,7 +788,7 @@ public sealed class ConditionExpression
             var unit = allowed[0];
             if (unitText.Length > 0)
             {
-                if (!WeatherExpression.s_units.TryGetValue(unitText, out unit) || !allowed.Contains(unit))
+                if (!WeatherExpression.Units.TryGetValue(unitText, out unit) || !allowed.Contains(unit))
                 {
                     throw Error(
                         $"'{unitText}' is not a unit for {fieldToken.Text}. Use {string.Join(", ", allowed.Select(WeatherExpression.GetUnitName))}.",

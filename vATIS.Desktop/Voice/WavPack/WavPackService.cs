@@ -68,6 +68,119 @@ public class WavPackService : IWavPackService
         return new WavPackResult(Assemble(pieces), missing);
     }
 
+    /// <inheritdoc/>
+    public (int ClipCount, IReadOnlyList<string> Problems) Validate(string packFolder)
+    {
+        var problems = new List<string>();
+        WavPackManifest manifest;
+        try
+        {
+            manifest = LoadManifest(packFolder);
+        }
+        catch (WavPackException ex)
+        {
+            return (0, [ex.Message]);
+        }
+
+        foreach (var (token, relative) in manifest.Clips)
+        {
+            try
+            {
+                LoadClip(packFolder, relative);
+            }
+            catch (Exception ex) when (ex is WavPackException or InvalidOperationException or IOException)
+            {
+                problems.Add($"{token}: {ex.Message}");
+            }
+        }
+
+        return (manifest.Clips.Count, problems);
+    }
+
+    private static byte[] Assemble(List<Piece> pieces)
+    {
+        var total = pieces.Sum(p => p.Samples!.Length);
+        total -= total % FrameSamples;
+        var pcm = new byte[total * 2];
+        var offset = 0;
+        foreach (var piece in pieces)
+        {
+            var take = Math.Min(piece.Samples!.Length, total - offset);
+            if (take <= 0)
+            {
+                break;
+            }
+
+            Buffer.BlockCopy(piece.Samples, 0, pcm, offset * 2, take * 2);
+            offset += take;
+        }
+
+        return pcm;
+    }
+
+    private static string Normalize(string phrase)
+    {
+        var chars = phrase.Where(c => Array.IndexOf(s_pauseChars, c) < 0).ToArray();
+        return string.Join(' ', new string(chars).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+            .ToUpperInvariant();
+    }
+
+    private static (string Word, List<string> Pauses) SplitPunctuation(string token)
+    {
+        var pauses = new List<string>();
+        var end = token.Length;
+        while (end > 0 && Array.IndexOf(s_pauseChars, token[end - 1]) >= 0)
+        {
+            pauses.Insert(0, token[end - 1].ToString());
+            end--;
+        }
+
+        return (token[..end], pauses);
+    }
+
+    private static short[] Silence(int ms) => new short[Math.Max(0, ms) * WavDecoder.TargetSampleRate / 1000];
+
+    private static WavPackManifest LoadManifest(string packFolder) => WavPackManifestStore.Load(packFolder);
+
+    /// <summary>
+    /// Scales a clip in place so every clip in a pack has the same perceived loudness. The level is measured over the
+    /// audible samples only, so silence at the start or end of a clip doesn't skew it, and the gain is limited so the
+    /// clip never clips.
+    /// </summary>
+    private static void NormalizeLevel(short[] samples)
+    {
+        double sumSquares = 0;
+        var active = 0;
+        var peak = 0;
+        foreach (var sample in samples)
+        {
+            var abs = Math.Abs((int)sample);
+            peak = Math.Max(peak, abs);
+            if (abs >= SilenceThreshold)
+            {
+                sumSquares += (double)sample * sample;
+                active++;
+            }
+        }
+
+        if (active == 0)
+        {
+            return;
+        }
+
+        var rms = Math.Sqrt(sumSquares / active);
+        var gain = Math.Min(TargetRms / rms, MaxPeak / peak);
+        if (Math.Abs(gain - 1) < 0.01)
+        {
+            return;
+        }
+
+        for (var i = 0; i < samples.Length; i++)
+        {
+            samples[i] = (short)Math.Clamp((int)Math.Round(samples[i] * gain), short.MinValue, short.MaxValue);
+        }
+    }
+
     private (List<Piece> Pieces, List<string> Missing) Plan(string spokenText, string packFolder)
     {
         var manifest = LoadManifest(packFolder);
@@ -189,119 +302,6 @@ public class WavPackService : IWavPackService
         }
 
         return (pieces, missing);
-    }
-
-    private static byte[] Assemble(List<Piece> pieces)
-    {
-        var total = pieces.Sum(p => p.Samples!.Length);
-        total -= total % FrameSamples;
-        var pcm = new byte[total * 2];
-        var offset = 0;
-        foreach (var piece in pieces)
-        {
-            var take = Math.Min(piece.Samples!.Length, total - offset);
-            if (take <= 0)
-            {
-                break;
-            }
-
-            Buffer.BlockCopy(piece.Samples, 0, pcm, offset * 2, take * 2);
-            offset += take;
-        }
-
-        return pcm;
-    }
-
-    /// <inheritdoc/>
-    public (int ClipCount, IReadOnlyList<string> Problems) Validate(string packFolder)
-    {
-        var problems = new List<string>();
-        WavPackManifest manifest;
-        try
-        {
-            manifest = LoadManifest(packFolder);
-        }
-        catch (WavPackException ex)
-        {
-            return (0, [ex.Message]);
-        }
-
-        foreach (var (token, relative) in manifest.Clips)
-        {
-            try
-            {
-                LoadClip(packFolder, relative);
-            }
-            catch (Exception ex) when (ex is WavPackException or InvalidOperationException or IOException)
-            {
-                problems.Add($"{token}: {ex.Message}");
-            }
-        }
-
-        return (manifest.Clips.Count, problems);
-    }
-
-    private static string Normalize(string phrase)
-    {
-        var chars = phrase.Where(c => Array.IndexOf(s_pauseChars, c) < 0).ToArray();
-        return string.Join(' ', new string(chars).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
-            .ToUpperInvariant();
-    }
-
-    private static (string Word, List<string> Pauses) SplitPunctuation(string token)
-    {
-        var pauses = new List<string>();
-        var end = token.Length;
-        while (end > 0 && Array.IndexOf(s_pauseChars, token[end - 1]) >= 0)
-        {
-            pauses.Insert(0, token[end - 1].ToString());
-            end--;
-        }
-
-        return (token[..end], pauses);
-    }
-
-    private static short[] Silence(int ms) => new short[Math.Max(0, ms) * WavDecoder.TargetSampleRate / 1000];
-
-    private static WavPackManifest LoadManifest(string packFolder) => WavPackManifestStore.Load(packFolder);
-
-    /// <summary>
-    /// Scales a clip in place so every clip in a pack has the same perceived loudness. The level is measured over the
-    /// audible samples only, so silence at the start or end of a clip doesn't skew it, and the gain is limited so the
-    /// clip never clips.
-    /// </summary>
-    private static void NormalizeLevel(short[] samples)
-    {
-        double sumSquares = 0;
-        var active = 0;
-        var peak = 0;
-        foreach (var sample in samples)
-        {
-            var abs = Math.Abs((int)sample);
-            peak = Math.Max(peak, abs);
-            if (abs >= SilenceThreshold)
-            {
-                sumSquares += (double)sample * sample;
-                active++;
-            }
-        }
-
-        if (active == 0)
-        {
-            return;
-        }
-
-        var rms = Math.Sqrt(sumSquares / active);
-        var gain = Math.Min(TargetRms / rms, MaxPeak / peak);
-        if (Math.Abs(gain - 1) < 0.01)
-        {
-            return;
-        }
-
-        for (var i = 0; i < samples.Length; i++)
-        {
-            samples[i] = (short)Math.Clamp((int)Math.Round(samples[i] * gain), short.MinValue, short.MaxValue);
-        }
     }
 
     private short[] LoadClip(string packFolder, string relative)

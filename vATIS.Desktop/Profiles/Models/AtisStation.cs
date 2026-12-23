@@ -123,7 +123,11 @@ public class AtisStation : ReactiveObject
     /// </summary>
     public List<ContractionMeta> Contractions
     {
-        get => _contractionMetas;
+        get
+        {
+            return _contractionMetas;
+        }
+
         set
         {
             _contractionMetas = [];
@@ -244,7 +248,11 @@ public class AtisStation : ReactiveObject
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public LegacyObservationTime? ObservationTime
     {
-        get => null;
+        get
+        {
+            return null;
+        }
+
         set
         {
             if (value is not null)
@@ -264,7 +272,11 @@ public class AtisStation : ReactiveObject
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public LegacyMagneticVariation? MagneticVariation
     {
-        get => null;
+        get
+        {
+            return null;
+        }
+
         set
         {
             if (value is not null)
