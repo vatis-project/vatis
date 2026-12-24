@@ -12,6 +12,7 @@ jobs:
     outputs:
       native: ${{ steps.filter.outputs.native }}
       dotnet: ${{ steps.filter.outputs.dotnet }}
+      os: ${{ steps.filter.outputs.os }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -45,10 +46,10 @@ jobs:
             shift
             files=$(changed "$@" .github/workflows/build.yml)
             if [ -n "$files" ]; then
-              echo "$name=true"
               echo "$files"
+              eval "$name=true"
             else
-              echo "$name=false"
+              eval "$name=false"
             fi
             echo "$name=$([ -n "$files" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           }
@@ -57,17 +58,27 @@ jobs:
           check dotnet vATIS.Desktop vATIS.Desktop.Tests Vatsim.Network vATIS.slnx \
             ':(glob)**/*.props' ':(glob)**/*.targets' ':(glob)**/global.json'
 
+          # Native C++ changes build on all three platforms; C#-only changes
+          # build on Ubuntu alone to keep CI fast.
+          if [ "$native" = true ]; then
+            os='["ubuntu-latest","windows-latest","macos-latest"]'
+          elif [ "$dotnet" = true ]; then
+            os='["ubuntu-latest"]'
+          else
+            os='[]'
+          fi
+          echo "os=$os" >> "$GITHUB_OUTPUT"
+
   build:
     needs: changes
     runs-on: ${{ matrix.os }}
-    if: ${{ (needs.changes.outputs.native == 'true' ||
-        (needs.changes.outputs.dotnet == 'true' && matrix.os == 'ubuntu-latest')) &&
+    if: ${{ (needs.changes.outputs.native == 'true' || needs.changes.outputs.dotnet == 'true') &&
         !contains(github.event.pull_request.title, '[skip ci]') && 
         !contains(github.event.pull_request.body, '[skip ci]') && 
         !contains(join(github.event.pull_request.labels.*.name, ','), 'skip ci') }}
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJson(needs.changes.outputs.os) }}
 
     steps:
       - uses: actions/checkout@v5
