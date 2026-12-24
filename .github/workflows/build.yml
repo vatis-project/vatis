@@ -57,17 +57,15 @@ jobs:
           check dotnet vATIS.Desktop vATIS.Desktop.Tests Vatsim.Network vATIS.slnx \
             ':(glob)**/*.props' ':(glob)**/*.targets' ':(glob)**/global.json'
 
-  build:
+  # Three plain jobs (no matrix, no reusable workflow) so each platform's
+  # check run has one stable name whether it runs or is skipped by the if.
+  build-ubuntu:
     needs: changes
-    runs-on: ${{ matrix.os }}
     if: ${{ (needs.changes.outputs.native == 'true' || needs.changes.outputs.dotnet == 'true') &&
-        !contains(github.event.pull_request.title, '[skip ci]') && 
-        !contains(github.event.pull_request.body, '[skip ci]') && 
+        !contains(github.event.pull_request.title, '[skip ci]') &&
+        !contains(github.event.pull_request.body, '[skip ci]') &&
         !contains(join(github.event.pull_request.labels.*.name, ','), 'skip ci') }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
@@ -75,7 +73,7 @@ jobs:
           submodules: recursive
 
       - name: Install .NET Core
-        if: needs.changes.outputs.dotnet == 'true' && (needs.changes.outputs.native == 'true' || matrix.os == 'ubuntu-latest')
+        if: needs.changes.outputs.dotnet == 'true'
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
@@ -89,33 +87,105 @@ jobs:
           key: nativeaudio-${{ runner.os }}-${{ hashFiles('NativeAudio/**') }}
 
       - name: Install Dependencies
-        if: ${{ steps.native-cache.outputs.cache-hit != 'true' && (needs.changes.outputs.native == 'true' || needs.changes.outputs.dotnet == 'true') && matrix.os == 'ubuntu-latest' }}
+        if: ${{ steps.native-cache.outputs.cache-hit != 'true' && (needs.changes.outputs.native == 'true' || needs.changes.outputs.dotnet == 'true') }}
         run: |
           sudo apt update
           sudo apt install -y build-essential libcurl4-openssl-dev
 
       - name: Build NativeAudio
-        if: ${{ steps.native-cache.outputs.cache-hit != 'true' && (needs.changes.outputs.native == 'true' || (needs.changes.outputs.dotnet == 'true' && matrix.os == 'ubuntu-latest')) }}
+        if: ${{ steps.native-cache.outputs.cache-hit != 'true' && (needs.changes.outputs.native == 'true' || needs.changes.outputs.dotnet == 'true') }}
+        run: |
+          mkdir -p ./NativeAudio/out
+          cmake -S ./NativeAudio -B ./NativeAudio/out -DCMAKE_BUILD_TYPE=Release
+          cmake --build ./NativeAudio/out --config Release
+
+      - name: Build client (linux-x64)
+        if: needs.changes.outputs.dotnet == 'true'
+        shell: bash
+        run: |
+          dotnet publish -c Release -r linux-x64 -o ./build-linux-x64 -p:UseAppHost=true -p:NoWarn=IL3000 ./vATIS.Desktop/vATIS.Desktop.csproj
+
+  build-windows:
+    needs: changes
+    if: ${{ needs.changes.outputs.native == 'true' &&
+        !contains(github.event.pull_request.title, '[skip ci]') &&
+        !contains(github.event.pull_request.body, '[skip ci]') &&
+        !contains(join(github.event.pull_request.labels.*.name, ','), 'skip ci') }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Install .NET Core
+        if: needs.changes.outputs.dotnet == 'true'
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Cache NativeAudio
+        id: native-cache
+        if: needs.changes.outputs.native == 'true' || needs.changes.outputs.dotnet == 'true'
+        uses: actions/cache@v5
+        with:
+          path: vATIS.Desktop/Voice/Audio/Native
+          key: nativeaudio-${{ runner.os }}-${{ hashFiles('NativeAudio/**') }}
+
+      - name: Build NativeAudio
+        if: ${{ steps.native-cache.outputs.cache-hit != 'true' && needs.changes.outputs.native == 'true' }}
+        run: |
+          mkdir -p ./NativeAudio/out
+          cmake -S ./NativeAudio -B ./NativeAudio/out -DCMAKE_BUILD_TYPE=Release
+          cmake --build ./NativeAudio/out --config Release
+
+      - name: Build client (win-x64)
+        if: needs.changes.outputs.dotnet == 'true'
+        shell: bash
+        run: |
+          dotnet publish -c Release -r win-x64 -o ./build-win-x64 -p:UseAppHost=true -p:NoWarn=IL3000 ./vATIS.Desktop/vATIS.Desktop.csproj
+
+  build-macos:
+    needs: changes
+    if: ${{ needs.changes.outputs.native == 'true' &&
+        !contains(github.event.pull_request.title, '[skip ci]') &&
+        !contains(github.event.pull_request.body, '[skip ci]') &&
+        !contains(join(github.event.pull_request.labels.*.name, ','), 'skip ci') }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Install .NET Core
+        if: needs.changes.outputs.dotnet == 'true'
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Cache NativeAudio
+        id: native-cache
+        if: needs.changes.outputs.native == 'true' || needs.changes.outputs.dotnet == 'true'
+        uses: actions/cache@v5
+        with:
+          path: vATIS.Desktop/Voice/Audio/Native
+          key: nativeaudio-${{ runner.os }}-${{ hashFiles('NativeAudio/**') }}
+
+      - name: Build NativeAudio
+        if: ${{ steps.native-cache.outputs.cache-hit != 'true' && needs.changes.outputs.native == 'true' }}
         run: |
           mkdir -p ./NativeAudio/out
           cmake -S ./NativeAudio -B ./NativeAudio/out -DCMAKE_BUILD_TYPE=Release
           cmake --build ./NativeAudio/out --config Release
 
       - name: Build client for macOS (ARM and x64)
-        if: needs.changes.outputs.dotnet == 'true' && matrix.os == 'macos-latest'
+        if: needs.changes.outputs.dotnet == 'true'
         run: |
           for ARCH in osx-arm64 osx-x64; do
             echo "Building for platform: $ARCH"
             dotnet publish -c Release -r $ARCH -o ./build-$ARCH -p:UseAppHost=true -p:NoWarn=IL3000 ./vATIS.Desktop/vATIS.Desktop.csproj
           done
-
-      - name: Build client (single platform)
-        if: needs.changes.outputs.dotnet == 'true' && matrix.os != 'macos-latest' && (needs.changes.outputs.native == 'true' || matrix.os == 'ubuntu-latest')
-        shell: bash
-        run: |
-          platform=${{ matrix.os == 'ubuntu-latest' && 'linux-x64' || 'win-x64' }}
-          echo "Building for platform: $platform"
-          dotnet publish -c Release -r $platform -o ./build-$platform -p:UseAppHost=true -p:NoWarn=IL3000 ./vATIS.Desktop/vATIS.Desktop.csproj
 
   test:
     needs: changes
