@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 ### Added
+- Added default present weather types for `BC`, `BL`, `DR`, `FZ`, `GR`, `GS`, `IC`, `MI`, `PR`, `PY`, and `SH`.
 - Added a list of airports to the transition level settings. When set, the lowest QNH among those airports and the station is used to select the transition level.
 - Added arrival and departure runways to ATIS presets, so airport conditions and NOTAMs can depend on the runways in use (e.g., `dep:07L`, `arr:25*`, `rwy:16`).
 - Changed the controller and weather conditions on static airport conditions and NOTAMs into a single condition box, so controllers online, time, weather and runways can be mixed with AND, OR and NOT (e.g., `EPKK_E_APP AND dep:07 AND NOT ceiling < 200ft`). Legacy controller and weather conditions are combined automatically. Runway names need a `dep:`, `arr:` or `rwy:` prefix, and a word that is a weather field name (e.g., `wind`) is read as weather rather than a callsign.
@@ -20,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Updated Avalonia to 12.2.
 - Refreshed the look of buttons, checkboxes, radio buttons, drop-downs, and menus for a more consistent style.
+- Updated profiles to no longer fill in default settings when saved or imported, and to leave all default settings out when exported.
+- Updated the default present weather spoken values to lowercase, with new wording for `DS`, `DU`, `FC`, `PO` and `UP`, and updated existing profiles still using the old defaults.
 - Changed the voice ATIS to speak any words a WAV voice pack has no clip for (e.g., in free-text airport conditions or NOTAMs) with text-to-speech instead of failing to generate it.
 
 ### Fixed
