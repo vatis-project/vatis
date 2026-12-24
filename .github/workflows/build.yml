@@ -158,3 +158,5 @@ jobs:
 
       - name: Run tests
         run: dotnet test ./vATIS.Desktop.Tests/vATIS.Desktop.Tests.csproj -c Release
+
+# (step gating above keeps C#-only changes on Ubuntu)
