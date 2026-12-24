@@ -12,6 +12,7 @@ jobs:
     outputs:
       native: ${{ steps.filter.outputs.native }}
       dotnet: ${{ steps.filter.outputs.dotnet }}
+      os: ${{ steps.filter.outputs.os }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -45,10 +46,10 @@ jobs:
             shift
             files=$(changed "$@" .github/workflows/build.yml)
             if [ -n "$files" ]; then
-              echo "$name=true"
               echo "$files"
+              eval "$name=true"
             else
-              echo "$name=false"
+              eval "$name=false"
             fi
             echo "$name=$([ -n "$files" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           }
@@ -56,6 +57,17 @@ jobs:
           check native NativeAudio
           check dotnet vATIS.Desktop vATIS.Desktop.Tests Vatsim.Network vATIS.slnx \
             ':(glob)**/*.props' ':(glob)**/*.targets' ':(glob)**/global.json'
+
+          # Native C++ changes build on all three platforms; C#-only changes
+          # build on Ubuntu alone to keep CI fast.
+          if [ "$native" = true ]; then
+            os='["ubuntu-latest","windows-latest","macos-latest"]'
+          elif [ "$dotnet" = true ]; then
+            os='["ubuntu-latest"]'
+          else
+            os='[]'
+          fi
+          echo "os=$os" >> "$GITHUB_OUTPUT"
 
   build:
     needs: changes
@@ -66,12 +78,7 @@ jobs:
         !contains(join(github.event.pull_request.labels.*.name, ','), 'skip ci') }}
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        include:
-          - os: ubuntu-latest
-            platform: linux-x64
-          - os: windows-latest
-            platform: win-x64
+        os: ${{ fromJson(needs.changes.outputs.os) }}
 
     steps:
       - uses: actions/checkout@v5
@@ -118,8 +125,9 @@ jobs:
         if: needs.changes.outputs.dotnet == 'true' && matrix.os != 'macos-latest'
         shell: bash
         run: |
-          echo "Building for platform: ${{ matrix.platform }}"
-          dotnet publish -c Release -r ${{ matrix.platform }} -o ./build-${{ matrix.platform }} -p:UseAppHost=true -p:NoWarn=IL3000 ./vATIS.Desktop/vATIS.Desktop.csproj
+          platform=${{ matrix.os == 'ubuntu-latest' && 'linux-x64' || 'win-x64' }}
+          echo "Building for platform: $platform"
+          dotnet publish -c Release -r $platform -o ./build-$platform -p:UseAppHost=true -p:NoWarn=IL3000 ./vATIS.Desktop/vATIS.Desktop.csproj
 
   test:
     needs: changes
