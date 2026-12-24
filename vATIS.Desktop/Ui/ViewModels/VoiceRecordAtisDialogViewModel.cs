@@ -33,7 +33,7 @@ namespace Vatsim.Vatis.Ui.ViewModels;
 /// </summary>
 public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextSource
 {
-    private static readonly TimeSpan MinimumRecordingDuration = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan DefaultMinimumRecordingDuration = TimeSpan.FromSeconds(5);
     private readonly CompositeDisposable _disposables = new();
     private readonly IAppConfig _appConfig;
     private readonly IWindowLocationService _windowLocationService;
@@ -52,6 +52,8 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
     private bool _isPlaybackEnabled;
     private bool _isPreviousRecording;
     private bool _showMinimumDurationWarning;
+    private TimeSpan _minimumRecordingDuration = DefaultMinimumRecordingDuration;
+    private string _scriptHeader = "ATIS Script:";
     private bool _isPlaybackActive;
     private bool _isRecordingActive;
     private bool _isRecordingEnabled;
@@ -193,7 +195,9 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
         {
             ((INotifyCollectionChanged)lifetime.Windows).CollectionChanged += (_, _) =>
             {
-                ShowOverlay = lifetime.Windows.Count(w => w.GetType() != typeof(Windows.MainWindow)) > 1;
+                // The ATIS configuration window (sandbox) is an ordinary owner, not another dialog stacked on top.
+                ShowOverlay = lifetime.Windows.Count(w => w.GetType() != typeof(Windows.MainWindow) &&
+                                                          w.GetType() != typeof(Windows.AtisConfigurationWindow)) > 1;
             };
         }
     }
@@ -244,11 +248,48 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
     }
 
     /// <summary>
+    /// Gets or sets the shortest recording that can be saved. A full ATIS needs at least five seconds, but a
+    /// single NOTAM or airport condition can be much shorter.
+    /// </summary>
+    public TimeSpan MinimumRecordingDuration
+    {
+        get
+        {
+            return _minimumRecordingDuration;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _minimumRecordingDuration, value);
+            this.RaisePropertyChanged(nameof(MinimumDurationMessage));
+        }
+    }
+
+    /// <summary>
+    /// Gets the warning shown when the recording is shorter than <see cref="MinimumRecordingDuration"/>.
+    /// </summary>
+    public string MinimumDurationMessage =>
+        $"Recording must be at least {MinimumRecordingDuration.TotalSeconds:0.#} seconds to save.";
+
+    /// <summary>
+    /// Gets or sets the heading shown above the script.
+    /// </summary>
+    public string ScriptHeader
+    {
+        get => _scriptHeader;
+        set => this.RaiseAndSetIfChanged(ref _scriptHeader, value);
+    }
+
+    /// <summary>
     /// Gets or sets the text ATIS script.
     /// </summary>
     public string? TextScript
     {
-        get => _textScript;
+        get
+        {
+            return _textScript;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _textScript, value);
@@ -261,7 +302,11 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? VoiceScript
     {
-        get => _voiceScript;
+        get
+        {
+            return _voiceScript;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _voiceScript, value);
@@ -280,7 +325,11 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool ShowVoiceScript
     {
-        get => _showVoiceScript;
+        get
+        {
+            return _showVoiceScript;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _showVoiceScript, value);
@@ -303,7 +352,11 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool UseDigits
     {
-        get => _useDigits;
+        get
+        {
+            return _useDigits;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _useDigits, value);
@@ -348,7 +401,11 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool IsPlaybackActive
     {
-        get => _isPlaybackActive;
+        get
+        {
+            return _isPlaybackActive;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _isPlaybackActive, value);
@@ -361,7 +418,11 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool IsRecordingActive
     {
-        get => _isRecordingActive;
+        get
+        {
+            return _isRecordingActive;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _isRecordingActive, value);
@@ -607,7 +668,7 @@ public class VoiceRecordAtisDialogViewModel : ReactiveViewModelBase, IDisposable
         var temp = new List<byte[]>();
         NativeAudio.StopRecording((data, dataSize) =>
         {
-            if (data == IntPtr.Zero)
+            if (data == nint.Zero)
                 return;
 
             var buffer = new byte[dataSize];

@@ -12,58 +12,60 @@ jobs:
     outputs:
       native: ${{ steps.filter.outputs.native }}
       dotnet: ${{ steps.filter.outputs.dotnet }}
-      docs_only: ${{ steps.incremental.outputs.docs_only }}
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      # On a PR update, only look at what this push changed. A push that only
-      # touches docs (e.g. fixing a changelog conflict) doesn't need a rebuild.
-      # New PRs, reopened PRs, and everything else still use the full PR diff.
-      - name: Check if only docs changed since the last push
-        id: incremental
-        if: github.event.action == 'synchronize'
-        run: |
-          if git cat-file -e "${{ github.event.before }}^{commit}" 2>/dev/null \
-             && ! git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" | grep -qvE '\.md$'; then
-            echo "docs_only=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - uses: dorny/paths-filter@v4
+      # On a PR update, only look at the commits that push added. Commits already
+      # on the base branch are ignored, and a merge only counts what was changed
+      # by hand to resolve it. New and reopened PRs and force pushes look at the
+      # whole PR.
+      - name: Check for native and dotnet changes
         id: filter
-        with:
-          filters: |
-            native:
-              - 'NativeAudio/**'
-              - '.github/workflows/build.yml'
-            dotnet:
-              - 'vATIS.Desktop/**'
-              - 'vATIS.Desktop.Tests/**'
-              - 'Vatsim.Network/**'
-              - 'vATIS.slnx'
-              - '**/*.props'
-              - '**/*.targets'
-              - '**/global.json'
-              - '.github/workflows/build.yml'
+        env:
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          BEFORE: ${{ github.event.before || github.event.merge_group.base_sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          changed() {
+            if [ "$EVENT" != pull_request ]; then
+              git diff --name-only "$BEFORE" "$HEAD" -- "$@"
+            elif [ "$ACTION" = synchronize ] && git merge-base --is-ancestor "$BEFORE" "$HEAD" 2>/dev/null; then
+              git log --full-history --remerge-diff --name-only --format= "$HEAD" "^$BEFORE" "^origin/$BASE_REF" -- "$@"
+            else
+              git diff --name-only "origin/$BASE_REF...$HEAD" -- "$@"
+            fi
+          }
 
-  build:
+          check() {
+            local name=$1 files
+            shift
+            files=$(changed "$@" .github/workflows/build.yml)
+            if [ -n "$files" ]; then
+              echo "$name=true"
+              echo "$files"
+            else
+              echo "$name=false"
+            fi
+            echo "$name=$([ -n "$files" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          }
+
+          check native NativeAudio
+          check dotnet vATIS.Desktop vATIS.Desktop.Tests Vatsim.Network vATIS.slnx \
+            ':(glob)**/*.props' ':(glob)**/*.targets' ':(glob)**/global.json'
+
+  # Three plain jobs (no matrix, no reusable workflow) so each platform's
+  # check run has one stable name whether it runs or is skipped by the if.
+  build-ubuntu:
     needs: changes
-    runs-on: ${{ matrix.os }}
-    if: ${{ needs.changes.outputs.docs_only != 'true' &&
-        (needs.changes.outputs.native == 'true' || needs.changes.outputs.dotnet == 'true') &&
-        !contains(github.event.pull_request.title, '[skip ci]') && 
-        !contains(github.event.pull_request.body, '[skip ci]') && 
+    if: ${{ (needs.changes.outputs.native == 'true' || needs.changes.outputs.dotnet == 'true') &&
+        !contains(github.event.pull_request.title, '[skip ci]') &&
+        !contains(github.event.pull_request.body, '[skip ci]') &&
         !contains(join(github.event.pull_request.labels.*.name, ','), 'skip ci') }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        include:
-          - os: ubuntu-latest
-            platform: linux-x64
-          - os: windows-latest
-            platform: win-x64
-
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
@@ -85,7 +87,7 @@ jobs:
           key: nativeaudio-${{ runner.os }}-${{ hashFiles('NativeAudio/**') }}
 
       - name: Install Dependencies
-        if: ${{ steps.native-cache.outputs.cache-hit != 'true' && (needs.changes.outputs.native == 'true' || needs.changes.outputs.dotnet == 'true') && matrix.os == 'ubuntu-latest' }}
+        if: ${{ steps.native-cache.outputs.cache-hit != 'true' && (needs.changes.outputs.native == 'true' || needs.changes.outputs.dotnet == 'true') }}
         run: |
           sudo apt update
           sudo apt install -y build-essential libcurl4-openssl-dev
@@ -97,20 +99,93 @@ jobs:
           cmake -S ./NativeAudio -B ./NativeAudio/out -DCMAKE_BUILD_TYPE=Release
           cmake --build ./NativeAudio/out --config Release
 
+      - name: Build client (linux-x64)
+        if: needs.changes.outputs.dotnet == 'true'
+        shell: bash
+        run: |
+          dotnet publish -c Release -r linux-x64 -o ./build-linux-x64 -p:UseAppHost=true -p:NoWarn=IL3000 ./vATIS.Desktop/vATIS.Desktop.csproj
+
+  build-windows:
+    needs: changes
+    if: ${{ needs.changes.outputs.native == 'true' &&
+        !contains(github.event.pull_request.title, '[skip ci]') &&
+        !contains(github.event.pull_request.body, '[skip ci]') &&
+        !contains(join(github.event.pull_request.labels.*.name, ','), 'skip ci') }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Install .NET Core
+        if: needs.changes.outputs.dotnet == 'true'
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Cache NativeAudio
+        id: native-cache
+        if: needs.changes.outputs.native == 'true' || needs.changes.outputs.dotnet == 'true'
+        uses: actions/cache@v5
+        with:
+          path: vATIS.Desktop/Voice/Audio/Native
+          key: nativeaudio-${{ runner.os }}-${{ hashFiles('NativeAudio/**') }}
+
+      - name: Build NativeAudio
+        if: ${{ steps.native-cache.outputs.cache-hit != 'true' && needs.changes.outputs.native == 'true' }}
+        run: |
+          mkdir -p ./NativeAudio/out
+          cmake -S ./NativeAudio -B ./NativeAudio/out -DCMAKE_BUILD_TYPE=Release
+          cmake --build ./NativeAudio/out --config Release
+
+      - name: Build client (win-x64)
+        if: needs.changes.outputs.dotnet == 'true'
+        shell: bash
+        run: |
+          dotnet publish -c Release -r win-x64 -o ./build-win-x64 -p:UseAppHost=true -p:NoWarn=IL3000 ./vATIS.Desktop/vATIS.Desktop.csproj
+
+  build-macos:
+    needs: changes
+    if: ${{ needs.changes.outputs.native == 'true' &&
+        !contains(github.event.pull_request.title, '[skip ci]') &&
+        !contains(github.event.pull_request.body, '[skip ci]') &&
+        !contains(join(github.event.pull_request.labels.*.name, ','), 'skip ci') }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Install .NET Core
+        if: needs.changes.outputs.dotnet == 'true'
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Cache NativeAudio
+        id: native-cache
+        if: needs.changes.outputs.native == 'true' || needs.changes.outputs.dotnet == 'true'
+        uses: actions/cache@v5
+        with:
+          path: vATIS.Desktop/Voice/Audio/Native
+          key: nativeaudio-${{ runner.os }}-${{ hashFiles('NativeAudio/**') }}
+
+      - name: Build NativeAudio
+        if: ${{ steps.native-cache.outputs.cache-hit != 'true' && needs.changes.outputs.native == 'true' }}
+        run: |
+          mkdir -p ./NativeAudio/out
+          cmake -S ./NativeAudio -B ./NativeAudio/out -DCMAKE_BUILD_TYPE=Release
+          cmake --build ./NativeAudio/out --config Release
+
       - name: Build client for macOS (ARM and x64)
-        if: needs.changes.outputs.dotnet == 'true' && matrix.os == 'macos-latest'
+        if: needs.changes.outputs.dotnet == 'true'
         run: |
           for ARCH in osx-arm64 osx-x64; do
             echo "Building for platform: $ARCH"
             dotnet publish -c Release -r $ARCH -o ./build-$ARCH -p:UseAppHost=true -p:NoWarn=IL3000 ./vATIS.Desktop/vATIS.Desktop.csproj
           done
-
-      - name: Build client (single platform)
-        if: needs.changes.outputs.dotnet == 'true' && matrix.os != 'macos-latest'
-        shell: bash
-        run: |
-          echo "Building for platform: ${{ matrix.platform }}"
-          dotnet publish -c Release -r ${{ matrix.platform }} -o ./build-${{ matrix.platform }} -p:UseAppHost=true -p:NoWarn=IL3000 ./vATIS.Desktop/vATIS.Desktop.csproj
 
   test:
     needs: changes
@@ -153,3 +228,5 @@ jobs:
 
       - name: Run tests
         run: dotnet test ./vATIS.Desktop.Tests/vATIS.Desktop.Tests.csproj -c Release
+
+# (step gating above keeps C#-only changes on Ubuntu)

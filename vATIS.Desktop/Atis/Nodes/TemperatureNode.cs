@@ -23,13 +23,13 @@ public class TemperatureNode : BaseNode<Value>
     }
 
     /// <inheritdoc/>
-    public override string ParseTextVariables(Value value, string? format)
+    public override string ParseTextVariables(Value node, string? format)
     {
         if (format == null)
             return "";
 
         return SignedValueFormatter.Format(
-            format, "temp", value.ActualValue, Station?.AtisFormat.Temperature.Format.Text.Suffix ?? string.Empty);
+            format, "temp", node.ActualValue, Station?.AtisFormat.Temperature.Format.Text.Suffix ?? string.Empty);
     }
 
     /// <inheritdoc/>
