@@ -232,8 +232,8 @@ public class AtisBuilder : IAtisBuilder
 
         if (station.AtisVoice.UseWavPack)
         {
-            var (spokenText, pcm) = BuildWavPackAudio(result, station);
-            return new AtisBuilderVoiceAtisResponse(spokenText, pcm);
+            var (spokenText, audio) = await BuildWavPackAudio(result, station, currentAtisLetter[0], cancellationToken);
+            return audio != null ? new AtisBuilderVoiceAtisResponse(spokenText, audio) : null;
         }
 
         if (_textToSpeechService == null)
@@ -280,6 +280,16 @@ public class AtisBuilder : IAtisBuilder
         };
 
         await PostIdsUpdate(station, request, cancellationToken);
+    }
+
+    /// <summary>
+    /// Gets the lowest QNH in hPa from the given pressure values, ignoring missing ones.
+    /// </summary>
+    /// <param name="pressures">The decoded pressure values.</param>
+    /// <returns>The lowest QNH in hPa, or null if none are available.</returns>
+    internal static int? GetLowestQnh(IEnumerable<Value?> pressures)
+    {
+        return pressures.Select(AltimeterSettingNode.GetQnhHpa).Where(q => q != null).Min();
     }
 
     private static string ReplaceContractionVariable(string text, AtisStation station, bool voiceVariable = true)
@@ -465,7 +475,7 @@ public class AtisBuilder : IAtisBuilder
         }
 
         if (station.AtisVoice.UseWavPack)
-            return BuildWavPackAudio(text, station);
+            return await BuildWavPackAudio(text, station, currentAtisLetter, cancellationToken);
 
         return (text, null);
     }
@@ -504,7 +514,7 @@ public class AtisBuilder : IAtisBuilder
             }
             else if (station.AtisVoice.UseWavPack)
             {
-                audio.Add(BuildWavPackAudio(piece, station).Pcm);
+                audio.Add((await BuildWavPackAudio(piece, station, currentAtisLetter, cancellationToken)).Audio!);
             }
             else
             {
@@ -643,7 +653,8 @@ public class AtisBuilder : IAtisBuilder
         return text;
     }
 
-    private (string SpokenText, byte[] Pcm) BuildWavPackAudio(string text, AtisStation station)
+    private async Task<(string SpokenText, byte[]? Audio)> BuildWavPackAudio(string text, AtisStation station,
+        char atisLetter, CancellationToken cancellationToken)
     {
         var packFolder = WavPackLibrary.ResolveFolder(station.AtisVoice) ??
                          throw new AtisBuilderException(
@@ -651,14 +662,36 @@ public class AtisBuilder : IAtisBuilder
 
         try
         {
-            var result = _wavPackService.Build(text, packFolder);
-            if (result.Pcm == null)
+            if (_textToSpeechService == null)
             {
-                throw new AtisBuilderException(
-                    $"Voice pack is missing clips for: {string.Join(", ", result.MissingTokens)}. Spoken text: {text}");
+                var result = _wavPackService.Build(text, packFolder);
+                if (result.Pcm == null)
+                {
+                    throw new AtisBuilderException(
+                        $"Voice pack is missing clips for: {string.Join(", ", result.MissingTokens)}. Spoken text: {text}");
+                }
+
+                return (text, result.Pcm);
             }
 
-            return (text, result.Pcm);
+            // Free-text conditions and NOTAMs can't always be covered by a pack, so any words without a clip
+            // are spoken with text-to-speech and spliced in.
+            var filled = await _wavPackService.BuildAsync(text, packFolder,
+                phrase => _textToSpeechService.RequestAudio(phrase, station, atisLetter, cancellationToken),
+                cancellationToken);
+            if (filled.MissingTokens.Count > 0)
+            {
+                Log.Warning("Voice pack is missing clips for: {Missing}. Used text-to-speech for them.",
+                    string.Join(", ", filled.MissingTokens));
+            }
+
+            if (filled.Pcm == null)
+            {
+                throw new AtisBuilderException(
+                    $"Voice pack is missing clips for: {string.Join(", ", filled.MissingTokens)}, and text-to-speech failed for them. Spoken text: {text}");
+            }
+
+            return (text, filled.Pcm);
         }
         catch (Exception ex) when (ex is WavPackException or InvalidOperationException or System.IO.IOException)
         {
@@ -787,6 +820,30 @@ public class AtisBuilder : IAtisBuilder
         return template;
     }
 
+    private async Task<double?> GetTransitionLevelQnh(AtisStation station, DecodedMetar metar)
+    {
+        var icaos = station.AtisFormat.TransitionLevel.AirportIcaos;
+        if (icaos.Count == 0 || _metarRepository == null)
+        {
+            return metar.Pressure?.Value?.ActualValue;
+        }
+
+        var metars = await Task.WhenAll(icaos.Select(async icao =>
+        {
+            try
+            {
+                return await _metarRepository.GetMetar(icao, triggerMessageBus: false);
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Failed to get METAR for transition level airport {Icao}", icao);
+                return null;
+            }
+        }));
+
+        return GetLowestQnh(metars.Prepend(metar).Select(m => m?.Pressure?.Value));
+    }
+
     private async Task<List<AtisVariable>> ParseNodesFromMetar(AtisStation station, AtisPreset preset,
         DecodedMetar metar, Airport airportData, char currentAtisLetter)
     {
@@ -824,7 +881,8 @@ public class AtisBuilder : IAtisBuilder
             var acDefinitions = StaticDefinitionFilter.GetActive(
                 station.AirportConditionDefinitions, _vatsimDataService?.OnlineControllers, metar, station.AtisFormat,
                 forced: station.ForcedDefinitions, ordinalOverrides: station.OrdinalOverrides,
-                hidden: station.HiddenDefinitions);
+                hidden: station.HiddenDefinitions,
+                runways: ActiveRunways.From(preset));
             acCustom = StaticDefinitionJoiner.HasCustomSeparators(acDefinitions, station.AirportConditionsSeparator);
             var acFree = StaticDefinitionJoiner.Prepare(preset.AirportConditions, acCustom);
             var acStatic = StaticDefinitionJoiner.Join(
@@ -854,7 +912,8 @@ public class AtisBuilder : IAtisBuilder
             var notamDefinitions = StaticDefinitionFilter.GetActive(
                 station.NotamDefinitions, _vatsimDataService?.OnlineControllers, metar, station.AtisFormat,
                 forced: station.ForcedDefinitions, ordinalOverrides: station.OrdinalOverrides,
-                hidden: station.HiddenDefinitions);
+                hidden: station.HiddenDefinitions,
+                runways: ActiveRunways.From(preset));
             notamsCustom = StaticDefinitionJoiner.HasCustomSeparators(notamDefinitions, station.NotamsSeparator);
             var notamFree = StaticDefinitionJoiner.Prepare(preset.Notams, notamsCustom);
             var notamStatic = StaticDefinitionJoiner.Join(
@@ -932,8 +991,8 @@ public class AtisBuilder : IAtisBuilder
 
         if (!station.IsFaaAtis)
         {
-            var trl = station.AtisFormat.TransitionLevel.Values.FirstOrDefault(t =>
-                metar.Pressure?.Value?.ActualValue >= t.Low && metar.Pressure.Value?.ActualValue <= t.High);
+            var qnh = await GetTransitionLevelQnh(station, metar);
+            var trl = station.AtisFormat.TransitionLevel.Values.FirstOrDefault(t => qnh >= t.Low && qnh <= t.High);
 
             if (trl != null)
             {

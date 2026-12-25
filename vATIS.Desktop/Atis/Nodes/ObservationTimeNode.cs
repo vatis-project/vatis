@@ -33,7 +33,7 @@ public class ObservationTimeNode : BaseNode<string>
     }
 
     /// <inheritdoc/>
-    public override string ParseTextVariables(string value, string? format)
+    public override string ParseTextVariables(string node, string? format)
     {
         throw new NotImplementedException();
     }

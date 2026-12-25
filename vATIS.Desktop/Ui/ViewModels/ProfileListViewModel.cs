@@ -15,6 +15,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Notifications;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using DynamicData;
@@ -33,6 +34,8 @@ using Vatsim.Vatis.Ui.Services.Websocket;
 using Vatsim.Vatis.Utils;
 using Vatsim.Vatis.Voice.WavPack;
 using Velopack.Locators;
+using Notification = Vatsim.Vatis.Ui.Controls.Notification.Notification;
+using WindowNotificationManager = Vatsim.Vatis.Ui.Controls.Notification.WindowNotificationManager;
 
 namespace Vatsim.Vatis.Ui.ViewModels;
 
@@ -181,6 +184,11 @@ public class ProfileListViewModel : ReactiveViewModelBase, IDisposable
     /// Gets the client's version information.
     /// </summary>
     public string ClientVersion { get; }
+
+    /// <summary>
+    /// Gets or sets the notification manager of the profile list window.
+    /// </summary>
+    public WindowNotificationManager? NotificationManager { get; set; }
 
     /// <summary>
     /// Updates the position of the specified window in the window location service.
@@ -414,20 +422,26 @@ public class ProfileListViewModel : ReactiveViewModelBase, IDisposable
         if (file == null)
             return;
 
+        var profile = SelectedProfile.Profile;
+
         try
         {
-            _profileRepository.Export(SelectedProfile.Profile, file.Path.LocalPath);
+            // Exporting can take a while, especially with voice packs, so keep it off the UI thread.
+            await Task.Run(() => _profileRepository.Export(profile, file.Path.LocalPath));
         }
-        catch (WavPackException ex)
+        catch (Exception ex)
         {
+            Log.Error(ex, "Failed to export profile");
             await MessageBox.ShowDialog((Window)_dialogOwner, ex.Message, "Export Error", MessageBoxButton.Ok,
                 MessageBoxIcon.Error);
             return;
         }
 
-        await MessageBox.ShowDialog((Window)_dialogOwner,
-            withVoicePacks ? "Profile and voice packs successfully exported." : "Profile successfully exported.",
-            "Success", MessageBoxButton.Ok, MessageBoxIcon.Information);
+        NotificationManager?.Show(
+            new Notification("Export Complete",
+                withVoicePacks ? "Profile and voice packs exported." : "Profile exported."),
+            NotificationType.Success,
+            expiration: TimeSpan.FromSeconds(4));
     }
 
     private void HandleExit()

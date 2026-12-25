@@ -163,14 +163,14 @@ public static class NativeAudio
     /// <param name="sound">The type of <see cref="SoundType">sound</see> to be played.</param>
     public static void EmitSound(SoundType sound) => Internal_EmitSound(s_handle, sound);
 
-    private static IntPtr GetAudioDataPointer(byte[] audioData)
+    private static nint GetAudioDataPointer(byte[] audioData)
     {
         var ptr = Marshal.AllocHGlobal(audioData.Length);
         Marshal.Copy(audioData, 0, ptr, audioData.Length);
         return ptr;
     }
 
-    private static void DestroyDataPointer(IntPtr ptr)
+    private static void DestroyDataPointer(nint ptr)
     {
         Marshal.FreeHGlobal(ptr);
     }
@@ -208,7 +208,7 @@ public static class NativeAudio
 
     [DllImport(LibNativeAudio, EntryPoint = "StartBufferPlayback")]
     [return: MarshalAs(UnmanagedType.I1)]
-    private static extern bool Internal_StartBufferPlayback(nint handle, IntPtr buffer, int bufferSize,
+    private static extern bool Internal_StartBufferPlayback(nint handle, nint buffer, int bufferSize,
         [MarshalAs(UnmanagedType.LPStr)] string? deviceName);
 
     [DllImport(LibNativeAudio, EntryPoint = "StopBufferPlayback")]

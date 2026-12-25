@@ -18,7 +18,7 @@ public class Profile
     /// <summary>
     /// The current version of the profile.
     /// </summary>
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
 
     /// <summary>
     /// Gets or sets the name of the profile.
