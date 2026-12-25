@@ -9,8 +9,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.ReactiveUI;
 using Avalonia.Threading;
+using ReactiveUI.Avalonia;
 using Serilog;
 using Vatsim.Vatis.Ui.ViewModels;
 
@@ -53,6 +53,10 @@ public partial class MiniWindow : ReactiveWindow<MiniWindowViewModel>, ICloseabl
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
+
+        // There is no saved position to work with in the XAML previewer.
+        if (Design.IsDesignMode)
+            return;
 
         PositionChanged += OnPositionChanged;
 

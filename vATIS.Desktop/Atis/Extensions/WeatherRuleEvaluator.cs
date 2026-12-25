@@ -183,8 +183,7 @@ public static class WeatherRuleEvaluator
                 // A variable RVR, e.g. 1800V3000FT, counts as its lowest value. No RVR reported means there is no
                 // range limitation, so rvr > 125m is met, like an unlimited ceiling.
                 var ranges = metar.RunwaysVisualRange
-                    .Select(x => x.VisualRange != null ? x.VisualRange
-                        : x.VisualRangeInterval?.OrderBy(ToMeters).FirstOrDefault())
+                    .Select(x => x.VisualRange ?? x.VisualRangeInterval?.OrderBy(ToMeters).FirstOrDefault())
                     .Where(x => x != null)
                     .Select(x => FromMeters(ToMeters(x!), rule.Unit))
                     .ToList();

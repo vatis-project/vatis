@@ -69,7 +69,11 @@ public class Notification : INotification, INotifyPropertyChanged
     /// <inheritdoc/>
     public string? Title
     {
-        get => _title;
+        get
+        {
+            return _title;
+        }
+
         set
         {
             if (_title != value)
@@ -84,7 +88,11 @@ public class Notification : INotification, INotifyPropertyChanged
     [Content]
     public string? Content
     {
-        get => _content;
+        get
+        {
+            return _content;
+        }
+
         set
         {
             if (_content != value)
@@ -101,7 +109,11 @@ public class Notification : INotification, INotifyPropertyChanged
     /// <inheritdoc/>
     public TimeSpan Expiration
     {
-        get => _expiration;
+        get
+        {
+            return _expiration;
+        }
+
         private init
         {
             if (_expiration != value)

@@ -88,7 +88,11 @@ public class MessageBoxViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public MessageBoxButton Button
     {
-        get => _button;
+        get
+        {
+            return _button;
+        }
+
         init
         {
             _button = value;
@@ -102,7 +106,11 @@ public class MessageBoxViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public MessageBoxIcon Icon
     {
-        get => _icon;
+        get
+        {
+            return _icon;
+        }
+
         init
         {
             _icon = value;
