@@ -86,12 +86,13 @@
 									CornerRadius="{TemplateBinding CornerRadius}">
 									<Grid RowDefinitions="Auto,*">
 										<!-- The search field stays put while the list scrolls beneath it; only the searchable
-										         combo box shows it. -->
+										         combo box shows it. The popup border already insets its top by 4, so the search
+										         field drops its top margin to keep all four gaps equal. -->
 										<Border
 											x:Name="SearchHost"
 											Grid.Row="0"
 											IsVisible="False"
-											Margin="4"
+											Margin="4,0,4,4"
 											Background="#1E1E1E"
 											BorderBrush="#646464"
 											BorderThickness="1"
