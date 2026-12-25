@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Vatsim.Vatis.Atis.Nodes;
 using Vatsim.Vatis.Profiles.Models;
@@ -53,5 +54,18 @@ public class ObservationTimeNodeTests
     public void Parse_UnprefixedReportWithoutStandardUpdateTimes_IsNotSpecial()
     {
         Assert.Equal("METAR|", ParseText("EFHK 101105Z 05015KT 9999 OVC006 M00/M01 Q1005", null));
+    }
+
+    [Fact]
+    public void ParseIssueTime_UsesCurrentUtcTimeWithoutTypeOrSpecial()
+    {
+        var station = new AtisStation { Identifier = "EFHK", Name = "EFHK" };
+        station.AtisFormat.AtisTime.Template.Text = "{day}{hour}{minute}|{type}{special}";
+
+        var node = new ObservationTimeNode { Station = station };
+        var (text, _) = node.ParseIssueTime();
+
+        var now = DateTime.UtcNow;
+        Assert.Equal($"{now.Day:00}{now.Hour:00}{now.Minute:00}|", text);
     }
 }

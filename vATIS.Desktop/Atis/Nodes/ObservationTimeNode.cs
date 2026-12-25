@@ -33,9 +33,27 @@ public class ObservationTimeNode : BaseNode<string>
     }
 
     /// <inheritdoc/>
-    public override string ParseTextVariables(string value, string? format)
+    public override string ParseTextVariables(string node, string? format)
     {
         throw new NotImplementedException();
+    }
+
+    /// <summary>
+    /// Formats the current UTC time as the time the ATIS was issued, using the station's ATIS issue
+    /// time template. Unlike the observation time, this reflects the actual time of the ATIS update,
+    /// which may occur between METAR reports (e.g. runway or controller changes).
+    /// </summary>
+    /// <returns>A tuple of the formatted text and voice ATIS strings.</returns>
+    public (string Text, string Voice) ParseIssueTime()
+    {
+        ArgumentNullException.ThrowIfNull(Station);
+
+        var now = DateTime.UtcNow;
+        var text = ParseTextVariables(now.Day, now.Hour, now.Minute,
+            Station.AtisFormat.AtisTime.Template.Text, isSpecial: false, includeType: false);
+        var voice = ParseVoiceVariables(now.Day, now.Hour, now.Minute,
+            Station.AtisFormat.AtisTime.Template.Voice, isSpecial: false);
+        return (text, voice);
     }
 
     private void Parse(int metarDay, int metarHour, int metarMinute, bool isSpeci = false)
@@ -50,7 +68,8 @@ public class ObservationTimeNode : BaseNode<string>
         TextAtis = ParseTextVariables(metarDay, metarHour, metarMinute, Station.AtisFormat.ObservationTime.Template.Text);
     }
 
-    private string ParseTextVariables(int metarDay, int metarHour, int metarMinute, string? format)
+    private string ParseTextVariables(int metarDay, int metarHour, int metarMinute, string? format,
+        bool? isSpecial = null, bool includeType = true)
     {
         if (format == null)
             return "";
@@ -59,13 +78,16 @@ public class ObservationTimeNode : BaseNode<string>
         format = Regex.Replace(format, "{time}", $"{metarHour:00}{metarMinute:00}", RegexOptions.IgnoreCase);
         format = Regex.Replace(format, "{hour}", $"{metarHour:00}", RegexOptions.IgnoreCase);
         format = Regex.Replace(format, "{minute}", $"{metarMinute:00}", RegexOptions.IgnoreCase);
-        format = Regex.Replace(format, "{special}", _isSpecialAtis ? SpecialText : "", RegexOptions.IgnoreCase);
-        format = Regex.Replace(format, "{type}", _isSpecialAtis ? SpeciText : MetarText, RegexOptions.IgnoreCase);
+        var special = isSpecial ?? _isSpecialAtis;
+        format = Regex.Replace(format, "{special}", special ? SpecialText : "", RegexOptions.IgnoreCase);
+        format = Regex.Replace(format, "{type}", includeType ? (special ? SpeciText : MetarText) : "",
+            RegexOptions.IgnoreCase);
 
         return format;
     }
 
-    private string ParseVoiceVariables(int metarDay, int metarHour, int metarMinute, string? format)
+    private string ParseVoiceVariables(int metarDay, int metarHour, int metarMinute, string? format,
+        bool? isSpecial = null)
     {
         if (format == null)
             return "";
@@ -74,7 +96,8 @@ public class ObservationTimeNode : BaseNode<string>
         format = Regex.Replace(format, "{time}", $"{metarHour.ToString("00").ToSerialFormat()} {metarMinute.ToString("00").ToSerialFormat()}", RegexOptions.IgnoreCase);
         format = Regex.Replace(format, "{hour}", metarHour.ToString("00").ToSerialFormat() ?? string.Empty, RegexOptions.IgnoreCase);
         format = Regex.Replace(format, "{minute}", metarMinute.ToString("00").ToSerialFormat() ?? string.Empty, RegexOptions.IgnoreCase);
-        format = Regex.Replace(format, "{special}", _isSpecialAtis ? SpecialText : "", RegexOptions.IgnoreCase);
+        format = Regex.Replace(format, "{special}", (isSpecial ?? _isSpecialAtis) ? SpecialText : "",
+            RegexOptions.IgnoreCase);
 
         return format;
     }

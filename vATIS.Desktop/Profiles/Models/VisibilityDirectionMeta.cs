@@ -11,6 +11,9 @@ namespace Vatsim.Vatis.Profiles.Models;
 /// <summary>
 /// Represents an editable text and voice ATIS output for a compass direction of a directional minimum visibility.
 /// </summary>
+/// <param name="Key">The compass direction.</param>
+/// <param name="Text">The wording used in the text ATIS.</param>
+/// <param name="Voice">The wording used in the voice ATIS.</param>
 public record VisibilityDirectionMeta(string Key, string Text, string Voice) : ReactiveRecord
 {
     /// <inheritdoc />

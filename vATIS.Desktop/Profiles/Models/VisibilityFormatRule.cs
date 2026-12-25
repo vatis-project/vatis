@@ -16,6 +16,9 @@ namespace Vatsim.Vatis.Profiles.Models;
 /// Represents a rule describing how a metric visibility is written in the text ATIS and spoken in the voice ATIS. The
 /// rule applies to visibilities from <see cref="FromMeters"/> up to the next higher rule.
 /// </summary>
+/// <param name="FromMeters">The lowest visibility, in meters, the rule applies to.</param>
+/// <param name="Text">The wording used in the text ATIS.</param>
+/// <param name="Voice">The wording used in the voice ATIS.</param>
 public record VisibilityFormatRule(int FromMeters, string Text, string Voice) : ReactiveRecord
 {
     /// <summary>
