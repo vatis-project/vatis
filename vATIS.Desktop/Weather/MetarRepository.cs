@@ -20,14 +20,17 @@ namespace Vatsim.Vatis.Weather;
 /// <inheritdoc cref="IMetarRepository"/>
 public sealed class MetarRepository : IMetarRepository, IDisposable
 {
-    private const int UpdateIntervalSeconds = 300;
+    private const int DefaultUpdateIntervalSeconds = 300;
     private static readonly string[] s_separators = ["\r\n", "\r", "\n"];
     private readonly IDownloader _downloader;
     private readonly Decoder.MetarDecoder _metarDecoder;
-    private readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromSeconds(UpdateIntervalSeconds) };
+    private readonly DispatcherTimer _updateTimer;
+    private readonly DispatcherTimer _customUpdateTimer;
     private readonly HashSet<string> _monitoredStations = [];
     private readonly Dictionary<string, DecodedMetar> _metars = [];
     private readonly Dictionary<string, string> _customUrls = [];
+    private readonly Dictionary<string, int> _customIntervals = [];
+    private readonly Dictionary<string, DateTime> _lastCustomFetch = [];
     private readonly string? _metarUrl;
     private bool _isDisposed;
 
@@ -42,15 +45,24 @@ public sealed class MetarRepository : IMetarRepository, IDisposable
         _downloader = downloader;
         _metarDecoder = new Decoder.MetarDecoder();
 
-        _updateTimer.Tick += async (_, _) => { await UpdateAsync(); };
+        // The default VATSIM source always polls at the fixed update interval.
+        _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(DefaultUpdateIntervalSeconds) };
+        _updateTimer.Tick += async (_, _) => { await UpdateStandardAsync(); };
         _updateTimer.Start();
+
+        // Stations with a custom (third-party) METAR URL poll at their own per-station interval so the ATIS can
+        // stay in sync with fast feeds. The timer ticks at the shortest interval in use and each station is
+        // fetched when its own interval has elapsed.
+        _customUpdateTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(DefaultUpdateIntervalSeconds) };
+        _customUpdateTimer.Tick += async (_, _) => { await UpdateCustomAsync(); };
+        _customUpdateTimer.Start();
 
         _metarUrl = appConfigurationProvider.MetarUrl;
     }
 
     /// <inheritdoc />
     public async Task<DecodedMetar?> GetMetar(string station, bool monitor = false, bool triggerMessageBus = true,
-        string? customUrl = null)
+        string? customUrl = null, int pollingIntervalSeconds = 0)
     {
         // A cached METAR may have come from the default source, so skip it when a custom URL is
         // requested unless this station is already being monitored with that same URL.
@@ -67,10 +79,16 @@ public sealed class MetarRepository : IMetarRepository, IDisposable
             if (string.IsNullOrWhiteSpace(customUrl))
             {
                 _customUrls.Remove(station);
+                _customIntervals.Remove(station);
             }
             else
             {
                 _customUrls[station] = customUrl.Trim();
+                _customIntervals[station] = pollingIntervalSeconds > 0
+                    ? pollingIntervalSeconds
+                    : DefaultUpdateIntervalSeconds;
+                _lastCustomFetch[station] = DateTime.UtcNow;
+                RefreshCustomTimerInterval();
             }
         }
 
@@ -109,6 +127,9 @@ public sealed class MetarRepository : IMetarRepository, IDisposable
         _metars.Remove(station);
         _monitoredStations.Remove(station);
         _customUrls.Remove(station);
+        _customIntervals.Remove(station);
+        _lastCustomFetch.Remove(station);
+        RefreshCustomTimerInterval();
     }
 
     /// <inheritdoc />
@@ -117,32 +138,60 @@ public sealed class MetarRepository : IMetarRepository, IDisposable
         Dispose(disposing: true);
     }
 
-    private async Task UpdateAsync()
+    private async Task UpdateCustomAsync()
     {
-        if (_monitoredStations.Count != 0)
+        var now = DateTime.UtcNow;
+        foreach (var (station, url) in _customUrls)
         {
-            var customStations = _monitoredStations.Where(_customUrls.ContainsKey).ToList();
-            var standardStations = _monitoredStations.Except(customStations).ToList();
-
-            foreach (var station in customStations)
+            if (!_monitoredStations.Contains(station))
             {
-                var metar = await FetchCustomMetarAsync(station, _customUrls[station]);
-                if (metar != null)
-                {
-                    _metars[station] = metar;
-                    EventBus.Instance.Publish(new MetarReceived(metar));
-                }
-                else
-                {
-                    // Custom source unavailable, fall back to the VATSIM source.
-                    standardStations.Add(station);
-                }
+                continue;
             }
 
-            if (standardStations.Count != 0)
+            var interval = _customIntervals.TryGetValue(station, out var seconds) ? seconds : DefaultUpdateIntervalSeconds;
+            if ((now - _lastCustomFetch.GetValueOrDefault(station)).TotalSeconds < interval)
             {
-                await FetchMetarsAsync(standardStations);
+                continue;
             }
+
+            _lastCustomFetch[station] = now;
+            var metar = await FetchCustomMetarAsync(station, url);
+            if (metar != null)
+            {
+                _metars[station] = metar;
+                EventBus.Instance.Publish(new MetarReceived(metar));
+            }
+            else
+            {
+                // Custom source unavailable, fall back to the VATSIM source on its own timer.
+                await FetchMetarsAsync([station]);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sets the custom timer to the shortest polling interval currently in use.
+    /// </summary>
+    private void RefreshCustomTimerInterval()
+    {
+        var interval = _customIntervals.Count == 0
+            ? DefaultUpdateIntervalSeconds
+            : _customIntervals.Values.Min();
+        _customUpdateTimer.Interval = TimeSpan.FromSeconds(interval);
+    }
+
+    private async Task UpdateStandardAsync()
+    {
+        if (_monitoredStations.Count == 0)
+        {
+            return;
+        }
+
+        var customStations = _monitoredStations.Where(_customUrls.ContainsKey).ToList();
+        var standardStations = _monitoredStations.Except(customStations).ToList();
+        if (standardStations.Count != 0)
+        {
+            await FetchMetarsAsync(standardStations);
         }
     }
 
@@ -240,6 +289,7 @@ public sealed class MetarRepository : IMetarRepository, IDisposable
             if (disposing)
             {
                 _updateTimer.Stop();
+                _customUpdateTimer.Stop();
             }
 
             _isDisposed = true;

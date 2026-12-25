@@ -22,9 +22,13 @@ public interface IMetarRepository
     /// <param name="customUrl">
     /// Optional custom METAR source URL (may contain an {icao} placeholder). Falls back to the default source on failure.
     /// </param>
+    /// <param name="pollingIntervalSeconds">
+    /// The polling interval in seconds used when monitoring a station with a custom URL. Zero or less uses the
+    /// default interval. Ignored for stations on the default VATSIM source.
+    /// </param>
     /// <returns>The decoded METAR.</returns>
     public Task<DecodedMetar?> GetMetar(string station, bool monitor = false, bool triggerMessageBus = true,
-        string? customUrl = null);
+        string? customUrl = null, int pollingIntervalSeconds = 0);
 
     /// <summary>
     /// Removes the METAR from being monitored.

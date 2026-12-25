@@ -98,7 +98,7 @@ public class AtisBuilderBlankLineTests
     private sealed class FakeMetarRepository : IMetarRepository
     {
         public Task<DecodedMetar?> GetMetar(string station, bool monitor = false, bool triggerMessageBus = true,
-            string? customUrl = null) => Task.FromResult<DecodedMetar?>(null);
+            string? customUrl = null, int pollingIntervalSeconds = 0) => Task.FromResult<DecodedMetar?>(null);
 
         public void RemoveMetar(string station)
         {
