@@ -124,6 +124,14 @@
 					<Button
 						Margin="0,0,5,5"
 						Theme="{StaticResource DarkVariable}"
+						ToolTip.Tip="The actual time the ATIS was issued or updated, which may differ from the METAR observation time when the ATIS changes between reports"
+						Command="{Binding TemplateVariableClicked, DataType=vm:PresetsViewModel}"
+						CommandParameter="{Binding $self.Content}">
+						[ATIS__TIME]
+					</Button>
+					<Button
+						Margin="0,0,5,5"
+						Theme="{StaticResource DarkVariable}"
 						ToolTip.Tip="The surface wind from the METAR&#x0a;&#x0a;Aliases:&#x0a;[SURFACE_WIND]"
 						Command="{Binding TemplateVariableClicked, DataType=vm:PresetsViewModel}"
 						CommandParameter="{Binding $self.Content}">

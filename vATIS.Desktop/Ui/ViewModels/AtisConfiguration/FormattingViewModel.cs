@@ -57,6 +57,8 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     private string? _routineObservationTime;
     private string? _observationTimeTextTemplate;
     private string? _observationTimeVoiceTemplate;
+    private string? _atisTimeTextTemplate;
+    private string? _atisTimeVoiceTemplate;
     private bool _speakWindSpeedLeadingZero;
     private bool _speakWindSpeedGroupFormat;
     private bool _magneticVariationEnabled;
@@ -396,6 +398,32 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
         {
             this.RaiseAndSetIfChanged(ref _observationTimeVoiceTemplate, value);
             _changeTracker.TrackChange(nameof(ObservationTimeVoiceTemplate), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the ATIS issue time text template.
+    /// </summary>
+    public string? AtisTimeTextTemplate
+    {
+        get => _atisTimeTextTemplate;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _atisTimeTextTemplate, value);
+            _changeTracker.TrackChange(nameof(AtisTimeTextTemplate), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the ATIS issue time voice template.
+    /// </summary>
+    public string? AtisTimeVoiceTemplate
+    {
+        get => _atisTimeVoiceTemplate;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _atisTimeVoiceTemplate, value);
+            _changeTracker.TrackChange(nameof(AtisTimeVoiceTemplate), value);
         }
     }
 
@@ -2215,6 +2243,16 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
             SelectedStation.AtisFormat.ObservationTime.Template.Voice = ObservationTimeVoiceTemplate;
         }
 
+        if (SelectedStation.AtisFormat.AtisTime.Template.Text != AtisTimeTextTemplate)
+        {
+            SelectedStation.AtisFormat.AtisTime.Template.Text = AtisTimeTextTemplate;
+        }
+
+        if (SelectedStation.AtisFormat.AtisTime.Template.Voice != AtisTimeVoiceTemplate)
+        {
+            SelectedStation.AtisFormat.AtisTime.Template.Voice = AtisTimeVoiceTemplate;
+        }
+
         if (SelectedStation.AtisFormat.SurfaceWind.Standard.Template.Text != StandardWindTextTemplate)
         {
             SelectedStation.AtisFormat.SurfaceWind.Standard.Template.Text = StandardWindTextTemplate;
@@ -2905,6 +2943,7 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
         var items = new List<string>
         {
             "Observation Time",
+            "ATIS Issue Time",
             "Wind",
             "Visibility",
             "Runway Visual Range",
@@ -2945,6 +2984,8 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
         RoutineObservationTime = string.Join(",", station.AtisFormat.ObservationTime.StandardUpdateTime ?? []);
         ObservationTimeTextTemplate = station.AtisFormat.ObservationTime.Template.Text;
         ObservationTimeVoiceTemplate = station.AtisFormat.ObservationTime.Template.Voice;
+        AtisTimeTextTemplate = station.AtisFormat.AtisTime.Template.Text;
+        AtisTimeVoiceTemplate = station.AtisFormat.AtisTime.Template.Voice;
         StandardWindTextTemplate = station.AtisFormat.SurfaceWind.Standard.Template.Text;
         StandardWindVoiceTemplate = station.AtisFormat.SurfaceWind.Standard.Template.Voice;
         StandardGustWindTextTemplate = station.AtisFormat.SurfaceWind.StandardGust.Template.Text;

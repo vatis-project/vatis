@@ -179,6 +179,51 @@
 					</Grid>
 				</groupBox:GroupBoxControl>
 			</Grid>
+			<!--ATIS Issue Time-->
+			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='ATIS Issue Time'}">
+				<groupBox:GroupBoxControl Grid.Row="0" Theme="{StaticResource GroupBoxSection}">
+					<Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+						<Grid RowDefinitions="Auto,Auto" Grid.Row="0">
+							<TextBlock Text="ATIS Issue Time Text:" VerticalAlignment="Center" ToolTip.Tip="The template for the [ATIS_TIME] variable, which shows the actual time the ATIS was issued or updated. It may differ from the observation time when the ATIS changes between METAR reports."/>
+							<controls:TemplateVariableTextBox Grid.Row="1" Text="{Binding AtisTimeTextTemplate, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="80" MaxHeight="180" Theme="{StaticResource DarkTextBox}"/>
+						</Grid>
+						<Grid RowDefinitions="Auto,Auto" Grid.Row="1">
+							<TextBlock Text="ATIS Issue Time Voice:" VerticalAlignment="Center"/>
+							<controls:TemplateVariableTextBox Grid.Row="1" Text="{Binding AtisTimeVoiceTemplate, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="80" MaxHeight="180" Theme="{StaticResource DarkTextBox}"/>
+						</Grid>
+						<WrapPanel Grid.Row="2" Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
+							<Button
+								Theme="{StaticResource DarkVariable}"
+								ToolTip.Tip="The day of the ATIS issue time (e.g. 16)."
+								Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}"
+								CommandParameter="{Binding $self.Content}">
+								{day}
+							</Button>
+							<Button
+								Theme="{StaticResource DarkVariable}"
+								ToolTip.Tip="The ATIS issue time (e.g. 0153)."
+								Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}"
+								CommandParameter="{Binding $self.Content}">
+								{time}
+							</Button>
+							<Button
+								Theme="{StaticResource DarkVariable}"
+								ToolTip.Tip="The hour portion of the ATIS issue time."
+								Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}"
+								CommandParameter="{Binding $self.Content}">
+								{hour}
+							</Button>
+							<Button
+								Theme="{StaticResource DarkVariable}"
+								ToolTip.Tip="The minute portion of the ATIS issue time."
+								Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}"
+								CommandParameter="{Binding $self.Content}">
+								{minute}
+							</Button>
+						</WrapPanel>
+					</Grid>
+				</groupBox:GroupBoxControl>
+			</Grid>
 			<!--Wind-->
 			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Wind', FallbackValue=False}">
 				<TabControl Grid.Row="0" Classes="Pages" SelectedIndex="{Binding SelectedFormattingPage, DataType=vm:FormattingViewModel, Mode=OneWay}">

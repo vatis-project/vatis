@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 ### Added
+- Added a `[ATIS_TIME]` variable that shows the actual time the ATIS was issued or updated.
 - Added default present weather types for `BC`, `BL`, `DR`, `FZ`, `GR`, `GS`, `IC`, `MI`, `PR`, `PY`, and `SH`.
 - Added a list of airports to the transition level settings. When set, the lowest QNH among those airports and the station is used to select the transition level.
 - Added arrival and departure runways to ATIS presets, so airport conditions and NOTAMs can depend on the runways in use (e.g., `dep:07L`, `arr:25*`, `rwy:16`).
