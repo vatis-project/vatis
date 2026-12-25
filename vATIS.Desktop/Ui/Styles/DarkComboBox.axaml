@@ -281,6 +281,11 @@
 		<Style Selector="^ ComboBoxItem:pointerover /template/ ContentPresenter">
 			<Setter Property="Background" Value="#383838"/>
 		</Style>
+		<!-- While the keyboard highlight is live the pointer hover stays dark, so arrowing through the list does not
+		     leave the row under the mouse shaded beside it; the mouse moving again lifts the gate. -->
+		<Style Selector="^.kbd-nav ComboBoxItem:pointerover:not(.highlight) /template/ ContentPresenter">
+			<Setter Property="Background" Value="Transparent"/>
+		</Style>
 		<Style Selector="^ ComboBoxItem:selected /template/ ContentPresenter">
 			<Setter Property="Background" Value="#4F4F4F"/>
 		</Style>

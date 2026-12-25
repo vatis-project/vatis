@@ -60,6 +60,7 @@ public class SearchableComboBox : NonNavigableComboBox
     private List<object> _matches = [];
     private bool _filterActive;
     private int _highlightIndex = -1;
+    private int _hoverIndex = -1;
 
     /// <summary>
     /// Initializes static members of the <see cref="SearchableComboBox"/> class.
@@ -137,8 +138,9 @@ public class SearchableComboBox : NonNavigableComboBox
         _popupScroll = e.NameScope.Find<ScrollViewer>("PopupScroll");
         if (_popupScroll != null)
         {
-            // The mouse taking over the list drops the keyboard highlight with it.
-            _popupScroll.AddHandler(PointerMovedEvent, (_, _) => ClearHighlight(), RoutingStrategies.Bubble);
+            // The mouse taking over the list drops the keyboard highlight with it and leaves the hovered row as the
+            // starting point for the next arrow press.
+            _popupScroll.AddHandler(PointerMovedEvent, OnPopupPointerMoved, RoutingStrategies.Bubble);
         }
 
         if (_clearButton != null)
@@ -250,6 +252,7 @@ public class SearchableComboBox : NonNavigableComboBox
         else
         {
             comboBox.ClearHighlight();
+            comboBox._hoverIndex = -1;
             comboBox.SearchQuery = string.Empty;
         }
     }
@@ -341,11 +344,14 @@ public class SearchableComboBox : NonNavigableComboBox
         }
 
         // ClearHighlight resets the index, so the previous position is taken before it runs. With no highlight yet,
-        // navigation starts from the selected item when it is part of the filtered list.
+        // navigation starts from the row the mouse was hovering, falling back to the selected item when it is part
+        // of the filtered list.
         var previous = _highlightIndex;
-        if (previous < 0 && SelectedItem != null)
+        if (previous < 0)
         {
-            previous = _matches.IndexOf(SelectedItem);
+            previous = _hoverIndex >= 0
+                ? _hoverIndex
+                : SelectedItem != null ? _matches.IndexOf(SelectedItem) : -1;
         }
 
         ClearHighlight();
@@ -356,8 +362,31 @@ public class SearchableComboBox : NonNavigableComboBox
         if (ContainerFromIndex(Items.IndexOf(_matches[_highlightIndex])) is { } container)
         {
             container.Classes.Add("highlight");
+            // The keyboard highlight owns the shading until the mouse moves again; the style set gates the pointer
+            // hover on this class so the two never light the same list at once.
+            Classes.Add("kbd-nav");
             container.BringIntoView();
         }
+    }
+
+    private void OnPopupPointerMoved(object? sender, PointerEventArgs e)
+    {
+        ClearHighlight();
+        _hoverIndex = HoverIndex(e.Source as Visual);
+    }
+
+    // Walks up from the hovered element to the list row it belongs to; rows outside the visible list never highlight.
+    private int HoverIndex(Visual? source)
+    {
+        for (var current = source; current != null && !ReferenceEquals(current, _popupScroll); current = current.GetVisualParent())
+        {
+            if (current is ComboBoxItem { IsVisible: true } item)
+            {
+                return Items.IndexOf(item.DataContext);
+            }
+        }
+
+        return -1;
     }
 
     private void ClearHighlight()
@@ -367,11 +396,16 @@ public class SearchableComboBox : NonNavigableComboBox
             container.Classes.Remove("highlight");
         }
 
+        Classes.Remove("kbd-nav");
         _highlightIndex = -1;
     }
 
     private void ApplyFilter()
     {
+        // The old highlight and hover belong to the previous match list, so both are dropped before it is rebuilt.
+        ClearHighlight();
+        _hoverIndex = -1;
+
         var terms = SplitTerms(SearchQuery);
         var source = _sourceItems as IEnumerable<object> ?? Enumerable.Empty<object>();
         _matches = terms.Length == 0
@@ -384,7 +418,6 @@ public class SearchableComboBox : NonNavigableComboBox
 
         // The list keeps every item and hides the ones that do not match, so the selection and the value shown in the
         // closed box survive the search.
-        _highlightIndex = -1;
         ApplyVisibility();
         UpdateHighlights();
     }
