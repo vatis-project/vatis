@@ -139,9 +139,14 @@
                         <behaviors:RecordAtisButtonBehavior RecordedAtisState="{Binding RecordedAtisState, DataType=vm:AtisStationViewModel}" BlinkOnColor="#004696" BlinkOffColor="#323232"/>
                     </Interaction.Behaviors>
                 </Button>
-				<controls:NonNavigableComboBox Name="AtisPreset" Classes="Dark" Grid.Column="1" Margin="0,-1,0,0" ItemsSource="{Binding AtisPresetList, DataType=vm:AtisStationViewModel}" DisplayMemberBinding="{Binding Name, DataType=models:AtisPreset}" SelectedItem="{Binding SelectedAtisPreset, DataType=vm:AtisStationViewModel, Mode=OneWay}">
+				<controls:SearchableComboBox Name="AtisPreset" Classes="Dark" SearchPlaceholder="Search presets..." Grid.Column="1" Margin="0,-1,0,0" ItemsSource="{Binding AtisPresetList, DataType=vm:AtisStationViewModel}" SelectedItem="{Binding SelectedAtisPreset, DataType=vm:AtisStationViewModel, Mode=OneWay}">
+					<controls:SearchableComboBox.ItemTemplate>
+						<DataTemplate x:DataType="models:AtisPreset">
+							<controls:HighlightedTextBlock SourceText="{Binding Name}"/>
+						</DataTemplate>
+					</controls:SearchableComboBox.ItemTemplate>
 					<ComboBox.Styles>
-						<Style Selector="ComboBox.Dark /template/ Grid">
+						<Style Selector="ComboBox.Dark /template/ Grid#RootGrid">
 							<Setter Property="MaxHeight" Value="30"/>
 						</Style>
 					</ComboBox.Styles>
@@ -150,7 +155,7 @@
 							<InvokeCommandAction Command="{Binding SelectedPresetChangedCommand, DataType=vm:AtisStationViewModel}" CommandParameter="{Binding #AtisPreset.SelectedItem}"/>
 						</RoutedEventTriggerBehavior>
 					</Interaction.Behaviors>
-				</controls:NonNavigableComboBox>
+				</controls:SearchableComboBox>
 				<Button Grid.Column="2" Margin="5,0,0,0" Classes="KeepBackground" Theme="{StaticResource Dark}" Content="{Binding NetworkConnectionStatus, DataType=vm:AtisStationViewModel, Converter={StaticResource ConnectButtonLabelConverter}, FallbackValue=CONNECT}" Command="{Binding NetworkConnectCommand, DataType=vm:AtisStationViewModel}" Background="{Binding NetworkConnectionStatus, DataType=vm:AtisStationViewModel, Converter={StaticResource ConnectButtonColorConverter}}" />
 			</Grid>
 		</Grid>
