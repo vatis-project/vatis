@@ -3,6 +3,7 @@
 // Licensed under the GPLv3 license. See LICENSE file in the project root for full license information.
 // </copyright>
 
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using Avalonia.Controls.Documents;
@@ -43,124 +44,151 @@ public class SearchableComboBoxTests
     [Fact]
     public void EmptyQueryKeepsAllPresets()
     {
-        var combo = CreateCombo();
+        UiThread.Run(() =>
+        {
+            var combo = CreateCombo();
 
-        Assert.Equal(5, combo.Matches.Count);
+            Assert.Equal(5, combo.Matches.Count);
+        });
     }
 
     [Fact]
     public void QueryFiltersCaseInsensitivelyAndPreservesOrder()
     {
-        var combo = CreateCombo();
+        UiThread.Run(() =>
+        {
+            var combo = CreateCombo();
 
-        combo.SearchQuery = "sim";
+            combo.SearchQuery = "sim";
 
-        Assert.Equal(
-            ["WEST - SIMUL INST", "EAST - SIMUL INST AND VISUAL", "EAST - SIMUL INST"],
-            combo.Matches.Cast<AtisPreset>().Select(x => x.Name).ToArray());
+            Assert.Equal(
+                ["WEST - SIMUL INST", "EAST - SIMUL INST AND VISUAL", "EAST - SIMUL INST"],
+                combo.Matches.Cast<AtisPreset>().Select(x => x.Name).ToArray());
+        });
     }
 
     [Fact]
     public void MultipleTermsMatchInAnyOrder()
     {
-        var combo = CreateCombo();
+        UiThread.Run(() =>
+        {
+            var combo = CreateCombo();
 
-        combo.SearchQuery = "06 36R";
-        Assert.Empty(combo.Matches);
+            combo.SearchQuery = "06 36R";
+            Assert.Empty(combo.Matches);
 
-        combo.SearchQuery = "EAST sim";
-        Assert.Equal(
-            ["EAST - SIMUL INST AND VISUAL", "EAST - SIMUL INST"],
-            combo.Matches.Cast<AtisPreset>().Select(x => x.Name).ToArray());
+            combo.SearchQuery = "EAST sim";
+            Assert.Equal(
+                ["EAST - SIMUL INST AND VISUAL", "EAST - SIMUL INST"],
+                combo.Matches.Cast<AtisPreset>().Select(x => x.Name).ToArray());
+        });
     }
 
     [Fact]
     public void RunwayPairsMatchBothIdentifiers()
     {
-        var combo = new SearchableComboBox
+        UiThread.Run(() =>
         {
-            ItemTextSelector = item => (item as AtisPreset)?.Name ?? string.Empty,
-        };
-        combo.ItemsSource = new[]
-        {
-            new AtisPreset { Name = "27/36L - ILS" },
-            new AtisPreset { Name = "LAND 27 START 36L" },
-            new AtisPreset { Name = "27/09 - VISUAL" },
-            new AtisPreset { Name = "36L - ILS" },
-        };
+            var combo = new SearchableComboBox
+            {
+                ItemTextSelector = item => (item as AtisPreset)?.Name ?? string.Empty,
+            };
+            combo.ItemsSource = new[]
+            {
+                new AtisPreset { Name = "27/36L - ILS" },
+                new AtisPreset { Name = "LAND 27 START 36L" },
+                new AtisPreset { Name = "27/09 - VISUAL" },
+                new AtisPreset { Name = "36L - ILS" },
+            };
 
-        combo.SearchQuery = "27 36L";
+            combo.SearchQuery = "27 36L";
 
-        Assert.Equal(
-            ["27/36L - ILS", "LAND 27 START 36L"],
-            combo.Matches.Cast<AtisPreset>().Select(x => x.Name).ToArray());
+            Assert.Equal(
+                ["27/36L - ILS", "LAND 27 START 36L"],
+                combo.Matches.Cast<AtisPreset>().Select(x => x.Name).ToArray());
+        });
     }
 
     [Fact]
     public void ClearingQueryRestoresTheFullList()
     {
-        var combo = CreateCombo();
-        combo.SearchQuery = "sim";
+        UiThread.Run(() =>
+        {
+            var combo = CreateCombo();
+            combo.SearchQuery = "sim";
 
-        combo.SearchQuery = string.Empty;
+            combo.SearchQuery = string.Empty;
 
-        Assert.Equal(5, combo.Matches.Count);
-        Assert.False(combo.HasNoMatches);
+            Assert.Equal(5, combo.Matches.Count);
+            Assert.False(combo.HasNoMatches);
+        });
     }
 
     [Fact]
     public void NonMatchingQueryFlagsTheEmptyList()
     {
-        var combo = CreateCombo();
+        UiThread.Run(() =>
+        {
+            var combo = CreateCombo();
 
-        combo.SearchQuery = "KLAX";
+            combo.SearchQuery = "KLAX";
 
-        Assert.True(combo.HasNoMatches);
-        Assert.True(combo.HasSearchText);
-        Assert.Empty(combo.Matches);
+            Assert.True(combo.HasNoMatches);
+            Assert.True(combo.HasSearchText);
+            Assert.Empty(combo.Matches);
+        });
     }
 
     [Fact]
     public void FilteringNeverChangesTheSelection()
     {
-        var combo = CreateCombo();
-        var selected = combo.ItemsSource.Cast<AtisPreset>().First();
-        combo.SelectedItem = selected;
+        UiThread.Run(() =>
+        {
+            var combo = CreateCombo();
+            var selected = combo.ItemsSource.Cast<AtisPreset>().First();
+            combo.SelectedItem = selected;
 
-        combo.SearchQuery = "north";
+            combo.SearchQuery = "north";
 
-        Assert.Same(selected, combo.SelectedItem);
+            Assert.Same(selected, combo.SelectedItem);
 
-        combo.SearchQuery = string.Empty;
+            combo.SearchQuery = string.Empty;
 
-        Assert.Same(selected, combo.SelectedItem);
+            Assert.Same(selected, combo.SelectedItem);
+        });
     }
 
     [Fact]
     public void HighlightMarksMatchedSegments()
     {
-        var block = new HighlightedTextBlock { SourceText = "WEST - SIMUL INST" };
+        UiThread.Run(() =>
+        {
+            var block = new HighlightedTextBlock { SourceText = "WEST - SIMUL INST" };
 
-        block.SearchQuery = "sim";
+            block.SearchQuery = "sim";
 
-        var runs = block.Inlines.OfType<Run>().ToArray();
-        Assert.Equal(3, runs.Length);
-        Assert.Equal("WEST - ", runs[0].Text);
-        Assert.Equal("SIM", runs[1].Text);
-        Assert.Equal("UL INST", runs[2].Text);
-        Assert.IsType<SolidColorBrush>(runs[1].Foreground);
-        Assert.NotSame(runs[1].Foreground, runs[0].Foreground);
+            var runs = block.Inlines.OfType<Run>().ToArray();
+            Assert.Equal(3, runs.Length);
+            Assert.Equal("WEST - ", runs[0].Text);
+            Assert.Equal("SIM", runs[1].Text);
+            Assert.Equal("UL INST", runs[2].Text);
+            Assert.IsType<SolidColorBrush>(runs[1].Foreground);
+            Assert.NotSame(runs[1].Foreground, runs[0].Foreground);
+        });
     }
 
     [Fact]
     public void HighlightMergesOverlappingTerms()
     {
-        var block = new HighlightedTextBlock { SourceText = "AAAA" };
+        UiThread.Run(() =>
+        {
+            var block = new HighlightedTextBlock { SourceText = "AAAA" };
 
-        block.SearchQuery = "AA A";
+            block.SearchQuery = "AA A";
 
-        var runs = block.Inlines.OfType<Run>().ToArray();
-        Assert.Single(runs);
-        Assert.Equal("AAAA", runs[0].Text);
+            var runs = block.Inlines.OfType<Run>().ToArray();
+            Assert.Single(runs);
+            Assert.Equal("AAAA", runs[0].Text);
+        });
     }
 }
