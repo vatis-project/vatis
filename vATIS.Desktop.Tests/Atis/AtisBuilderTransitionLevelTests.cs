@@ -88,7 +88,7 @@ public class AtisBuilderTransitionLevelTests
     private sealed class FakeMetarRepository : IMetarRepository
     {
         public Task<DecodedMetar?> GetMetar(string station, bool monitor = false, bool triggerMessageBus = true,
-            string? customUrl = null)
+            string? customUrl = null, int pollingIntervalSeconds = 0)
         {
             if (station == "FAIL")
             {
