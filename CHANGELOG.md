@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 ### Added
 - Added a per-station `MetarPollingIntervalSeconds` option on ATIS stations with a custom (third-party) METAR URL, so each station can poll its feed at its own rate.
+- Added fetching and display of the station's METAR as soon as the ATIS station is opened, so the prevailing conditions are visible before a preset is selected and the ATIS is connected. It refreshes automatically every five minutes while the ATIS is disconnected.
 - Added a `[ATIS_TIME]` variable that shows the actual time the ATIS was issued or updated.
 - Added default present weather types for `BC`, `BL`, `DR`, `FZ`, `GR`, `GS`, `IC`, `MI`, `PR`, `PY`, and `SH`.
 - Added a list of airports to the transition level settings. When set, the lowest QNH among those airports and the station is used to select the transition level.
@@ -19,8 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added a Words/Digits switch next to the Voice switch in the Record ATIS dialog to show numbers, runways and letters in the voice script as digits and letters (e.g., "wind 090 at 8" instead of "wind zero niner zero at eight"). It defaults to Digits. The Text/Voice and Words/Digits switches are remembered between openings and sessions.
 - Added a `[DENSITY_ALT]` variable and a Density Altitude formatting tab for non-FAA stations to read the density altitude from the METAR remarks (e.g., `RMK DENSITY ALT 1100FT`), with Default and Group styles and a suffix for the `{altitude}` value (e.g., "one thousand one hundred feet").
 - Added "Record Airport Conditions..." and "Record NOTAMs..." items to their context menus on the ATIS view and in the sandbox. A recording is spliced into the voice ATIS in place of the text-to-speech or WAV voice pack audio for that section, is reused when the ATIS letter changes, and is discarded when the text changes or the station disconnects.
+- Added a Template tab to the Runway Visual Range formatting section, with Text and Voice templates using the `{rvr}` variable and defaulting to `{rvr}`.
+- Added a search field to the ATIS preset drop-down that filters presets by space-separated terms, highlights matches, and supports keyboard selection.
 
 ### Changed
+- The text-to-speech voice is now saved in the profile by its id instead of its display name. Profiles saved by earlier versions are converted automatically.
 - Updated Avalonia to 12.2.
 - Refreshed the look of buttons, checkboxes, radio buttons, drop-downs, and menus for a more consistent style.
 - Updated profiles to no longer fill in default settings when saved or imported, and to leave all default settings out when exported.

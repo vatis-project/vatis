@@ -10,6 +10,7 @@ using Avalonia.Interactivity;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using ReactiveUI.Avalonia;
+using Vatsim.Vatis.Profiles.Models;
 using Vatsim.Vatis.Ui.Common;
 using Vatsim.Vatis.Ui.ViewModels.AtisConfiguration;
 
@@ -31,6 +32,9 @@ public partial class SandboxView : ReactiveUserControl<SandboxViewModel>
         TextAtis.TextArea.TextView.LineTransformers.Add(new ErrorTextTransformer());
         VoiceAtis.TextArea.TextView.LineTransformers.Add(new ErrorTextTransformer());
         VoiceAtis.TextArea.TextView.LineTransformers.Add(new RecordedMarkerTransformer());
+
+        // The drop-down search filters on the preset name, the same text the list and the closed box display.
+        SandboxSelectedPreset.ItemTextSelector = item => (item as AtisPreset)?.Name ?? string.Empty;
 
         // Don't leave empty space below the last line of the free-text boxes.
         AirportConditions.Options.AllowScrollBelowDocument = false;

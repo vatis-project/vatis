@@ -4,6 +4,8 @@
 // </copyright>
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using Vatsim.Vatis.Events;
@@ -58,7 +60,43 @@ public class MockMetarRepository : IMetarRepository
             return decodedMetar;
         }
 
+        Serilog.Log.Warning("MockMetarRepository: no METAR for {Station} from {Url}", station,
+            _localMetarServiceUrl + station);
         return null;
+    }
+
+    /// <inheritdoc />
+    public async Task<Dictionary<string, DecodedMetar>> GetMetars(IEnumerable<string> stations, string? customUrl = null)
+    {
+        var result = new Dictionary<string, DecodedMetar>(StringComparer.OrdinalIgnoreCase);
+        var stationList = stations.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (stationList.Count == 0)
+        {
+            return result;
+        }
+
+        var metar = await _downloader.DownloadStringAsync(_localMetarServiceUrl + string.Join(',', stationList));
+        if (string.IsNullOrEmpty(metar))
+        {
+            Serilog.Log.Warning("MockMetarRepository: no METARs from {Url}",
+                _localMetarServiceUrl + string.Join(',', stationList));
+            return result;
+        }
+
+        foreach (var line in metar.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            try
+            {
+                var decoded = _metarDecoder.ParseNotStrict(line);
+                result[decoded.Icao] = decoded;
+            }
+            catch
+            {
+                // Skip unparsable lines.
+            }
+        }
+
+        return result;
     }
 
     /// <inheritdoc />

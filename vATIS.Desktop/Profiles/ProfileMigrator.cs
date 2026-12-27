@@ -9,6 +9,7 @@ using System.Linq;
 using Serilog;
 using Vatsim.Vatis.Profiles.AtisFormat.Nodes;
 using Vatsim.Vatis.Profiles.Models;
+using Vatsim.Vatis.TextToSpeech;
 
 namespace Vatsim.Vatis.Profiles;
 
@@ -45,7 +46,40 @@ internal static class ProfileMigrator
             UpdateTo5(profile);
         }
 
-        return profile.Version != version;
+        // Older profiles stored the TTS voice's display name; it is now the voice id.
+        return profile.Version != version || ConvertVoiceNamesToIds(profile);
+    }
+
+    private static bool ConvertVoiceNamesToIds(Profile profile)
+    {
+        var changed = false;
+        foreach (var voice in profile.Stations?.Select(s => s.AtisVoice) ?? [])
+        {
+            var id = VoiceMetaDataExtensions.ConvertLegacyVoiceName(voice.Voice);
+            if (id != voice.Voice)
+            {
+                Log.Information($"Converting voice '{voice.Voice}' to '{id}' in profile {profile.Name}");
+                voice.Voice = id;
+                changed = true;
+            }
+
+            if (voice.AlternatingVoices is not { } alternating)
+            {
+                continue;
+            }
+
+            for (var i = 0; i < alternating.Length; i++)
+            {
+                var converted = VoiceMetaDataExtensions.ConvertLegacyVoiceName(alternating[i]);
+                if (converted != alternating[i])
+                {
+                    alternating[i] = converted!;
+                    changed = true;
+                }
+            }
+        }
+
+        return changed;
     }
 
     private static void UpdateTo4(Profile profile)

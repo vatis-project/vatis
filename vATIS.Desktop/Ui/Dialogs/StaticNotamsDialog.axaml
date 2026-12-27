@@ -80,47 +80,33 @@
 								<TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,0">No NOTAMs Defined</TextBlock>
 							</Border>
 							<Border Grid.Column="0" VerticalAlignment="Top" CornerRadius="5" BorderBrush="#646464" BorderThickness="1" Padding="10" MinHeight="40" MaxHeight="200" IsVisible="{Binding HasDefinitions, DataType=vm:StaticNotamsDialogViewModel, FallbackValue=False}">
-								<DataGrid Classes="graySelection" x:Name="Definitions" ItemsSource="{Binding Source.Items, DataType=vm:StaticNotamsDialogViewModel}" SelectedIndex="{Binding Source.SelectedIndex, DataType=vm:StaticNotamsDialogViewModel, Mode=TwoWay}" SelectionMode="Extended" HeadersVisibility="None" GridLinesVisibility="None" IsReadOnly="True" CanUserReorderColumns="False" CanUserResizeColumns="False" CanUserSortColumns="False" BorderThickness="0">
+								<!-- A non-virtualized list: every row is measured up front, so rows of different
+								     heights (a wrapped message plus its summary line) scroll smoothly instead of
+								     jumping as the grid re-estimates row heights while scrolling. -->
+								<ListBox Classes="graySelection" ItemsSource="{Binding Source.Items, DataType=vm:StaticNotamsDialogViewModel}" SelectedIndex="{Binding Source.SelectedIndex, DataType=vm:StaticNotamsDialogViewModel, Mode=TwoWay}" SelectionMode="Multiple" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+									<ListBox.ItemsPanel>
+										<ItemsPanelTemplate>
+											<StackPanel/>
+										</ItemsPanelTemplate>
+									</ListBox.ItemsPanel>
 									<Interaction.Behaviors>
-										<behaviors:DataGridKeyboardBehavior PassSelectedItem="False"
-																			EditCommand="{Binding EditDefinitionCommand, DataType=vm:StaticNotamsDialogViewModel}"
-																			MoveUpCommand="{Binding MoveDefinitionUpCommand, DataType=vm:StaticNotamsDialogViewModel}"
-																			MoveDownCommand="{Binding MoveDefinitionDownCommand, DataType=vm:StaticNotamsDialogViewModel}"/>
-										<behaviors:DataGridSelectedItemsBehavior SelectedItems="{Binding Source.SelectedItems, DataType=vm:StaticNotamsDialogViewModel}"/>
-										<behaviors:ScrollToSelectedItemBehavior/>
+										<behaviors:ListBoxKeyboardBehavior PassSelectedItem="False"
+											EditCommand="{Binding EditDefinitionCommand, DataType=vm:StaticNotamsDialogViewModel}"
+											MoveUpCommand="{Binding MoveDefinitionUpCommand, DataType=vm:StaticNotamsDialogViewModel}"
+											MoveDownCommand="{Binding MoveDefinitionDownCommand, DataType=vm:StaticNotamsDialogViewModel}"/>
+										<behaviors:ListBoxSelectedItemsBehavior SelectedItems="{Binding Source.SelectedItems, DataType=vm:StaticNotamsDialogViewModel}"/>
+										<behaviors:ListBoxScrollToSelectedItemBehavior/>
 									</Interaction.Behaviors>
-									<DataGrid.Styles>
-										<Style Selector="DataGridCell">
-											<Setter Property="FontFamily" Value="{DynamicResource UiFont}"/>
-										</Style>
-										<!-- Only show the focus box after the list is tabbed into, not when it is clicked. -->
-										<Style Selector="DataGrid:not(:keynav) DataGridCell:current /template/ Grid#FocusVisual">
-											<Setter Property="IsVisible" Value="False"/>
-										</Style>
-										<!-- The headers are hidden, so the line under them is too. -->
-										<Style Selector="DataGrid /template/ Rectangle#PART_ColumnHeadersAndRowsSeparator">
-											<Setter Property="IsVisible" Value="False"/>
-										</Style>
-									</DataGrid.Styles>
-									<DataGrid.Columns>
-										<DataGridTemplateColumn Width="Auto">
-											<DataGridTemplateColumn.CellTemplate>
-												<DataTemplate DataType="profiles:StaticDefinition">
-													<!-- Not a tab stop of its own: the list is, and Space toggles the selected row. -->
-													<CheckBox Theme="{StaticResource CheckBox}" IsChecked="{Binding Enabled}" VerticalAlignment="Center" Margin="4,0" Focusable="False"/>
-												</DataTemplate>
-											</DataGridTemplateColumn.CellTemplate>
-										</DataGridTemplateColumn>
-										<DataGridTemplateColumn Width="*">
-											<DataGridTemplateColumn.CellTemplate>
-												<DataTemplate DataType="profiles:StaticDefinition">
-													<!-- Rows are reused for other items, so the cell is rebuilt whenever its item changes. -->
-													<ContentControl Content="{Binding}" ContentTemplate="{x:Static models:StaticDefinitionCellTemplate.Instance}"/>
-												</DataTemplate>
-											</DataGridTemplateColumn.CellTemplate>
-										</DataGridTemplateColumn>
-									</DataGrid.Columns>
-								</DataGrid>
+									<ListBox.ItemTemplate>
+										<DataTemplate DataType="profiles:StaticDefinition">
+											<Grid ColumnDefinitions="Auto,*">
+												<!-- Not a tab stop of its own: the list is, and Space toggles the selected row. -->
+												<CheckBox Theme="{StaticResource CheckBox}" IsChecked="{Binding Enabled}" VerticalAlignment="Center" Margin="4,0" Focusable="False"/>
+												<ContentControl Grid.Column="1" Content="{Binding}" ContentTemplate="{x:Static models:StaticDefinitionCellTemplate.Instance}" FontFamily="{DynamicResource UiFont}"/>
+											</Grid>
+										</DataTemplate>
+									</ListBox.ItemTemplate>
+								</ListBox>
 							</Border>
 							<!--Action Buttons-->
 							<StackPanel Grid.Column="2" Orientation="Vertical" Spacing="5" VerticalAlignment="Top">

@@ -15,6 +15,7 @@ using Serilog;
 using Vatsim.Vatis.Config;
 using Vatsim.Vatis.Io;
 using Vatsim.Vatis.Profiles.Models;
+using Vatsim.Vatis.TextToSpeech;
 using Vatsim.Vatis.Voice.WavPack;
 
 namespace Vatsim.Vatis.Profiles;

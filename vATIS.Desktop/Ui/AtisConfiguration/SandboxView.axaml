@@ -6,6 +6,8 @@
              xmlns:behaviors="using:Vatsim.Vatis.Ui.Behaviors"
              xmlns:converters="using:Vatsim.Vatis.Ui.Converters"
              xmlns:editor="clr-namespace:AvaloniaEdit;assembly=AvaloniaEdit"
+             xmlns:controls="using:Vatsim.Vatis.Ui.Controls"
+             xmlns:models="clr-namespace:Vatsim.Vatis.Profiles.Models"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Vatsim.Vatis.Ui.AtisConfiguration.SandboxView">
 	<UserControl.Styles>
@@ -37,18 +39,18 @@
 		</Grid>
 		<Grid Grid.Row="1" ColumnDefinitions="Auto,1*">
 			<TextBlock Grid.Column="0" Text="Preset:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-			<ComboBox Grid.Column="1" Name="SandboxSelectedPreset" Classes="Dark" HorizontalAlignment="Stretch" VerticalAlignment="Center" ItemsSource="{Binding Presets, DataType=vm:SandboxViewModel}" SelectedItem="{Binding SelectedPreset, DataType=vm:SandboxViewModel, Mode=OneWay}">
-				<ComboBox.ItemTemplate>
-					<DataTemplate>
-						<TextBlock Text="{Binding}" />
+			<controls:SearchableComboBox Grid.Column="1" Name="SandboxSelectedPreset" Classes="Dark" SearchPlaceholder="Search presets..." HorizontalAlignment="Stretch" VerticalAlignment="Center" ItemsSource="{Binding Presets, DataType=vm:SandboxViewModel}" SelectedItem="{Binding SelectedPreset, DataType=vm:SandboxViewModel, Mode=OneWay}">
+				<controls:SearchableComboBox.ItemTemplate>
+					<DataTemplate x:DataType="models:AtisPreset">
+						<controls:HighlightedTextBlock SourceText="{Binding Name}"/>
 					</DataTemplate>
-				</ComboBox.ItemTemplate>
+				</controls:SearchableComboBox.ItemTemplate>
 				<Interaction.Behaviors>
 					<RoutedEventTriggerBehavior RoutedEvent="{x:Static SelectingItemsControl.SelectionChangedEvent}" SourceInteractive="SandboxSelectedPreset">
 						<InvokeCommandAction Command="{Binding SelectedPresetChangedCommand, DataType=vm:SandboxViewModel}" CommandParameter="{Binding #SandboxSelectedPreset.SelectedItem}"/>
 					</RoutedEventTriggerBehavior>
 				</Interaction.Behaviors>
-			</ComboBox>
+			</controls:SearchableComboBox>
 		</Grid>
 		<TextBlock Grid.Row="2" IsVisible="{Binding IsExternalPreset, DataType=vm:SandboxViewModel, FallbackValue=False}" TextWrapping="Wrap" Foreground="#A0A0A0" Text="This preset uses an external ATIS generator. The ATIS is generated from the URLs and runways configured on the Presets tab, so Airport Conditions and NOTAMs do not apply."/>
 		<Grid Grid.Row="2" ColumnDefinitions="50*,10,50*" IsVisible="{Binding !IsExternalPreset, DataType=vm:SandboxViewModel, FallbackValue=True}">
