@@ -7,9 +7,9 @@ using System;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.ReactiveUI;
 using Avalonia.Threading;
 using AvaloniaEdit.Document;
+using ReactiveUI.Avalonia;
 using Vatsim.Vatis.Ui.ViewModels;
 
 namespace Vatsim.Vatis.Ui.Dialogs;
@@ -45,7 +45,12 @@ public partial class VoiceRecordAtisDialog : ReactiveWindow<VoiceRecordAtisDialo
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
-        ViewModel!.DialogOwner = this;
+
+        // The view model is missing in the IDE previewer.
+        if (ViewModel != null)
+        {
+            ViewModel.DialogOwner = this;
+        }
     }
 
     /// <summary>

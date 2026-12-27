@@ -8,6 +8,8 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Vatsim.Vatis.Voice.WavPack;
 
@@ -32,136 +34,38 @@ public class WavPackService : IWavPackService
     /// <inheritdoc/>
     public WavPackResult Build(string spokenText, string packFolder)
     {
-        var manifest = LoadManifest(packFolder);
+        var (pieces, missing) = Plan(spokenText, packFolder);
+        return missing.Count > 0 ? new WavPackResult(null, missing) : new WavPackResult(Assemble(pieces), missing);
+    }
 
-        // Keys ending in "," are variants used when the phrase is followed by a comma (falling intonation).
-        var plain = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        var beforeComma = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        var maxWords = 1;
-        foreach (var (key, file) in manifest.Clips)
+    /// <inheritdoc/>
+    public async Task<WavPackResult> BuildAsync(string spokenText, string packFolder,
+        Func<string, Task<byte[]?>> synthesize, CancellationToken cancellationToken)
+    {
+        var (pieces, missing) = Plan(spokenText, packFolder);
+        if (missing.Count == 0)
         {
-            var normalized = Normalize(key);
-            if (normalized.Length == 0)
-            {
-                continue;
-            }
-
-            (key.TrimEnd().EndsWith(',') ? beforeComma : plain)[normalized] = file;
-            maxWords = Math.Max(maxWords, normalized.Split(' ').Length);
+            return new WavPackResult(Assemble(pieces), missing);
         }
 
-        // A bare letter (e.g. the information letter from an external generator) uses its phonetic clip.
-        for (var letter = 0; letter < WavPackImporter.Letters.Length; letter++)
+        // Each run of consecutive words without a clip is spoken in one request so it keeps natural intonation.
+        foreach (var piece in pieces.Where(p => p.MissingText != null))
         {
-            var single = ((char)('A' + letter)).ToString();
-            var phonetic = WavPackImporter.Letters[letter];
-            if (!plain.ContainsKey(single) && plain.TryGetValue(phonetic, out var plainFile))
+            cancellationToken.ThrowIfCancellationRequested();
+            var audio = await synthesize(piece.MissingText!);
+            if (audio == null || audio.Length < 2)
             {
-                plain[single] = plainFile;
+                return new WavPackResult(null, missing);
             }
 
-            if (!beforeComma.ContainsKey(single) && beforeComma.TryGetValue(phonetic, out var commaFile))
-            {
-                beforeComma[single] = commaFile;
-            }
+            var samples = new short[audio.Length / 2];
+            Buffer.BlockCopy(audio, 0, samples, 0, samples.Length * 2);
+            NormalizeLevel(samples);
+            piece.Samples = samples;
+            piece.MissingText = null;
         }
 
-        // Digits are spoken one at a time, which breaks the single "10km or more" clip into ONE ZERO KM...
-        spokenText = s_tenKmOrMore.Replace(spokenText, m =>
-        {
-            var comma = m.Groups[1].Success ? "," : string.Empty;
-            var phrase = new[] { "10KM OR MORE", "TEN KILOMETRES OR MORE", "TEN KILOMETERS OR MORE" }
-                .FirstOrDefault(p => plain.ContainsKey(p) || (comma.Length > 0 && beforeComma.ContainsKey(p)));
-            return phrase == null ? m.Value : phrase + comma;
-        });
-
-        var tokens = new List<(string Word, List<string> Pauses)>();
-        foreach (var raw in spokenText.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
-        {
-            var (word, pauses) = SplitPunctuation(raw);
-            if (word.Length == 0 && tokens.Count > 0)
-            {
-                tokens[^1].Pauses.AddRange(pauses);
-            }
-            else
-            {
-                tokens.Add((word, pauses));
-            }
-        }
-
-        var missing = new List<string>();
-        var pieces = new List<short[]>();
-        var gap = Silence(manifest.GapMs);
-
-        var i = 0;
-        while (i < tokens.Count)
-        {
-            var matched = 0;
-            for (var len = Math.Min(maxWords, tokens.Count - i); len >= 1 && matched == 0; len--)
-            {
-                var phrase = Normalize(string.Join(' ', tokens.Skip(i).Take(len).Select(t => t.Word)));
-                var last = tokens[i + len - 1];
-                string? file = null;
-                if (last.Pauses.Contains(",") && beforeComma.TryGetValue(phrase, out var variant))
-                {
-                    file = variant;
-                }
-                else if (plain.TryGetValue(phrase, out var normal))
-                {
-                    file = normal;
-                }
-
-                if (file != null)
-                {
-                    pieces.Add(LoadClip(packFolder, file));
-                    pieces.Add(gap);
-                    matched = len;
-                }
-            }
-
-            if (matched == 0)
-            {
-                if (!missing.Contains(tokens[i].Word, StringComparer.OrdinalIgnoreCase))
-                {
-                    missing.Add(tokens[i].Word);
-                }
-
-                matched = 1;
-            }
-
-            foreach (var p in tokens[i + matched - 1].Pauses)
-            {
-                if (manifest.PauseMs.TryGetValue(p, out var ms))
-                {
-                    pieces.Add(Silence(ms));
-                }
-            }
-
-            i += matched;
-        }
-
-        if (missing.Count > 0)
-        {
-            return new WavPackResult(null, missing);
-        }
-
-        var total = pieces.Sum(p => p.Length);
-        total -= total % FrameSamples;
-        var pcm = new byte[total * 2];
-        var offset = 0;
-        foreach (var piece in pieces)
-        {
-            var take = Math.Min(piece.Length, total - offset);
-            if (take <= 0)
-            {
-                break;
-            }
-
-            Buffer.BlockCopy(piece, 0, pcm, offset * 2, take * 2);
-            offset += take;
-        }
-
-        return new WavPackResult(pcm, missing);
+        return new WavPackResult(Assemble(pieces), missing);
     }
 
     /// <inheritdoc/>
@@ -191,6 +95,27 @@ public class WavPackService : IWavPackService
         }
 
         return (manifest.Clips.Count, problems);
+    }
+
+    private static byte[] Assemble(List<Piece> pieces)
+    {
+        var total = pieces.Sum(p => p.Samples!.Length);
+        total -= total % FrameSamples;
+        var pcm = new byte[total * 2];
+        var offset = 0;
+        foreach (var piece in pieces)
+        {
+            var take = Math.Min(piece.Samples!.Length, total - offset);
+            if (take <= 0)
+            {
+                break;
+            }
+
+            Buffer.BlockCopy(piece.Samples, 0, pcm, offset * 2, take * 2);
+            offset += take;
+        }
+
+        return pcm;
     }
 
     private static string Normalize(string phrase)
@@ -256,6 +181,129 @@ public class WavPackService : IWavPackService
         }
     }
 
+    private (List<Piece> Pieces, List<string> Missing) Plan(string spokenText, string packFolder)
+    {
+        var manifest = LoadManifest(packFolder);
+
+        // Keys ending in "," are variants used when the phrase is followed by a comma (falling intonation).
+        var plain = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var beforeComma = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var maxWords = 1;
+        foreach (var (key, file) in manifest.Clips)
+        {
+            var normalized = Normalize(key);
+            if (normalized.Length == 0)
+            {
+                continue;
+            }
+
+            (key.TrimEnd().EndsWith(',') ? beforeComma : plain)[normalized] = file;
+            maxWords = Math.Max(maxWords, normalized.Split(' ').Length);
+        }
+
+        // A bare letter (e.g. the information letter from an external generator) uses its phonetic clip.
+        for (var letter = 0; letter < WavPackImporter.Letters.Length; letter++)
+        {
+            var single = ((char)('A' + letter)).ToString();
+            var phonetic = WavPackImporter.Letters[letter];
+            if (!plain.ContainsKey(single) && plain.TryGetValue(phonetic, out var plainFile))
+            {
+                plain[single] = plainFile;
+            }
+
+            if (!beforeComma.ContainsKey(single) && beforeComma.TryGetValue(phonetic, out var commaFile))
+            {
+                beforeComma[single] = commaFile;
+            }
+        }
+
+        // Digits are spoken one at a time, which breaks the single "10km or more" clip into ONE ZERO KM...
+        spokenText = s_tenKmOrMore.Replace(spokenText, m =>
+        {
+            var comma = m.Groups[1].Success ? "," : string.Empty;
+            var phrase = new[] { "10KM OR MORE", "TEN KILOMETRES OR MORE", "TEN KILOMETERS OR MORE" }
+                .FirstOrDefault(p => plain.ContainsKey(p) || (comma.Length > 0 && beforeComma.ContainsKey(p)));
+            return phrase == null ? m.Value : phrase + comma;
+        });
+
+        var tokens = new List<(string Word, List<string> Pauses)>();
+        foreach (var raw in spokenText.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var (word, pauses) = SplitPunctuation(raw);
+            if (word.Length == 0 && tokens.Count > 0)
+            {
+                tokens[^1].Pauses.AddRange(pauses);
+            }
+            else
+            {
+                tokens.Add((word, pauses));
+            }
+        }
+
+        var missing = new List<string>();
+        var pieces = new List<Piece>();
+        var gap = Silence(manifest.GapMs);
+
+        var i = 0;
+        while (i < tokens.Count)
+        {
+            var matched = 0;
+            for (var len = Math.Min(maxWords, tokens.Count - i); len >= 1 && matched == 0; len--)
+            {
+                var phrase = Normalize(string.Join(' ', tokens.Skip(i).Take(len).Select(t => t.Word)));
+                var last = tokens[i + len - 1];
+                string? file = null;
+                if (last.Pauses.Contains(",") && beforeComma.TryGetValue(phrase, out var variant))
+                {
+                    file = variant;
+                }
+                else if (plain.TryGetValue(phrase, out var normal))
+                {
+                    file = normal;
+                }
+
+                if (file != null)
+                {
+                    pieces.Add(new Piece(LoadClip(packFolder, file)));
+                    pieces.Add(new Piece(gap));
+                    matched = len;
+                }
+            }
+
+            if (matched == 0)
+            {
+                if (!missing.Contains(tokens[i].Word, StringComparer.OrdinalIgnoreCase))
+                {
+                    missing.Add(tokens[i].Word);
+                }
+
+                // Merge with a directly preceding missing word so the run is synthesized as one phrase.
+                if (pieces.Count > 0 && pieces[^1].MissingText != null)
+                {
+                    pieces[^1].MissingText += " " + tokens[i].Word;
+                }
+                else
+                {
+                    pieces.Add(new Piece(null) { MissingText = tokens[i].Word });
+                }
+
+                matched = 1;
+            }
+
+            foreach (var p in tokens[i + matched - 1].Pauses)
+            {
+                if (manifest.PauseMs.TryGetValue(p, out var ms))
+                {
+                    pieces.Add(new Piece(Silence(ms)));
+                }
+            }
+
+            i += matched;
+        }
+
+        return (pieces, missing);
+    }
+
     private short[] LoadClip(string packFolder, string relative)
     {
         var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(packFolder));
@@ -280,5 +328,12 @@ public class WavPackService : IWavPackService
         NormalizeLevel(samples);
         _clipCache[full] = (stamp, samples);
         return samples;
+    }
+
+    private sealed class Piece(short[]? samples)
+    {
+        public short[]? Samples { get; set; } = samples;
+
+        public string? MissingText { get; set; }
     }
 }

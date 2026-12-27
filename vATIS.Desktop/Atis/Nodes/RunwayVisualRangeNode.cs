@@ -24,7 +24,7 @@ public class RunwayVisualRangeNode : BaseNode<RunwayVisualRange>
     }
 
     /// <inheritdoc/>
-    public override string ParseTextVariables(RunwayVisualRange value, string? format)
+    public override string ParseTextVariables(RunwayVisualRange node, string? format)
     {
         throw new NotImplementedException();
     }

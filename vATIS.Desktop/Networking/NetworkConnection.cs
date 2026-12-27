@@ -250,7 +250,7 @@ public class NetworkConnection : INetworkConnection, IDisposable
     }
 
     /// <inheritdoc />
-    public void SendSubscriberNotification(char currentAtisLetter)
+    public void SendSubscriberNotification(char atisLetter)
     {
         if (_decodedMetar == null)
             return;
@@ -261,19 +261,19 @@ public class NetworkConnection : INetworkConnection, IDisposable
         foreach (var subscriber in _subscribers.ToList())
         {
             _fsdSession.SendPdu(new PDUTextMessage(Callsign, subscriber,
-                $"***{_atisStation.Identifier.ToUpperInvariant()} ATIS UPDATE: {currentAtisLetter} " +
+                $"***{_atisStation.Identifier.ToUpperInvariant()} ATIS UPDATE: {atisLetter} " +
                 $"{_decodedMetar.SurfaceWind?.RawValue?.Trim()} - {_decodedMetar.Pressure?.RawValue?.Trim()}"));
         }
 
         foreach (var subscriber in _euroscopeSubscribers.ToList())
         {
             _fsdSession.SendPdu(new PDUTextMessage(Callsign, subscriber,
-                $"ATIS info:{_atisStation.Identifier.ToUpperInvariant()}:{currentAtisLetter}:"));
+                $"ATIS info:{_atisStation.Identifier.ToUpperInvariant()}:{atisLetter}:"));
         }
 
         _fsdSession.SendPdu(new PDUClientQuery(Callsign, PDUBase.CLIENT_QUERY_BROADCAST_RECIPIENT,
             ClientQueryType.NewAtis,
-            [$"{currentAtisLetter}:{_decodedMetar.SurfaceWind?.RawValue?.Trim()} {_decodedMetar.Pressure?.RawValue?.Trim()}"]));
+            [$"{atisLetter}:{_decodedMetar.SurfaceWind?.RawValue?.Trim()} {_decodedMetar.Pressure?.RawValue?.Trim()}"]));
     }
 
     private void OnDeleteATCReceived(object? sender, DataReceivedEventArgs<PDUDeleteATC> e)

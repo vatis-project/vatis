@@ -69,18 +69,7 @@ public class ProfileRepository : IProfileRepository
     /// <inheritdoc />
     public void Save(Profile profile)
     {
-        var path = PathProvider.GetProfilePath(profile.Id);
-        Log.Information($"Saving Profile {profile.Name} to {path}");
-
-        var node = JsonSerializer.SerializeToNode(profile, SourceGenerationContext.NewDefault.Profile);
-
-        // Auto-fetched D-ATIS text lives in the preset in memory only; don't persist it to the profile.
-        if (_appConfig.AutoFetchDatis && node != null)
-        {
-            RemoveDatisText(node);
-        }
-
-        File.WriteAllText(path, node?.ToJsonString(SourceGenerationContext.NewDefault.Options) ?? "null");
+        Save(profile, ReadSavedJson(profile.Id));
     }
 
     /// <inheritdoc />
@@ -125,7 +114,7 @@ public class ProfileRepository : IProfileRepository
         newProfile.Id = Guid.NewGuid().ToString();
         newProfile.Name = newName;
         Log.Information($"Copying profile {profile.Name} to {newProfile.Name}");
-        Save(newProfile);
+        Save(newProfile, ReadSavedJson(profile.Id));
         return newProfile;
     }
 
@@ -140,44 +129,47 @@ public class ProfileRepository : IProfileRepository
     /// <inheritdoc />
     public async Task<Profile> Import(string path)
     {
-        var profile = IsBundle(path) ? ReadBundle(path) : await Load(path);
+        var (profile, json) = IsBundle(path) ? ReadBundle(path) : await Read(path);
         Log.Information($"Importing profile {profile.Name}");
         profile.Id = Guid.NewGuid().ToString();
-        Save(profile);
+        ProfileMigrator.Migrate(profile);
+        Save(profile, json);
         return profile;
     }
 
     /// <inheritdoc />
     public async Task<Profile> ImportWithId(string path)
     {
-        var profile = await Load(path);
+        var (profile, json) = await Read(path);
         if (string.IsNullOrWhiteSpace(profile.Id) || !Guid.TryParse(profile.Id, out _))
         {
             profile.Id = Guid.NewGuid().ToString();
         }
 
         Log.Information($"Importing profile {profile.Name} ({profile.Id})");
-        Save(profile);
+        ProfileMigrator.Migrate(profile);
+        Save(profile, json);
         return profile;
     }
 
     /// <inheritdoc />
     public void Export(Profile profile, string path)
     {
+        var savedJson = ReadSavedJson(profile.Id);
         if (IsBundle(path))
         {
             var clone = JsonSerializer.Deserialize(
                 JsonSerializer.Serialize(profile, SourceGenerationContext.NewDefault.Profile),
                 SourceGenerationContext.NewDefault.Profile) ?? throw new JsonException("Result is null");
             WavPackBundler.CreateBundle(path, WavPackBundler.ProfileEntry, clone.Stations ?? [],
-                () => JsonSerializer.Serialize(clone, SourceGenerationContext.NewDefault.Profile));
+                () => ToJson(Serialize(clone), savedJson, removeListed: true));
             return;
         }
 
         var scrubbed = JsonSerializer.Deserialize(
             JsonSerializer.Serialize(profile, SourceGenerationContext.NewDefault.Profile),
             SourceGenerationContext.NewDefault.Profile) ?? throw new JsonException("Result is null");
-        File.WriteAllText(path, JsonSerializer.Serialize(scrubbed, SourceGenerationContext.NewDefault.Profile));
+        File.WriteAllText(path, ToJson(Serialize(scrubbed), savedJson, removeListed: true));
     }
 
     /// <summary>
@@ -205,13 +197,13 @@ public class ProfileRepository : IProfileRepository
 
     private static bool IsBundle(string path) => path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
 
-    private static Profile ReadBundle(string path)
+    private static (Profile Profile, string Json) ReadBundle(string path)
     {
         var (json, packIds) = WavPackBundler.ReadBundle(path, WavPackBundler.ProfileEntry);
         var profile = JsonSerializer.Deserialize(json, SourceGenerationContext.NewDefault.Profile) ??
                       throw new JsonException("Result is null");
         WavPackBundler.ResolvePacks(profile.Stations ?? [], packIds);
-        return profile;
+        return (profile, json);
     }
 
     private static void RemoveDatisText(JsonNode profileNode)
@@ -236,8 +228,37 @@ public class ProfileRepository : IProfileRepository
 
     private static async Task<Profile> Load(string path)
     {
-        return JsonSerializer.Deserialize(await File.ReadAllTextAsync(path),
-            SourceGenerationContext.NewDefault.Profile) ?? throw new JsonException("Result is null");
+        return (await Read(path)).Profile;
+    }
+
+    private static async Task<(Profile Profile, string Json)> Read(string path)
+    {
+        var json = await File.ReadAllTextAsync(path);
+        var profile = JsonSerializer.Deserialize(json, SourceGenerationContext.NewDefault.Profile) ??
+                      throw new JsonException("Result is null");
+        return (profile, json);
+    }
+
+    private static string? ReadSavedJson(string profileId)
+    {
+        var path = PathProvider.GetProfilePath(profileId);
+        return File.Exists(path) ? File.ReadAllText(path) : null;
+    }
+
+    private static JsonNode? Serialize(Profile profile)
+    {
+        return JsonSerializer.SerializeToNode(profile, SourceGenerationContext.NewDefault.Profile);
+    }
+
+    private static string ToJson(JsonNode? node, string? sourceJson, bool removeListed = false)
+    {
+        if (node == null)
+        {
+            return "null";
+        }
+
+        return ProfileDefaults.Strip(node, sourceJson, removeListed)
+            .ToJsonString(SourceGenerationContext.NewDefault.Options);
     }
 
     private static string CreateCopyName(string name, string[] existingNames)
@@ -253,11 +274,27 @@ public class ProfileRepository : IProfileRepository
         return newName;
     }
 
+    // The source JSON is the file the profile came from, which decides the default settings that are written out.
+    private void Save(Profile profile, string? sourceJson)
+    {
+        var path = PathProvider.GetProfilePath(profile.Id);
+        Log.Information($"Saving Profile {profile.Name} to {path}");
+
+        var node = Serialize(profile);
+
+        // Auto-fetched D-ATIS text lives in the preset in memory only; don't persist it to the profile.
+        if (_appConfig.AutoFetchDatis && node != null)
+        {
+            RemoveDatisText(node);
+        }
+
+        File.WriteAllText(path, ToJson(node, sourceJson));
+    }
+
     private async Task<Profile> LoadAndMigrate(string path)
     {
         var profile = await Load(path);
-        EnsureLatestVersion(profile, out var wasUpdated);
-        if (wasUpdated)
+        if (ProfileMigrator.Migrate(profile))
         {
             Save(profile);
         }
@@ -315,8 +352,9 @@ public class ProfileRepository : IProfileRepository
                             }
 
                             PreserveVoicePacks(localProfile, updatedProfile);
+                            ProfileMigrator.Migrate(updatedProfile);
                             Delete(localProfile);
-                            Save(updatedProfile);
+                            Save(updatedProfile, remoteProfileJson);
                         }
                     }
                 }
@@ -344,35 +382,5 @@ public class ProfileRepository : IProfileRepository
             Log.Information($"Creating Profiles folder {PathProvider.ProfilesFolderPath}");
             Directory.CreateDirectory(PathProvider.ProfilesFolderPath);
         }
-    }
-
-    private void EnsureLatestVersion(Profile profile, out bool wasUpdated)
-    {
-        wasUpdated = false;
-        if (profile.Version < 4)
-        {
-            UpdateTo4(profile);
-            wasUpdated = true;
-        }
-    }
-
-    private void UpdateTo4(Profile profile)
-    {
-        Log.Information($"Updating profile {profile.Name} to version 4");
-
-        if (profile.Stations != null)
-        {
-            foreach (var station in profile.Stations)
-            {
-                station.AtisFormat.PresentWeather.EnsureDefaultWeatherTypes();
-
-                foreach (var preset in station.Presets)
-                {
-                    preset.ExternalGenerator?.MigrateUrl();
-                }
-            }
-        }
-
-        profile.Version = 4;
     }
 }

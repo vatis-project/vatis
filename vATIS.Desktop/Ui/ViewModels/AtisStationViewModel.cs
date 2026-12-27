@@ -9,6 +9,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -89,6 +90,7 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
     private readonly string? _identifier;
     private readonly TimeSpan _debounceDelay = TimeSpan.FromSeconds(5);
     private string _activeStaticDefinitionsKey = string.Empty;
+    private IReadOnlyList<string> _activeStaticDefinitionTexts = [];
     private DispatcherTimer? _timeConditionTimer;
     private bool _autoFetchDatis;
     private CancellationTokenSource _buildAtisCts = new();
@@ -280,7 +282,7 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
             .Throttle(TimeSpan.FromSeconds(5))
             .DistinctUntilChanged()
             .WhereNotNull()
-            .ObserveOn(RxApp.MainThreadScheduler).Subscribe(_ =>
+            .ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ =>
             {
                 // Apply but don't save to profile
                 ApplyAirportConditionsCommand.Execute(false).Subscribe();
@@ -291,7 +293,7 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
             .Throttle(TimeSpan.FromSeconds(5))
             .DistinctUntilChanged()
             .WhereNotNull()
-            .ObserveOn(RxApp.MainThreadScheduler).Subscribe(_ =>
+            .ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(_ =>
             {
                 // Apply but don't save to profile
                 ApplyNotamsCommand.Execute(false).Subscribe();
@@ -322,6 +324,8 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
         {
             AcknowledgeAtisUpdateCommand.Execute().Subscribe();
         }));
+        _disposables.Add(EventBus.Instance.Subscribe<AtisLetterChanged>(HandleLinkedAtisLetterChanged));
+        _disposables.Add(EventBus.Instance.Subscribe<LinkedAtisLetterQuery>(HandleLinkedAtisLetterQuery));
         _disposables.Add(EventBus.Instance.Subscribe<AtisVoiceTypeChanged>(evt =>
         {
             if (evt.Id == AtisStation.Id)
@@ -329,7 +333,8 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
                 UseTexToSpeech = !evt.UseAutomaticVoice;
             }
         }));
-        _activeStaticDefinitionsKey = GetActiveStaticDefinitionsKey();
+        _activeStaticDefinitionTexts = GetActiveStaticDefinitionTexts();
+        _activeStaticDefinitionsKey = string.Join("|", _activeStaticDefinitionTexts);
         MonitorOnlineControllersIfNeeded();
         _disposables.Add(EventBus.Instance.Subscribe<OnlineControllersUpdated>(_ =>
             Dispatcher.UIThread.Post(() => RefreshConditionalDefinitions(rebuildAtis: true))));
@@ -338,6 +343,9 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
             if (evt.Id == AtisStation.Id)
             {
                 AtisPresetList = [.. AtisStation.Presets.OrderBy(x => x.Ordinal)];
+
+                // A preset's runway configuration may have changed.
+                RefreshConditionalDefinitions(rebuildAtis: true);
             }
         }));
         _disposables.Add(EventBus.Instance.Subscribe<GeneralSettingsUpdated>(_ =>
@@ -490,10 +498,9 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
                 Dispatcher.UIThread.Post(() =>
                 {
                     // Validate ATIS letter to make sure it's within the configured code range.
-                    AtisLetter = sync.Dto.AtisLetter < AtisStation.CodeRange.Low ||
-                                 sync.Dto.AtisLetter > AtisStation.CodeRange.High
-                        ? AtisStation.CodeRange.Low
-                        : sync.Dto.AtisLetter;
+                    var isOutOfRange = sync.Dto.AtisLetter < AtisStation.CodeRange.Low ||
+                                       sync.Dto.AtisLetter > AtisStation.CodeRange.High;
+                    AtisLetter = isOutOfRange ? AtisStation.CodeRange.Low : sync.Dto.AtisLetter;
                     Wind = null;
                     Altimeter = null;
                     Metar = null;
@@ -553,6 +560,10 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
 
         this.WhenAnyValue(x => x.AtisLetter)
             .Skip(1)
+            .Subscribe(PublishLinkedAtisLetter);
+
+        this.WhenAnyValue(x => x.AtisLetter)
+            .Skip(1)
             .Throttle(TimeSpan.FromSeconds(5))
             .Select(_ => Observable.FromAsync(HandleAtisLetterChanged))
             .Concat()
@@ -563,6 +574,18 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
             .Concat()
             .Subscribe(_ => { }, ex => Log.Error(ex, "Error in HandleNetworkStatusChanged"));
     }
+
+#pragma warning disable CS8618 // The services are never used by the XAML previewer.
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AtisStationViewModel"/> class without any services,
+    /// for example data in the XAML previewer.
+    /// </summary>
+    /// <param name="station">The example ATIS station.</param>
+    internal AtisStationViewModel(AtisStation station)
+    {
+        AtisStation = station;
+    }
+#pragma warning restore CS8618
 
     /// <summary>
     /// Gets or sets the collection of read-only airport condition text segments.
@@ -723,7 +746,11 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
     /// </summary>
     public string? TextAtis
     {
-        get => AtisStation.TextAtis;
+        get
+        {
+            return AtisStation.TextAtis;
+        }
+
         set
         {
             if (AtisStation.TextAtis == value)
@@ -798,7 +825,11 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
     /// </summary>
     public string? Wind
     {
-        get => _wind;
+        get
+        {
+            return _wind;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _wind, value?.Trim());
@@ -1101,7 +1132,8 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
         return StaticDefinitionFilter.GetActive(
                 notams ? AtisStation.NotamDefinitions : AtisStation.AirportConditionDefinitions,
                 _vatsimDataService.OnlineControllers, _decodedMetar, AtisStation.AtisFormat,
-                forced: AtisStation.ForcedDefinitions, ordinalOverrides: AtisStation.OrdinalOverrides, hidden: AtisStation.HiddenDefinitions)
+                forced: AtisStation.ForcedDefinitions, ordinalOverrides: AtisStation.OrdinalOverrides,
+                hidden: AtisStation.HiddenDefinitions, runways: ActiveRunways.From(SelectedAtisPreset))
             .Where(x => !x.IsSpacer)
             .ToList();
     }
@@ -1254,6 +1286,87 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
         }
     }
 
+    private AtisLetterLinkMeta? GetActiveLetterLink()
+    {
+        return AtisStation.LetterLink is { Enabled: true } link ? link : null;
+    }
+
+    private void PublishLinkedAtisLetter(char letter)
+    {
+        if (AtisStation.AtisType == AtisType.Combined)
+            return;
+
+        EventBus.Instance.Publish(new AtisLetterChanged(
+            AtisStation.Id, AtisStation.Identifier, AtisStation.AtisType, letter, GetActiveLetterLink()));
+    }
+
+    private void HandleLinkedAtisLetterChanged(AtisLetterChanged evt)
+    {
+        // Either station of the pair can turn linking on, and the one that did decides the offset.
+        var link = GetActiveLetterLink() ?? evt.Link;
+        if (link == null || evt.StationId == AtisStation.Id ||
+            evt.Identifier != AtisStation.Identifier || evt.AtisType == AtisStation.AtisType ||
+            AtisStation.AtisType == AtisType.Combined || NetworkConnectionStatus == NetworkConnectionStatus.Observer)
+            return;
+
+        if (GetLinkedLetter(evt.Letter, link) is { } linked)
+            Dispatcher.UIThread.Post(() => AtisLetter = linked);
+    }
+
+    private void HandleLinkedAtisLetterQuery(LinkedAtisLetterQuery query)
+    {
+        if (query.StationId == AtisStation.Id || query.Identifier != AtisStation.Identifier ||
+            query.AtisType == AtisStation.AtisType || AtisStation.AtisType == AtisType.Combined ||
+            NetworkConnectionStatus != NetworkConnectionStatus.Connected)
+            return;
+
+        query.PartnerLetter = AtisLetter;
+        query.PartnerLink = GetActiveLetterLink();
+    }
+
+    // The arrival letter is offset letters ahead of the departure letter, wrapping within the code range. The
+    // offset defaults to half the range so the two letters are as far apart as possible (13 for A-Z).
+    private char? GetLinkedLetter(char partnerLetter, AtisLetterLinkMeta link)
+    {
+        var low = AtisStation.CodeRange.Low;
+        var size = AtisStation.CodeRange.High - low + 1;
+        var index = partnerLetter - low;
+        if (index < 0 || index >= size)
+            return null;
+
+        var offset = link.Offset ?? size / 2;
+        if (AtisStation.AtisType == AtisType.Departure)
+            offset = -offset;
+
+        return (char)(low + ((((index + offset) % size) + size) % size));
+    }
+
+    // Lines this station up with its partner before connecting. A partner that is already online keeps its
+    // letter and this station moves to match; otherwise the idle partner is moved to match this one. Only
+    // stations in this app are considered, so linking never reacts to another controller's ATIS.
+    private void AlignLinkedAtisLetter()
+    {
+        if (AtisStation.AtisType == AtisType.Combined)
+            return;
+
+        var query = new LinkedAtisLetterQuery(AtisStation.Id, AtisStation.Identifier, AtisStation.AtisType);
+        EventBus.Instance.Publish(query);
+
+        var link = GetActiveLetterLink() ?? query.PartnerLink;
+        if (link == null)
+            return;
+
+        if (query.PartnerLetter is { } partnerLetter)
+        {
+            if (GetLinkedLetter(partnerLetter, link) is { } linked)
+                AtisLetter = linked;
+        }
+        else
+        {
+            PublishLinkedAtisLetter(AtisLetter);
+        }
+    }
+
     private void HandleSetAtisLetter(char letter)
     {
         if (letter < AtisStation.CodeRange.Low || letter > AtisStation.CodeRange.High)
@@ -1384,6 +1497,7 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
         {
             viewModel.Definitions = new ObservableCollection<StaticDefinition>(AtisStation.NotamDefinitions);
             viewModel.ContractionCompletionData = ContractionCompletionData;
+            viewModel.Runways = ActiveRunways.FromPresets(AtisStation.Presets);
             viewModel.SpokenTextSource = this;
             viewModel.IncludeBeforeFreeText = AtisStation.NotamsBeforeFreeText;
             viewModel.Separator = AtisStation.NotamsSeparator;
@@ -1452,6 +1566,7 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
         {
             viewModel.Definitions = new ObservableCollection<StaticDefinition>(AtisStation.AirportConditionDefinitions);
             viewModel.ContractionCompletionData = ContractionCompletionData;
+            viewModel.Runways = ActiveRunways.FromPresets(AtisStation.Presets);
             viewModel.SpokenTextSource = this;
             viewModel.IncludeBeforeFreeText = AtisStation.AirportConditionsBeforeFreeText;
             viewModel.Separator = AtisStation.AirportConditionsSeparator;
@@ -1977,6 +2092,8 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
                     AtisLetter = (char)Random.Shared.Next(range.Low, range.High + 1);
                 }
 
+                AlignLinkedAtisLetter();
+
                 await _networkConnection.Connect();
             }
             catch (Exception e)
@@ -2172,7 +2289,7 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
             // Save the decoded metar so its individual properties can be sent to clients
             // connected via the websocket.
             _decodedMetar = e.Metar;
-            Dispatcher.UIThread.Post(() => RefreshConditionalDefinitions(rebuildAtis: false));
+            Dispatcher.UIThread.Post(() => RefreshConditionalDefinitions(rebuildAtis: false, announce: e.IsNewMetar));
 
             try
             {
@@ -2463,6 +2580,7 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
 
                 PopulateAirportConditions(presetChanged: true);
                 PopulateNotams(presetChanged: true);
+                _activeStaticDefinitionsKey = string.Join("|", GetActiveStaticDefinitionTexts());
 
                 HasUnsavedNotams = false;
                 HasUnsavedAirportConditions = false;
@@ -2588,30 +2706,43 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
                StaticDefinitionFilter.HasWeatherConditions(AtisStation.AirportConditionDefinitions);
     }
 
-    private string GetActiveStaticDefinitionsKey()
+    private IReadOnlyList<string> GetActiveStaticDefinitionTexts()
     {
         var online = _vatsimDataService.OnlineControllers;
-        return string.Join("|",
+        return
             StaticDefinitionFilter.GetActive(
                     AtisStation.NotamDefinitions, online, _decodedMetar, AtisStation.AtisFormat,
-                    forced: AtisStation.ForcedDefinitions, ordinalOverrides: AtisStation.OrdinalOverrides, hidden: AtisStation.HiddenDefinitions)
+                    forced: AtisStation.ForcedDefinitions, ordinalOverrides: AtisStation.OrdinalOverrides,
+                    hidden: AtisStation.HiddenDefinitions, runways: ActiveRunways.From(SelectedAtisPreset))
                 .Concat(StaticDefinitionFilter.GetActive(
                     AtisStation.AirportConditionDefinitions, online, _decodedMetar, AtisStation.AtisFormat,
-                    forced: AtisStation.ForcedDefinitions, ordinalOverrides: AtisStation.OrdinalOverrides, hidden: AtisStation.HiddenDefinitions))
-                .Select(x => x.Text));
+                    forced: AtisStation.ForcedDefinitions, ordinalOverrides: AtisStation.OrdinalOverrides,
+                    hidden: AtisStation.HiddenDefinitions, runways: ActiveRunways.From(SelectedAtisPreset)))
+                .Select(x => x.Text)
+                .ToList();
     }
 
-    private void RefreshConditionalDefinitions(bool rebuildAtis, bool force = false)
+    private void RefreshConditionalDefinitions(bool rebuildAtis, bool force = false, bool announce = false)
     {
         if (!force && !HasStationConditions() && !HasWeatherConditions() && AtisStation.OrdinalOverrides.Count == 0)
             return;
 
         // Only refresh when the controllers coming or going actually changed what this station says.
-        var key = GetActiveStaticDefinitionsKey();
+        var texts = GetActiveStaticDefinitionTexts();
+        var key = string.Join("|", texts);
         if (key == _activeStaticDefinitionsKey)
             return;
 
+        var previousTexts = _activeStaticDefinitionTexts;
+        _activeStaticDefinitionTexts = texts;
         _activeStaticDefinitionsKey = key;
+
+        // A change the user made by hand needs no announcement. A new METAR already advances the letter, so
+        // that case only gets the notification.
+        if (rebuildAtis && !force)
+            AnnounceConditionalChange(previousTexts, texts, advanceLetter: true);
+        else if (announce)
+            AnnounceConditionalChange(previousTexts, texts, advanceLetter: false);
 
         if (NetworkConnectionStatus != NetworkConnectionStatus.Observer)
         {
@@ -2632,6 +2763,52 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
         });
     }
 
+    private void AnnounceConditionalChange(
+        IReadOnlyList<string> previous, IReadOnlyList<string> current, bool advanceLetter)
+    {
+        if (NetworkConnectionStatus != NetworkConnectionStatus.Connected)
+            return;
+
+        var shown = current.Except(previous).Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+        var hidden = previous.Except(current).Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+        if (shown.Count == 0 && hidden.Count == 0)
+            return;
+
+        if (_appConfig.ShowConditionalChangeNotification)
+        {
+            var lines = shown.Select(x => "Added: " + Truncate(x)).Concat(hidden.Select(x => "Removed: " + Truncate(x)));
+            NotificationManager?.Show(
+                new Notification("ATIS Updated", string.Join(Environment.NewLine, lines)),
+                NotificationType.Information,
+                TimeSpan.FromSeconds(10));
+        }
+
+        if (!advanceLetter)
+            return;
+
+        if (!_appConfig.MuteOwnAtisUpdateSound && IsVisibleOnMiniWindow)
+        {
+            NativeAudio.EmitSound(SoundType.Notification);
+        }
+
+        IsNewAtis = false;
+        AcknowledgeOrIncrementAtisLetter();
+        IsNewAtis = true;
+
+        if (!AtisStation.AtisVoice.IsAutomatic)
+        {
+            RecordedAtisState = RecordedAtisState.Expired;
+        }
+
+        return;
+
+        static string Truncate(string text)
+        {
+            var single = text.ReplaceLineEndings(" ").Trim();
+            return single.Length > 80 ? single[..80] + "..." : single;
+        }
+    }
+
     private void PopulateNotams(bool presetChanged = false)
     {
         if (NotamsTextDocument == null || SelectedAtisPreset == null)
@@ -2640,7 +2817,8 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
         // Retrieve and sort enabled NOTAMs by their ordinal value.
         var staticDefinitions = StaticDefinitionFilter.GetActive(
             AtisStation.NotamDefinitions, _vatsimDataService.OnlineControllers, _decodedMetar, AtisStation.AtisFormat,
-            forced: AtisStation.ForcedDefinitions, ordinalOverrides: AtisStation.OrdinalOverrides, hidden: AtisStation.HiddenDefinitions);
+            forced: AtisStation.ForcedDefinitions, ordinalOverrides: AtisStation.OrdinalOverrides, hidden: AtisStation.HiddenDefinitions,
+            runways: ActiveRunways.From(SelectedAtisPreset));
 
         // Get user entered free-text before refreshing, in case the user entered new text, and it's not saved.
         if (!presetChanged)
@@ -2732,7 +2910,8 @@ public class AtisStationViewModel : ReactiveViewModelBase, IDisposable, ISpokenT
         // Retrieve and sort enabled static airport conditions by their ordinal value.
         var staticDefinitions = StaticDefinitionFilter.GetActive(
             AtisStation.AirportConditionDefinitions, _vatsimDataService.OnlineControllers, _decodedMetar,
-            AtisStation.AtisFormat, forced: AtisStation.ForcedDefinitions, ordinalOverrides: AtisStation.OrdinalOverrides, hidden: AtisStation.HiddenDefinitions);
+            AtisStation.AtisFormat, forced: AtisStation.ForcedDefinitions, ordinalOverrides: AtisStation.OrdinalOverrides, hidden: AtisStation.HiddenDefinitions,
+            runways: ActiveRunways.From(SelectedAtisPreset));
 
         // Get user entered free-text before refreshing, in case the user entered new text, and it's not saved.
         if (!presetChanged)

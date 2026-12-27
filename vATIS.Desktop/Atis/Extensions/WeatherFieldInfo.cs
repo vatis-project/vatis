@@ -36,8 +36,10 @@ public enum WeatherFieldKind
 public static class WeatherFieldInfo
 {
     private static readonly WeatherOperator[] s_numericOperators =
-        [WeatherOperator.Below, WeatherOperator.Above, WeatherOperator.AtOrBelow, WeatherOperator.AtOrAbove,
-            WeatherOperator.EqualTo];
+    [
+        WeatherOperator.Below, WeatherOperator.Above, WeatherOperator.AtOrBelow, WeatherOperator.AtOrAbove,
+        WeatherOperator.EqualTo
+    ];
 
     private static readonly WeatherOperator[] s_presenceOperators = [WeatherOperator.Contains, WeatherOperator.NotContains];
 
