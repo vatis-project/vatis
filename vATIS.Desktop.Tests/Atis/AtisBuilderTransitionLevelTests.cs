@@ -100,6 +100,9 @@ public class AtisBuilderTransitionLevelTests
                 : null);
         }
 
+        public Task<Dictionary<string, DecodedMetar>> GetMetars(IEnumerable<string> stations, string? customUrl = null) =>
+            Task.FromResult(new Dictionary<string, DecodedMetar>());
+
         public void RemoveMetar(string station)
         {
         }
