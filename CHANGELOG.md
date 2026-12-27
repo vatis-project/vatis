@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added a search field to the ATIS preset drop-down that filters presets by space-separated terms, highlights matches, and supports keyboard selection.
 
 ### Changed
+- The text-to-speech voice is now saved in the profile by its id instead of its display name. Profiles saved by earlier versions are converted automatically.
 - Updated Avalonia to 12.2.
 - Refreshed the look of buttons, checkboxes, radio buttons, drop-downs, and menus for a more consistent style.
 - Updated profiles to no longer fill in default settings when saved or imported, and to leave all default settings out when exported.
