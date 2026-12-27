@@ -60,6 +60,12 @@ public sealed class MetarRepository : IMetarRepository, IDisposable
         _metarUrl = appConfigurationProvider.MetarUrl;
     }
 
+    /// <summary>
+    /// Gets the interval of the timer that polls custom METAR sources. The timer runs at the shortest
+    /// per-station interval currently in use, or the default interval when no custom station is monitored.
+    /// </summary>
+    internal TimeSpan CustomUpdateTimerInterval => _customUpdateTimer.Interval;
+
     /// <inheritdoc />
     public async Task<DecodedMetar?> GetMetar(string station, bool monitor = false, bool triggerMessageBus = true,
         string? customUrl = null, int pollingIntervalSeconds = 0)
@@ -204,18 +210,32 @@ public sealed class MetarRepository : IMetarRepository, IDisposable
         Dispose(disposing: true);
     }
 
+    /// <summary>
+    /// Determines whether the custom METAR for <paramref name="station"/> is due for a fetch at
+    /// <paramref name="now"/>, based on the station's configured polling interval and last fetch time.
+    /// </summary>
+    /// <param name="station">The station identifier.</param>
+    /// <param name="now">The current time, compared against the station's last fetch time.</param>
+    /// <returns>
+    /// true if the station is monitored with a custom URL and its polling interval has elapsed; otherwise false.
+    /// </returns>
+    internal bool ShouldFetchCustomMetar(string station, DateTime now)
+    {
+        if (!_monitoredStations.Contains(station) || !_customUrls.ContainsKey(station))
+        {
+            return false;
+        }
+
+        var interval = _customIntervals.TryGetValue(station, out var seconds) ? seconds : DefaultUpdateIntervalSeconds;
+        return (now - _lastCustomFetch.GetValueOrDefault(station)).TotalSeconds >= interval;
+    }
+
     private async Task UpdateCustomAsync()
     {
         var now = DateTime.UtcNow;
         foreach (var (station, url) in _customUrls)
         {
-            if (!_monitoredStations.Contains(station))
-            {
-                continue;
-            }
-
-            var interval = _customIntervals.TryGetValue(station, out var seconds) ? seconds : DefaultUpdateIntervalSeconds;
-            if ((now - _lastCustomFetch.GetValueOrDefault(station)).TotalSeconds < interval)
+            if (!ShouldFetchCustomMetar(station, now))
             {
                 continue;
             }

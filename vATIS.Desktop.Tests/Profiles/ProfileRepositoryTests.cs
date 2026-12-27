@@ -327,6 +327,27 @@ public sealed class ProfileRepositoryTests : IDisposable
     }
 
     [Fact]
+    public async Task Save_MetarPollingInterval_PersistsAndLoads()
+    {
+        var (repository, _) = Create();
+        var profile = await LoadWritten(repository, string.Empty);
+        var station = profile.Stations![0];
+        station.CustomMetarUrl = "https://custom.example.com/{icao}";
+        station.MetarPollingIntervalSeconds = 45;
+
+        repository.Save(profile);
+
+        // The option is exposed only in the profile JSON, so the key name is part of the contract.
+        var saved = ReadStation(profile.Id);
+        Assert.Equal("https://custom.example.com/{icao}", saved["customMetarUrl"]!.GetValue<string>());
+        Assert.Equal(45, saved["metarPollingIntervalSeconds"]!.GetValue<int>());
+
+        var loaded = (await repository.LoadById(profile.Id))!.Stations![0];
+        Assert.Equal(JsonSerializer.Serialize(station, SourceGenerationContext.NewDefault.AtisStation),
+            JsonSerializer.Serialize(loaded, SourceGenerationContext.NewDefault.AtisStation));
+    }
+
+    [Fact]
     public async Task Export_RemovesListedStationAndPresetDefaults()
     {
         var (repository, _) = Create();

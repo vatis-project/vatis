@@ -149,6 +149,89 @@ public class MetarRepositoryTests
         Assert.Null(metar);
     }
 
+    [Fact]
+    public async Task ShouldFetchCustomMetar_FetchesWhenIntervalElapsed()
+    {
+        var (repository, downloader) = Create();
+        downloader.Responses["https://custom.example.com/EFHK"] = EfhkMetar;
+        var start = DateTime.UtcNow;
+
+        await repository.GetMetar("EFHK", monitor: true, triggerMessageBus: false,
+            customUrl: "https://custom.example.com/{icao}", pollingIntervalSeconds: 60);
+
+        Assert.False(repository.ShouldFetchCustomMetar("EFHK", start.AddSeconds(30)));
+        Assert.True(repository.ShouldFetchCustomMetar("EFHK", start.AddSeconds(120)));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-5)]
+    public async Task ShouldFetchCustomMetar_WithNonPositiveInterval_UsesDefaultInterval(int pollingIntervalSeconds)
+    {
+        var (repository, downloader) = Create();
+        downloader.Responses["https://custom.example.com/EFHK"] = EfhkMetar;
+        var start = DateTime.UtcNow;
+
+        await repository.GetMetar("EFHK", monitor: true, triggerMessageBus: false,
+            customUrl: "https://custom.example.com/{icao}", pollingIntervalSeconds: pollingIntervalSeconds);
+
+        // The default interval is 300 seconds, so the station is not due before then but is after.
+        Assert.False(repository.ShouldFetchCustomMetar("EFHK", start.AddSeconds(299)));
+        Assert.True(repository.ShouldFetchCustomMetar("EFHK", start.AddSeconds(600)));
+    }
+
+    [Fact]
+    public async Task ShouldFetchCustomMetar_WithoutCustomUrl_IsNeverDue()
+    {
+        var (repository, downloader) = Create();
+        downloader.Responses[DefaultUrl + "?id=EFHK"] = EfhkMetar;
+
+        await repository.GetMetar("EFHK", monitor: true, triggerMessageBus: false);
+
+        Assert.False(repository.ShouldFetchCustomMetar("EFHK", DateTime.UtcNow.AddHours(1)));
+    }
+
+    [Fact]
+    public async Task RemoveMetar_ClearsCustomPollingState()
+    {
+        var (repository, downloader) = Create();
+        downloader.Responses["https://custom.example.com/EFHK"] = EfhkMetar;
+
+        await repository.GetMetar("EFHK", monitor: true, triggerMessageBus: false,
+            customUrl: "https://custom.example.com/{icao}", pollingIntervalSeconds: 60);
+
+        repository.RemoveMetar("EFHK");
+
+        Assert.False(repository.ShouldFetchCustomMetar("EFHK", DateTime.UtcNow.AddHours(1)));
+    }
+
+    [Fact]
+    public async Task CustomUpdateTimerInterval_TracksShortestMonitoredInterval()
+    {
+        var (repository, downloader) = Create();
+        downloader.Responses["https://custom.example.com/EFHK"] = EfhkMetar;
+        downloader.Responses["https://custom.example.com/EGLL"] = EgllMetar;
+
+        // The timer starts at the default interval and follows the shortest interval in use.
+        Assert.Equal(TimeSpan.FromSeconds(300), repository.CustomUpdateTimerInterval);
+
+        await repository.GetMetar("EFHK", monitor: true, triggerMessageBus: false,
+            customUrl: "https://custom.example.com/{icao}", pollingIntervalSeconds: 60);
+        Assert.Equal(TimeSpan.FromSeconds(60), repository.CustomUpdateTimerInterval);
+
+        await repository.GetMetar("EGLL", monitor: true, triggerMessageBus: false,
+            customUrl: "https://custom.example.com/{icao}", pollingIntervalSeconds: 30);
+        Assert.Equal(TimeSpan.FromSeconds(30), repository.CustomUpdateTimerInterval);
+
+        // Removing the shortest-interval station restores the next shortest; removing the last one
+        // restores the default.
+        repository.RemoveMetar("EGLL");
+        Assert.Equal(TimeSpan.FromSeconds(60), repository.CustomUpdateTimerInterval);
+
+        repository.RemoveMetar("EFHK");
+        Assert.Equal(TimeSpan.FromSeconds(300), repository.CustomUpdateTimerInterval);
+    }
+
     private sealed class FakeConfigurationProvider : IAppConfigurationProvider
     {
         public string VersionUrl => string.Empty;
