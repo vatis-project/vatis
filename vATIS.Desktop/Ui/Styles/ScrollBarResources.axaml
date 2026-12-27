@@ -6,19 +6,33 @@
   <x:Double x:Key="ScrollBarHorizontalThumbHeight">8</x:Double>
   <x:Double x:Key="ScrollBarHorizontalThumbMinWidth">30</x:Double>
 
+  <!-- Scroll bars only get the app's look inside a scroll viewer, from ScrollViewerStyles.axaml. -->
   <Design.PreviewWith>
-    <Border Padding="20">
+    <Border Padding="20" Background="#323232">
+      <Border.Styles>
+        <!-- The app only shows scroll bars while the pointer is over the scrollable area. -->
+        <Style Selector="ScrollViewer ScrollBar">
+          <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <!-- Shows a bar as it looks with the pointer on it. -->
+        <Style Selector="ScrollViewer.Expanded ScrollBar /template/ Thumb">
+          <Setter Property="Background" Value="{DynamicResource ScrollBarThumbBackgroundColor}"/>
+          <Setter Property="RenderTransform" Value="none"/>
+        </Style>
+      </Border.Styles>
       <StackPanel Orientation="Horizontal" Spacing="20">
-        <StackPanel Spacing="20">
-          <ScrollBar Orientation="Horizontal" AllowAutoHide="False" VerticalAlignment="Center" Width="150"/>
-          <ScrollBar Orientation="Horizontal" AllowAutoHide="False" VerticalAlignment="Center" Width="150" IsEnabled="False"/>
-          <ScrollBar Orientation="Horizontal" AllowAutoHide="True" VerticalAlignment="Center" Width="150"/>
-          <ScrollBar Orientation="Horizontal" AllowAutoHide="True" VerticalAlignment="Center" Width="150" IsEnabled="False"/>
+        <StackPanel Spacing="8">
+          <TextBlock Text="Collapsed" Foreground="White"/>
+          <ScrollViewer Width="150" Height="150" HorizontalScrollBarVisibility="Auto">
+            <Panel Background="#232323" Width="300" Height="300"/>
+          </ScrollViewer>
         </StackPanel>
-        <ScrollBar Orientation="Vertical" AllowAutoHide="False" HorizontalAlignment="Center" Height="150"/>
-        <ScrollBar Orientation="Vertical" AllowAutoHide="False" HorizontalAlignment="Center" Height="150" IsEnabled="False"/>
-        <ScrollBar Orientation="Vertical" AllowAutoHide="True" HorizontalAlignment="Center" Height="150"/>
-        <ScrollBar Orientation="Vertical" AllowAutoHide="True" HorizontalAlignment="Center" Height="150" IsEnabled="False"/>
+        <StackPanel Spacing="8">
+          <TextBlock Text="Expanded" Foreground="White"/>
+          <ScrollViewer Classes="Expanded" Width="150" Height="150" HorizontalScrollBarVisibility="Auto">
+            <Panel Background="#232323" Width="300" Height="300"/>
+          </ScrollViewer>
+        </StackPanel>
       </StackPanel>
     </Border>
   </Design.PreviewWith>

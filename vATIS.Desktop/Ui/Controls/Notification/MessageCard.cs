@@ -209,21 +209,21 @@ public abstract class MessageCard : ContentControl
     }
 
     /// <inheritdoc />
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs e)
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        base.OnPropertyChanged(e);
+        base.OnPropertyChanged(change);
 
-        if (e.Property == ContentProperty && e.NewValue is IMessage message)
+        if (change.Property == ContentProperty && change.NewValue is IMessage message)
         {
             SetValue(NotificationTypeProperty, message.Type);
         }
 
-        if (e.Property == NotificationTypeProperty)
+        if (change.Property == NotificationTypeProperty)
         {
             UpdateNotificationType();
         }
 
-        if (e.Property == IsClosedProperty)
+        if (change.Property == IsClosedProperty)
         {
             if (!IsClosing && !IsClosed)
             {

@@ -9,6 +9,7 @@ using System.Globalization;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using ReactiveUI;
 using Vatsim.Vatis.Events;
@@ -68,7 +69,7 @@ public class GeneralConfigViewModel : ReactiveViewModelBase, IDisposable
 
         AtisStationChanged = ReactiveCommand.Create<AtisStation>(HandleUpdateProperties);
 
-        _changeTracker.HasUnsavedChangesObservable.ObserveOn(RxApp.MainThreadScheduler).Subscribe(hasUnsavedChanges =>
+        _changeTracker.HasUnsavedChangesObservable.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(hasUnsavedChanges =>
         {
             HasUnsavedChanges = hasUnsavedChanges;
         }).DisposeWith(_disposables);
@@ -126,7 +127,11 @@ public class GeneralConfigViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? Frequency
     {
-        get => _frequency;
+        get
+        {
+            return _frequency;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _frequency, value);
@@ -139,7 +144,11 @@ public class GeneralConfigViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public AtisType AtisType
     {
-        get => _atisType;
+        get
+        {
+            return _atisType;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _atisType, value);
@@ -152,7 +161,11 @@ public class GeneralConfigViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public char CodeRangeLow
     {
-        get => _codeRangeLow;
+        get
+        {
+            return _codeRangeLow;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _codeRangeLow, value);
@@ -165,7 +178,11 @@ public class GeneralConfigViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public char CodeRangeHigh
     {
-        get => _codeRangeHigh;
+        get
+        {
+            return _codeRangeHigh;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _codeRangeHigh, value);
@@ -178,7 +195,11 @@ public class GeneralConfigViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool UseTextToSpeech
     {
-        get => _useTextToSpeech;
+        get
+        {
+            return _useTextToSpeech;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _useTextToSpeech, value);
@@ -197,7 +218,11 @@ public class GeneralConfigViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool UseWavPack
     {
-        get => _useWavPack;
+        get
+        {
+            return _useWavPack;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _useWavPack, value);
@@ -216,7 +241,11 @@ public class GeneralConfigViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool UseRecordedVoice
     {
-        get => !_useTextToSpeech && !_useWavPack;
+        get
+        {
+            return !_useTextToSpeech && !_useWavPack;
+        }
+
         set
         {
             if (value)
@@ -237,7 +266,11 @@ public class GeneralConfigViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public WavPackInfo? SelectedWavPack
     {
-        get => _selectedWavPack;
+        get
+        {
+            return _selectedWavPack;
+        }
+
         set
         {
             // The combo box reports a null selection whenever its list is rebuilt; the list has no "none" item, so a
@@ -259,7 +292,11 @@ public class GeneralConfigViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? TextToSpeechVoice
     {
-        get => _textToSpeechVoice;
+        get
+        {
+            return _textToSpeechVoice;
+        }
+
         set
         {
             if (_textToSpeechVoice == value || string.IsNullOrEmpty(value))
@@ -277,7 +314,11 @@ public class GeneralConfigViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool UseDecimalTerminology
     {
-        get => _useDecimalTerminology;
+        get
+        {
+            return _useDecimalTerminology;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _useDecimalTerminology, value);
@@ -290,7 +331,11 @@ public class GeneralConfigViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public bool RandomizeAtisLetterOnConnect
     {
-        get => _randomizeAtisLetterOnConnect;
+        get
+        {
+            return _randomizeAtisLetterOnConnect;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _randomizeAtisLetterOnConnect, value);
@@ -303,7 +348,11 @@ public class GeneralConfigViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? IdsEndpoint
     {
-        get => _idsEndpoint;
+        get
+        {
+            return _idsEndpoint;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _idsEndpoint, value);
@@ -330,7 +379,11 @@ public class GeneralConfigViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public int SelectedSpeechRate
     {
-        get => _selectedSpeechRate;
+        get
+        {
+            return _selectedSpeechRate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _selectedSpeechRate, value);

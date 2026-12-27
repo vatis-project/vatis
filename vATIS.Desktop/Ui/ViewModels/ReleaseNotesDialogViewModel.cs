@@ -42,7 +42,11 @@ public class ReleaseNotesDialogViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? ReleaseNotes
     {
-        get => _releaseNotes;
+        get
+        {
+            return _releaseNotes;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _releaseNotes, value);

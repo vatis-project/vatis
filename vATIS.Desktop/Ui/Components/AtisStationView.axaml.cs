@@ -18,11 +18,11 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.ReactiveUI;
 using Avalonia.Threading;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using ReactiveUI;
+using ReactiveUI.Avalonia;
 using Serilog;
 using Vatsim.Vatis.Networking;
 using Vatsim.Vatis.Profiles.Models;
@@ -63,6 +63,9 @@ public partial class AtisStationView : ReactiveUserControl<AtisStationViewModel>
         AtisLetter.Tapped += AtisLetterOnTapped;
         AtisLetter.PointerPressed += AtisLetterOnPointerPressed;
         AtisLetter.KeyDown += AtisLetterOnKeyDown;
+
+        // The drop-down search filters on the preset name, the same text the list and the closed box display.
+        AtisPreset.ItemTextSelector = item => (item as AtisPreset)?.Name ?? string.Empty;
 
         Loaded += OnLoaded;
     }

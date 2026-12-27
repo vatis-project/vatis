@@ -18,6 +18,11 @@ public class AtisFormat
     public ObservationTime ObservationTime { get; set; } = new();
 
     /// <summary>
+    /// Gets or sets the ATIS issue time component of the ATIS format.
+    /// </summary>
+    public AtisTime AtisTime { get; set; } = new();
+
+    /// <summary>
     /// Gets or sets the surface wind component of the ATIS format.
     /// </summary>
     public SurfaceWind SurfaceWind { get; set; } = new();
@@ -116,6 +121,7 @@ public class AtisFormat
         return new AtisFormat
         {
             ObservationTime = ObservationTime.Clone(),
+            AtisTime = AtisTime.Clone(),
             SurfaceWind = SurfaceWind.Clone(),
             Visibility = Visibility.Clone(),
             RunwayVisualRange = RunwayVisualRange.Clone(),

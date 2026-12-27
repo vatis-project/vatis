@@ -25,7 +25,7 @@ public class CloudNode : BaseNode<CloudLayer>
     }
 
     /// <inheritdoc/>
-    public override string ParseTextVariables(CloudLayer value, string? format)
+    public override string ParseTextVariables(CloudLayer node, string? format)
     {
         throw new NotImplementedException();
     }

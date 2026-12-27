@@ -39,7 +39,11 @@ public class NotificationCard : MessageCard
     /// </summary>
     public NotificationPosition Position
     {
-        get => _position;
+        get
+        {
+            return _position;
+        }
+
         set
         {
             if (SetAndRaise(PositionProperty, ref _position, value))
