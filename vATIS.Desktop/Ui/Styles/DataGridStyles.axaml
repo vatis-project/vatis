@@ -5,6 +5,15 @@
         <Setter Property="FontFamily" Value="{DynamicResource Monospace}"/>
     </Style>
     <!-- Lists that highlight the selected row in gray instead of the accent color. -->
+    <Style Selector="ListBox.graySelection ListBoxItem:selected /template/ ContentPresenter">
+        <Setter Property="Background" Value="#505050"/>
+    </Style>
+    <Style Selector="ListBox.graySelection ListBoxItem:selected:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#5A5A5A"/>
+    </Style>
+    <Style Selector="ListBox.graySelection ListBoxItem:selected:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="#505050"/>
+    </Style>
     <Style Selector="DataGrid.graySelection">
         <Style.Resources>
             <SolidColorBrush x:Key="DataGridRowSelectedBackgroundBrush" Color="#505050"/>

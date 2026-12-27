@@ -13,6 +13,8 @@ namespace Vatsim.Vatis.Ui.Behaviors;
 /// </summary>
 public class ScrollToSelectedItemBehavior : Behavior<DataGrid>
 {
+    private object? _lastScrolledIntoView;
+
     /// <inheritdoc />
     protected override void OnAttached()
     {
@@ -39,7 +41,18 @@ public class ScrollToSelectedItemBehavior : Behavior<DataGrid>
     {
         if (AssociatedObject?.SelectedItem is { } item)
         {
-            AssociatedObject.ScrollIntoView(item, null);
+            // The grid re-raises SelectionChanged while it recycles rows during scrolling. Scrolling
+            // back to the same row on each of those re-fires fights the user's wheel and makes the
+            // list stick and jitter, so only scroll when the selection moves to a different row.
+            if (!ReferenceEquals(item, _lastScrolledIntoView))
+            {
+                _lastScrolledIntoView = item;
+                AssociatedObject.ScrollIntoView(item, null);
+            }
+        }
+        else
+        {
+            _lastScrolledIntoView = null;
         }
     }
 }
