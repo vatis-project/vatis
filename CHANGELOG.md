@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 ### Added
+- Added fetching and display of the station's METAR as soon as the ATIS station is opened, so the prevailing conditions are visible before a preset is selected and the ATIS is connected. It refreshes automatically every five minutes while the ATIS is disconnected.
 - Added a `[ATIS_TIME]` variable that shows the actual time the ATIS was issued or updated.
 - Added default present weather types for `BC`, `BL`, `DR`, `FZ`, `GR`, `GS`, `IC`, `MI`, `PR`, `PY`, and `SH`.
 - Added a list of airports to the transition level settings. When set, the lowest QNH among those airports and the station is used to select the transition level.
