@@ -11,6 +11,9 @@ namespace Vatsim.Vatis.Profiles.Models;
 /// <summary>
 /// Represents metadata for cloud types in the system, with acronym, spoken, and text values.
 /// </summary>
+/// <param name="Acronym">The cloud type code as reported in the METAR.</param>
+/// <param name="Spoken">The wording used in the voice ATIS.</param>
+/// <param name="Text">The wording used in the text ATIS.</param>
 public record CloudTypeMeta(string Acronym, string Spoken, string Text) : ReactiveRecord
 {
     /// <inheritdoc />

@@ -10,6 +10,7 @@ using System.Globalization;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -63,6 +64,8 @@ public class PresetsViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
     private string _externalGeneratorDepartureRunways = string.Empty;
     private string _externalGeneratorApproaches = string.Empty;
     private string _externalGeneratorRemarks = string.Empty;
+    private string _arrivalRunways = string.Empty;
+    private string _departureRunways = string.Empty;
     private string _atisTemplateText = string.Empty;
 
     /// <summary>
@@ -96,7 +99,7 @@ public class PresetsViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
         TemplateVariableClicked = ReactiveCommand.Create<string>(HandleTemplateVariableClicked);
         TestInSandboxCommand = ReactiveCommand.Create(HandleTestInSandbox);
 
-        _changeTracker.HasUnsavedChangesObservable.ObserveOn(RxApp.MainThreadScheduler).Subscribe(hasUnsavedChanges =>
+        _changeTracker.HasUnsavedChangesObservable.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(hasUnsavedChanges =>
         {
             HasUnsavedChanges = hasUnsavedChanges;
         }).DisposeWith(_disposables);
@@ -216,7 +219,11 @@ public class PresetsViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
     /// </summary>
     public AtisPreset? SelectedPreset
     {
-        get => _selectedPreset;
+        get
+        {
+            return _selectedPreset;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _selectedPreset, value);
@@ -256,7 +263,11 @@ public class PresetsViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
     /// </summary>
     public bool UseExternalAtisGenerator
     {
-        get => _useExternalAtisGenerator;
+        get
+        {
+            return _useExternalAtisGenerator;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _useExternalAtisGenerator, value);
@@ -270,7 +281,11 @@ public class PresetsViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
     /// </summary>
     public string ExternalGeneratorTextUrl
     {
-        get => _externalGeneratorTextUrl;
+        get
+        {
+            return _externalGeneratorTextUrl;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _externalGeneratorTextUrl, value);
@@ -283,7 +298,11 @@ public class PresetsViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
     /// </summary>
     public string ExternalGeneratorVoiceUrl
     {
-        get => _externalGeneratorVoiceUrl;
+        get
+        {
+            return _externalGeneratorVoiceUrl;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _externalGeneratorVoiceUrl, value);
@@ -296,7 +315,11 @@ public class PresetsViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
     /// </summary>
     public string ExternalGeneratorArrivalRunways
     {
-        get => _externalGeneratorArrivalRunways;
+        get
+        {
+            return _externalGeneratorArrivalRunways;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _externalGeneratorArrivalRunways, value);
@@ -309,7 +332,11 @@ public class PresetsViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
     /// </summary>
     public string ExternalGeneratorDepartureRunways
     {
-        get => _externalGeneratorDepartureRunways;
+        get
+        {
+            return _externalGeneratorDepartureRunways;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _externalGeneratorDepartureRunways, value);
@@ -322,7 +349,11 @@ public class PresetsViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
     /// </summary>
     public string ExternalGeneratorApproaches
     {
-        get => _externalGeneratorApproaches;
+        get
+        {
+            return _externalGeneratorApproaches;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _externalGeneratorApproaches, value);
@@ -331,11 +362,49 @@ public class PresetsViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
     }
 
     /// <summary>
+    /// Gets or sets the arrival runways of the selected preset, e.g. <c>07L, 07R</c>.
+    /// </summary>
+    public string ArrivalRunways
+    {
+        get
+        {
+            return _arrivalRunways;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _arrivalRunways, value);
+            _changeTracker.TrackChange(nameof(ArrivalRunways), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the departure runways of the selected preset, e.g. <c>07L</c>.
+    /// </summary>
+    public string DepartureRunways
+    {
+        get
+        {
+            return _departureRunways;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _departureRunways, value);
+            _changeTracker.TrackChange(nameof(DepartureRunways), value);
+        }
+    }
+
+    /// <summary>
     /// Gets or sets the external generator remarks.
     /// </summary>
     public string ExternalGeneratorRemarks
     {
-        get => _externalGeneratorRemarks;
+        get
+        {
+            return _externalGeneratorRemarks;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _externalGeneratorRemarks, value);
@@ -348,7 +417,11 @@ public class PresetsViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
     /// </summary>
     public string AtisTemplateText
     {
-        get => _atisTemplateText;
+        get
+        {
+            return _atisTemplateText;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _atisTemplateText, value);
@@ -403,6 +476,11 @@ public class PresetsViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
         {
             SelectedPreset.Template = AtisTemplateText;
         }
+
+        var arrival = string.Join(", ", ActiveRunways.Split(ArrivalRunways));
+        var departure = string.Join(", ", ActiveRunways.Split(DepartureRunways));
+        SelectedPreset.ArrivalRunways = arrival.Length == 0 ? null : arrival;
+        SelectedPreset.DepartureRunways = departure.Length == 0 ? null : departure;
 
         if (SelectedPreset is { ExternalGenerator: not null })
         {
@@ -768,6 +846,8 @@ public class PresetsViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
 
         SelectedPreset = preset;
         AtisTemplateText = SelectedPreset?.Template ?? string.Empty;
+        ArrivalRunways = SelectedPreset?.ArrivalRunways ?? string.Empty;
+        DepartureRunways = SelectedPreset?.DepartureRunways ?? string.Empty;
 
         if (SelectedPreset?.ExternalGenerator != null)
         {
@@ -881,6 +961,8 @@ public class PresetsViewModel : ReactiveViewModelBase, IDisposable, ISpokenTextS
         Presets = new ObservableCollection<AtisPreset>(station.Presets);
         UseExternalAtisGenerator = false;
         AtisTemplateText = "";
+        ArrivalRunways = "";
+        DepartureRunways = "";
         ExternalGeneratorTextUrl = "";
         ExternalGeneratorArrivalRunways = "";
         ExternalGeneratorDepartureRunways = "";

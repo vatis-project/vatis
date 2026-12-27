@@ -13,7 +13,6 @@ public class AtisLetterKeyboardTests
 {
     [Theory]
     [InlineData(Key.Enter, AtisLetterKeyAction.AcknowledgeOrIncrement)]
-    [InlineData(Key.Return, AtisLetterKeyAction.AcknowledgeOrIncrement)]
     [InlineData(Key.Space, AtisLetterKeyAction.AcknowledgeOrIncrement)]
     [InlineData(Key.Up, AtisLetterKeyAction.AcknowledgeOrIncrement)]
     [InlineData(Key.Right, AtisLetterKeyAction.AcknowledgeOrIncrement)]

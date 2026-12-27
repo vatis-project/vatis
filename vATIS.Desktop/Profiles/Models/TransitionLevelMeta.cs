@@ -11,6 +11,9 @@ namespace Vatsim.Vatis.Profiles.Models;
 /// <summary>
 /// Represents metadata for a transition level, including the lower level, upper level, and altitude.
 /// </summary>
+/// <param name="Low">The lower level.</param>
+/// <param name="High">The upper level.</param>
+/// <param name="Altitude">The transition altitude.</param>
 public record TransitionLevelMeta(int Low, int High, int Altitude) : ReactiveRecord
 {
     /// <inheritdoc />

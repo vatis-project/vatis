@@ -8,6 +8,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Avalonia.Threading;
 using ReactiveUI;
@@ -50,7 +51,7 @@ public class DatisReplacementsViewModel : ReactiveViewModelBase, IDisposable
         DeleteReplacementCommand = ReactiveCommand.Create<DatisTextReplacement>(HandleDeleteReplacement);
         CellEditEndingCommand = ReactiveCommand.Create(HandleCellEditEnding);
 
-        _changeTracker.HasUnsavedChangesObservable.ObserveOn(RxApp.MainThreadScheduler).Subscribe(hasUnsavedChanges =>
+        _changeTracker.HasUnsavedChangesObservable.ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(hasUnsavedChanges =>
         {
             HasUnsavedChanges = hasUnsavedChanges;
         }).DisposeWith(_disposables);
@@ -113,7 +114,11 @@ public class DatisReplacementsViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string PrependAirportConditions
     {
-        get => _prependAirportConditions;
+        get
+        {
+            return _prependAirportConditions;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _prependAirportConditions, value);
@@ -129,7 +134,11 @@ public class DatisReplacementsViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string AppendAirportConditions
     {
-        get => _appendAirportConditions;
+        get
+        {
+            return _appendAirportConditions;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _appendAirportConditions, value);
@@ -145,7 +154,11 @@ public class DatisReplacementsViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string PrependNotams
     {
-        get => _prependNotams;
+        get
+        {
+            return _prependNotams;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _prependNotams, value);
@@ -161,7 +174,11 @@ public class DatisReplacementsViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string AppendNotams
     {
-        get => _appendNotams;
+        get
+        {
+            return _appendNotams;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _appendNotams, value);

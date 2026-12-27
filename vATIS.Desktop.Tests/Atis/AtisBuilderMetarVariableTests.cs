@@ -3,6 +3,7 @@
 // Licensed under the GPLv3 license. See LICENSE file in the project root for full license information.
 // </copyright>
 
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Vatsim.Vatis.Atis;
@@ -55,6 +56,9 @@ public class AtisBuilderMetarVariableTests
     {
         public Task<DecodedMetar?> GetMetar(string station, bool monitor = false, bool triggerMessageBus = true,
             string? customUrl = null) => Task.FromResult<DecodedMetar?>(null);
+
+        public Task<Dictionary<string, DecodedMetar>> GetMetars(IEnumerable<string> stations, string? customUrl = null) =>
+            Task.FromResult(new Dictionary<string, DecodedMetar>());
 
         public void RemoveMetar(string station)
         {

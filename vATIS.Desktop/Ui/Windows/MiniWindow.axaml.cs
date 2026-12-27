@@ -9,8 +9,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.ReactiveUI;
 using Avalonia.Threading;
+using ReactiveUI.Avalonia;
 using Serilog;
 using Vatsim.Vatis.Ui.ViewModels;
 
@@ -53,6 +53,10 @@ public partial class MiniWindow : ReactiveWindow<MiniWindowViewModel>, ICloseabl
     protected override void OnLoaded(RoutedEventArgs e)
     {
         base.OnLoaded(e);
+
+        // There is no saved position to work with in the XAML previewer.
+        if (Design.IsDesignMode)
+            return;
 
         PositionChanged += OnPositionChanged;
 
@@ -150,6 +154,10 @@ public partial class MiniWindow : ReactiveWindow<MiniWindowViewModel>, ICloseabl
         }
 
         _rightEdge = x + width;
+
+        // Save again now that the new width is known, so the position can be restored by its right edge.
+        if (Math.Abs(newWidth - oldWidth) >= 0.5)
+            ViewModel?.UpdatePosition(this);
     }
 
     // Position and screen bounds are in device pixels, except on macOS where they are in points.
