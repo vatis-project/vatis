@@ -31,6 +31,7 @@ public class VoiceMetaDataTests
 
     [Theory]
     [InlineData("US Male", "us-male")]
+    [InlineData("UK Male (George)", "uk-george")]
     [InlineData("uk female", "uk-female")]
     [InlineData("Default", "default")]
     [InlineData("us-male", "us-male")]

@@ -39,6 +39,7 @@ public static class VoiceMetaDataExtensions
         ["US Male"] = "us-male",
         ["US Female"] = "us-female",
         ["UK Male"] = "uk-male",
+        ["UK Male (George)"] = "uk-george",
         ["UK Female"] = "uk-female",
         ["AU Male"] = "au-male",
         ["AU Female"] = "au-female",
@@ -55,8 +56,8 @@ public static class VoiceMetaDataExtensions
 
     /// <summary>
     /// Resolves a saved voice setting to a voice id. Profiles now store the id; older ones stored the display name
-    /// (e.g. <c>US Male</c>, which the hub now reports as <c>US Male (Nathan)</c>), so a name, or the start of one,
-    /// is accepted too.
+    /// (e.g. <c>UK Male</c>, or the suffixed <c>UK Male (George)</c> the hub reports), so a name, or the start of
+    /// one, is accepted too.
     /// </summary>
     /// <param name="voices">The voices reported by the hub.</param>
     /// <param name="saved">The saved voice id or legacy name.</param>
