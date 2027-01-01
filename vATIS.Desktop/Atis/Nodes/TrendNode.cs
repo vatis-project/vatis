@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Vatsim.Vatis.Atis.Extensions;
+using Vatsim.Vatis.Profiles.Models;
 using Vatsim.Vatis.Weather.Decoder.Entity;
 
 namespace Vatsim.Vatis.Atis.Nodes;
@@ -25,13 +26,14 @@ public class TrendNode : BaseNode<TrendForecast>
         var voiceAtis = new List<string>();
         var textAtis = new List<string>();
 
+        var station = ResolveTrendStation();
         var decodedTrend = new DecodedMetar();
-        ProcessTrendForecast(metar.TrendForecast, decodedTrend, voiceAtis, textAtis);
+        ProcessTrendForecast(metar.TrendForecast, decodedTrend, voiceAtis, textAtis, station);
 
         if (metar.TrendForecastFuture != null)
         {
             var futureDecodedTrend = new DecodedMetar();
-            ProcessTrendForecast(metar.TrendForecastFuture, futureDecodedTrend, voiceAtis, textAtis, isFuture: true);
+            ProcessTrendForecast(metar.TrendForecastFuture, futureDecodedTrend, voiceAtis, textAtis, station, isFuture: true);
         }
 
         var voice = string.Join(" ", voiceAtis);
@@ -68,22 +70,63 @@ public class TrendNode : BaseNode<TrendForecast>
         return Regex.Replace(template, "{Trend}", trend.Replace("$", "$$"), RegexOptions.IgnoreCase).Trim();
     }
 
-    private void ProcessTrendForecast(TrendForecast? forecast, DecodedMetar decodedTrend, List<string> voiceAtis,
-        List<string> textAtis, bool isFuture = false)
+    /// <summary>
+    /// Returns the station the trend groups are rendered against. When the trend format carries overrides, they are
+    /// applied to a copy of the station format so the prevailing sections stay untouched.
+    /// </summary>
+    private AtisStation ResolveTrendStation()
     {
-        if (Station == null)
-            return;
+        var trend = Station.AtisFormat.Trend;
+        if (trend.SurfaceWind is null && trend.Visibility is null &&
+            trend.PresentWeather is null && trend.Clouds is null)
+        {
+            return Station;
+        }
 
+        var format = Station.AtisFormat.Clone();
+        if (trend.SurfaceWind != null)
+        {
+            format.SurfaceWind = trend.SurfaceWind;
+        }
+
+        if (trend.Visibility != null)
+        {
+            format.Visibility = trend.Visibility;
+        }
+
+        if (trend.PresentWeather != null)
+        {
+            format.PresentWeather = trend.PresentWeather;
+        }
+
+        if (trend.Clouds != null)
+        {
+            format.Clouds = trend.Clouds;
+        }
+
+        return new AtisStation
+        {
+            Id = Station.Id,
+            Identifier = Station.Identifier,
+            Name = Station.Name,
+            AtisType = Station.AtisType,
+            AtisFormat = format,
+        };
+    }
+
+    private void ProcessTrendForecast(TrendForecast? forecast, DecodedMetar decodedTrend, List<string> voiceAtis,
+        List<string> textAtis, AtisStation station, bool isFuture = false)
+    {
         if (forecast == null)
         {
-            if (!string.IsNullOrEmpty(Station.AtisFormat.Trend.NotAvailableVoice))
+            if (!string.IsNullOrEmpty(station.AtisFormat.Trend.NotAvailableVoice))
             {
-                voiceAtis.Add(Station.AtisFormat.Trend.NotAvailableVoice);
+                voiceAtis.Add(station.AtisFormat.Trend.NotAvailableVoice);
             }
 
-            if (!string.IsNullOrEmpty(Station.AtisFormat.Trend.NotAvailableText))
+            if (!string.IsNullOrEmpty(station.AtisFormat.Trend.NotAvailableText))
             {
-                textAtis.Add(Station.AtisFormat.Trend.NotAvailableText);
+                textAtis.Add(station.AtisFormat.Trend.NotAvailableText);
             }
 
             return;
@@ -92,16 +135,16 @@ public class TrendNode : BaseNode<TrendForecast>
         switch (forecast.ChangeIndicator)
         {
             case TrendForecastType.Becoming:
-                voiceAtis.Add(Station.AtisFormat.Trend.BecomingVoice ?? "BECOMING");
-                textAtis.Add(Station.AtisFormat.Trend.BecomingText ?? "BECMG");
+                voiceAtis.Add(station.AtisFormat.Trend.BecomingVoice ?? "BECOMING");
+                textAtis.Add(station.AtisFormat.Trend.BecomingText ?? "BECMG");
                 break;
             case TrendForecastType.Temporary:
-                voiceAtis.Add(Station.AtisFormat.Trend.TemporaryVoice ?? "TEMPORARY");
-                textAtis.Add(Station.AtisFormat.Trend.TemporaryText ?? "TEMPO");
+                voiceAtis.Add(station.AtisFormat.Trend.TemporaryVoice ?? "TEMPORARY");
+                textAtis.Add(station.AtisFormat.Trend.TemporaryText ?? "TEMPO");
                 break;
             case TrendForecastType.NoSignificantChanges:
-                voiceAtis.Add(Station.AtisFormat.Trend.NosigVoice ?? "NO SIGNIFICANT CHANGES");
-                textAtis.Add(Station.AtisFormat.Trend.NosigText ?? "NOSIG");
+                voiceAtis.Add(station.AtisFormat.Trend.NosigVoice ?? "NO SIGNIFICANT CHANGES");
+                textAtis.Add(station.AtisFormat.Trend.NosigText ?? "NOSIG");
                 break;
         }
 
@@ -139,19 +182,19 @@ public class TrendNode : BaseNode<TrendForecast>
 
         if (decodedTrend.SurfaceWind != null)
         {
-            var node = NodeParser.Parse<SurfaceWindNode, SurfaceWind>(decodedTrend, Station);
+            var node = NodeParser.Parse<SurfaceWindNode, SurfaceWind>(decodedTrend, station);
             voiceAtis.Add(node.VoiceAtis);
             textAtis.Add(node.TextAtis);
         }
 
         if (decodedTrend.Cavok)
         {
-            voiceAtis.Add(Station.AtisFormat.Visibility.CavokVoice);
-            textAtis.Add(Station.AtisFormat.Visibility.CavokText);
+            voiceAtis.Add(station.AtisFormat.Visibility.CavokVoice);
+            textAtis.Add(station.AtisFormat.Visibility.CavokText);
         }
         else if (decodedTrend.Visibility != null)
         {
-            var node = NodeParser.Parse<PrevailingVisibilityNode, Visibility>(decodedTrend, Station);
+            var node = NodeParser.Parse<PrevailingVisibilityNode, Visibility>(decodedTrend, station);
             voiceAtis.Add(node.VoiceAtis);
             textAtis.Add(node.TextAtis);
         }
@@ -163,7 +206,7 @@ public class TrendNode : BaseNode<TrendForecast>
                 if (string.IsNullOrEmpty(weatherType.RawValue))
                     continue;
 
-                if (Station.AtisFormat.PresentWeather.PresentWeatherTypes.TryGetValue(weatherType.RawValue.Trim(), out var type))
+                if (station.AtisFormat.PresentWeather.PresentWeatherTypes.TryGetValue(weatherType.RawValue.Trim(), out var type))
                 {
                     voiceAtis.Add(type.Spoken);
                     textAtis.Add(type.Text);
@@ -173,7 +216,7 @@ public class TrendNode : BaseNode<TrendForecast>
 
         if (decodedTrend.Clouds.Count > 0)
         {
-            var node = NodeParser.Parse<CloudNode, CloudLayer>(decodedTrend, Station);
+            var node = NodeParser.Parse<CloudNode, CloudLayer>(decodedTrend, station);
             voiceAtis.Add(node.VoiceAtis);
             textAtis.Add(node.TextAtis);
         }

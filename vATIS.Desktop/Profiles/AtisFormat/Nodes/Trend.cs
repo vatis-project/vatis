@@ -61,11 +61,40 @@ public class Trend : BaseFormat
     public string? TemplateVoice { get; set; } = "TREND, {Trend}";
 
     /// <summary>
+    /// Gets or sets the wind format used to render TEMPO and BECMG groups, or <c>null</c> to use the prevailing
+    /// wind format.
+    /// </summary>
+    public SurfaceWind? SurfaceWind { get; set; }
+
+    /// <summary>
+    /// Gets or sets the visibility format used to render TEMPO and BECMG groups, or <c>null</c> to use the
+    /// prevailing visibility format.
+    /// </summary>
+    public Visibility? Visibility { get; set; }
+
+    /// <summary>
+    /// Gets or sets the present weather format used to render TEMPO and BECMG groups, or <c>null</c> to use the
+    /// prevailing present weather format.
+    /// </summary>
+    public PresentWeather? PresentWeather { get; set; }
+
+    /// <summary>
+    /// Gets or sets the cloud format used to render TEMPO and BECMG groups, or <c>null</c> to use the prevailing
+    /// cloud format.
+    /// </summary>
+    public Clouds? Clouds { get; set; }
+
+    /// <summary>
     /// Creates a new instance of <see cref="Trend"/> that is a copy of the current instance.
     /// </summary>
     /// <returns>A new <see cref="Trend"/> instance that is a copy of this instance.</returns>
     public Trend Clone()
     {
-        return (Trend)MemberwiseClone();
+        var clone = (Trend)MemberwiseClone();
+        clone.SurfaceWind = SurfaceWind?.Clone();
+        clone.Visibility = Visibility?.Clone();
+        clone.PresentWeather = PresentWeather?.Clone();
+        clone.Clouds = Clouds?.Clone();
+        return clone;
     }
 }

@@ -1589,57 +1589,213 @@
 				</Grid>
 			</Grid>
             <!--Trend Forecast-->
-            <Grid RowDefinitions="Auto,Auto" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Trend Forecast', FallbackValue=False}">
-                <groupBox:GroupBoxControl Grid.Row="0" Header="Change Indicator" Theme="{StaticResource GroupBoxClassic}">
-                    <StackPanel Orientation="Vertical" Spacing="10">
-                        <Grid ColumnDefinitions="100,10,*,10,*">
-                            <TextBlock Grid.Column="2">Text</TextBlock>
-                            <TextBlock Grid.Column="4">Voice</TextBlock>
+            <Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Trend Forecast', FallbackValue=False}">
+                <TabControl Grid.Row="0" Classes="Pages" SelectedIndex="{Binding SelectedFormattingPage, DataType=vm:FormattingViewModel, Mode=OneWay}">
+                    <TabItem Header="Trend">
+                        <StackPanel Orientation="Vertical" Spacing="10">
+                            <TextBlock TextWrapping="Wrap" Opacity="0.8" Text="TEMPO and BECMG groups are rendered with the same formats as the prevailing conditions by default. The Wind, Visibility, Present Weather and Clouds tabs show the formats those groups are rendered with. Editing a value there gives TEMPO and BECMG groups their own format for that section, starting from a copy of the prevailing one."/>
+                            <groupBox:GroupBoxControl Header="Change Indicator" Theme="{StaticResource GroupBoxClassic}">
+                                <StackPanel Orientation="Vertical" Spacing="10">
+                                    <Grid ColumnDefinitions="100,10,*,10,*">
+                                        <TextBlock Grid.Column="2">Text</TextBlock>
+                                        <TextBlock Grid.Column="4">Voice</TextBlock>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="100,10,*,10,*">
+                                        <TextBlock Grid.Column="0" VerticalAlignment="Top" Margin="0,5,0,0">NOSIG</TextBlock>
+                                        <TextBox FontFamily="{StaticResource Monospace}" Grid.Column="2" Text="{Binding NosigTextValue, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"></TextBox>
+                                        <TextBox FontFamily="{StaticResource Monospace}" Grid.Column="4" Text="{Binding NosigVoiceValue, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"></TextBox>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="100,10,*,10,*">
+                                        <TextBlock Grid.Column="0" VerticalAlignment="Top" Margin="0,5,0,0">BECMG</TextBlock>
+                                        <TextBox FontFamily="{StaticResource Monospace}" Grid.Column="2" Text="{Binding BecomingTextValue, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"></TextBox>
+                                        <TextBox FontFamily="{StaticResource Monospace}" Grid.Column="4" Text="{Binding BecomingVoiceValue, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"></TextBox>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="100,10,*,10,*">
+                                        <TextBlock Grid.Column="0" VerticalAlignment="Top" Margin="0,5,0,0">TEMPO</TextBlock>
+                                        <TextBox FontFamily="{StaticResource Monospace}" Grid.Column="2" Text="{Binding TemporaryTextValue, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"></TextBox>
+                                        <TextBox FontFamily="{StaticResource Monospace}" Grid.Column="4" Text="{Binding TemporaryVoiceValue, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"></TextBox>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="100,10,*,10,*">
+                                        <TextBlock Grid.Column="0" VerticalAlignment="Center" ToolTip.Tip="Text to print and/or say when the TREND is not available in the METAR">Not Available</TextBlock>
+                                        <controls:TemplateVariableTextBox Grid.Column="2" Text="{Binding TrendNotAvailableTextValue, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                        <controls:TemplateVariableTextBox Grid.Column="4" Text="{Binding TrendNotAvailableVoiceValue, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </groupBox:GroupBoxControl>
+                            <groupBox:GroupBoxControl Header="Template" Theme="{StaticResource GroupBoxClassic}">
+                                <StackPanel Orientation="Vertical" Spacing="10">
+                                    <Grid ColumnDefinitions="100,10,*,10,*">
+                                        <TextBlock Grid.Column="2">Text</TextBlock>
+                                        <TextBlock Grid.Column="4">Voice</TextBlock>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="100,10,*,10,*">
+                                        <TextBlock Grid.Column="0" VerticalAlignment="Top" Margin="0,5,0,0">Template</TextBlock>
+                                        <controls:TemplateVariableTextBox Grid.Column="2" PlaceholderText="Text" Text="{Binding TrendTemplateText, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                        <controls:TemplateVariableTextBox Grid.Column="4" PlaceholderText="Voice" Text="{Binding TrendTemplateVoice, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                    </Grid>
+                                    <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
+                                        <Button
+                                            Theme="{StaticResource DarkVariable}"
+                                            ToolTip.Tip="This will be replaced by the trend forecast (e.g. NOSIG)."
+                                            Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}"
+                                            CommandParameter="{Binding $self.Content}">
+                                            {Trend}
+                                        </Button>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </groupBox:GroupBoxControl>
+                        </StackPanel>
+                    </TabItem>
+                    <TabItem Header="Wind">
+                        <StackPanel Orientation="Vertical" Spacing="10">
+                                <Grid ColumnDefinitions="100,10,*,10,*">
+                                    <TextBlock Grid.Column="2">Text</TextBlock>
+                                    <TextBlock Grid.Column="4">Voice</TextBlock>
+                                </Grid>
+                                <Grid ColumnDefinitions="100,10,*,10,*">
+                                    <TextBlock Grid.Column="0" VerticalAlignment="Top" Margin="0,5,0,0">Standard</TextBlock>
+                                    <controls:TemplateVariableTextBox Grid.Column="2" Text="{Binding TrendWindStandardText, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                    <controls:TemplateVariableTextBox Grid.Column="4" Text="{Binding TrendWindStandardVoice, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                </Grid>
+                                <Grid ColumnDefinitions="100,10,*,10,*">
+                                    <TextBlock Grid.Column="0" VerticalAlignment="Top" Margin="0,5,0,0">Gust</TextBlock>
+                                    <controls:TemplateVariableTextBox Grid.Column="2" Text="{Binding TrendWindStandardGustText, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                    <controls:TemplateVariableTextBox Grid.Column="4" Text="{Binding TrendWindStandardGustVoice, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                </Grid>
+                                <Grid ColumnDefinitions="100,10,*,10,*">
+                                    <TextBlock Grid.Column="0" VerticalAlignment="Top" Margin="0,5,0,0">Variable</TextBlock>
+                                    <controls:TemplateVariableTextBox Grid.Column="2" Text="{Binding TrendWindVariableText, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                    <controls:TemplateVariableTextBox Grid.Column="4" Text="{Binding TrendWindVariableVoice, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                </Grid>
+                                <Grid ColumnDefinitions="100,10,*,10,*">
+                                    <TextBlock Grid.Column="0" VerticalAlignment="Top" Margin="0,5,0,0">Variable Gust</TextBlock>
+                                    <controls:TemplateVariableTextBox Grid.Column="2" Text="{Binding TrendWindVariableGustText, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                    <controls:TemplateVariableTextBox Grid.Column="4" Text="{Binding TrendWindVariableGustVoice, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                </Grid>
+<WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
+<Button
+    Theme="{StaticResource DarkVariable}"
+    ToolTip.Tip="The complete wind string (e.g. 25010KT). Only available as a text variable."
+    Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}"
+    CommandParameter="{Binding $self.Content}">
+    {wind}
+</Button>
+<Button
+    Theme="{StaticResource DarkVariable}"
+    ToolTip.Tip="The direction of the wind (e.g. 25010KT would yield 250). Magnetic variation is applied."
+    Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}"
+    CommandParameter="{Binding $self.Content}">
+    {wind__dir}
+</Button>
+<Button
+    Theme="{StaticResource DarkVariable}"
+    ToolTip.Tip="The speed of the wind (e.g. 25010KT would yield 10). The value can optionally be converted to another unit using {wind_spd|kt} or {wind_spd|mps}. In text, add :# to drop the leading zero (e.g. {wind_spd:#} yields 9 instead of 09)."
+    Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}"
+    CommandParameter="{Binding $self.Content}">
+    {wind__spd}
+</Button>
+<Button
+    Theme="{StaticResource DarkVariable}"
+    ToolTip.Tip="The gust speed of the wind (e.g. 25010G15KT would yield 15). The value can optionally be converted to another unit using {wind_gust|kt} or {wind_gust|mps}. In text, add :# to drop the leading zero (e.g. {wind_gust:#} yields 9 instead of 09)."
+    Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}"
+    CommandParameter="{Binding $self.Content}">
+    {wind__gust}
+</Button>
+<Button
+    Theme="{StaticResource DarkVariable}"
+    ToolTip.Tip="The wind speed unit (e.g. 25010KT yields &quot;KT&quot; in the text ATIS and &quot;knots&quot; in the voice ATIS)."
+    Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}"
+    CommandParameter="{Binding $self.Content}">
+    {wind__unit}
+</Button>
+</WrapPanel>
+                        </StackPanel>
+                    </TabItem>
+                    <TabItem Header="Visibility">
+                        <StackPanel Orientation="Vertical" Spacing="10">
+                                <Grid ColumnDefinitions="100,10,*,10,*">
+                                    <TextBlock Grid.Column="2">Text</TextBlock>
+                                    <TextBlock Grid.Column="4">Voice</TextBlock>
+                                </Grid>
+                                <Grid ColumnDefinitions="100,10,*,10,*">
+                                    <TextBlock Grid.Column="0" VerticalAlignment="Top" Margin="0,5,0,0">Template</TextBlock>
+                                    <controls:TemplateVariableTextBox Grid.Column="2" PlaceholderText="Text" Text="{Binding TrendVisibilityTextTemplate, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                    <controls:TemplateVariableTextBox Grid.Column="4" PlaceholderText="Voice" Text="{Binding TrendVisibilityVoiceTemplate, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                </Grid>
+                                <Grid ColumnDefinitions="100,10,*,10,*">
+                                    <TextBlock Grid.Column="0" VerticalAlignment="Top" Margin="0,5,0,0">CAVOK</TextBlock>
+                                    <controls:TemplateVariableTextBox Grid.Column="2" Text="{Binding TrendCavokText, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                    <controls:TemplateVariableTextBox Grid.Column="4" Text="{Binding TrendCavokVoice, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                </Grid>
+<WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
+<Button
+    Theme="{StaticResource DarkVariable}"
+    ToolTip.Tip="The prevailing visibility (e.g. &quot;5SM&quot; or &quot;5000&quot;)"
+    Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}"
+    CommandParameter="{Binding $self.Content}">
+    {visibility}
+</Button>
+</WrapPanel>
+                        </StackPanel>
+                    </TabItem>
+                    <TabItem Header="Present Weather">
+                            <DataGrid GridLinesVisibility="All" CanUserReorderColumns="False" CanUserResizeColumns="False" CanUserSortColumns="False" BorderThickness="1" BorderBrush="#646464" ItemsSource="{Binding TrendPresentWeatherTypes, DataType=vm:FormattingViewModel}">
+                                <Interaction.Behaviors>
+                                    <behaviors:DataGridCellEndEditBehavior Command="{Binding CellEditEndingCommand, DataType=vm:FormattingViewModel}" DataGridName="TrendPresentWeatherTypes"/>
+                                </Interaction.Behaviors>
+                                <DataGrid.Styles>
+                                    <Style Selector="DataGridCell TextBlock">
+                                        <Setter Property="TextWrapping" Value="Wrap"/>
+                                    </Style>
+                                    <Style Selector="DataGrid:focus DataGridCell:current /template/ Grid#FocusVisual">
+                                        <Setter Property="IsVisible" Value="False" />
+                                    </Style>
+                                </DataGrid.Styles>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn FontFamily="{StaticResource Monospace}" Header="Acronym" Width="140" Binding="{Binding Key, DataType=models:PresentWeatherMeta}" IsReadOnly="True"/>
+                                    <DataGridTextColumn FontFamily="{StaticResource Monospace}" Header="Text" Width="140" Binding="{Binding Text, DataType=models:PresentWeatherMeta}" IsReadOnly="False"/>
+                                    <DataGridTextColumn FontFamily="{StaticResource Monospace}" Header="Spoken" Width="1*" Binding="{Binding Spoken, DataType=models:PresentWeatherMeta}" IsReadOnly="False"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                    </TabItem>
+                    <TabItem Header="Clouds">
+                        <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+                                <Grid Grid.Row="0" ColumnDefinitions="100,10,*,10,*">
+                                    <TextBlock Grid.Column="2">Text</TextBlock>
+                                    <TextBlock Grid.Column="4">Voice</TextBlock>
+                                </Grid>
+                                <Grid Grid.Row="1" ColumnDefinitions="100,10,*,10,*">
+                                    <TextBlock Grid.Column="0" VerticalAlignment="Top" Margin="0,5,0,0">Template</TextBlock>
+                                    <controls:TemplateVariableTextBox Grid.Column="2" PlaceholderText="Text" Text="{Binding TrendCloudsTextTemplate, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                    <controls:TemplateVariableTextBox Grid.Column="4" PlaceholderText="Voice" Text="{Binding TrendCloudsVoiceTemplate, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                </Grid>
+                                <DataGrid Grid.Row="3" GridLinesVisibility="All" CanUserReorderColumns="False" CanUserResizeColumns="False" CanUserSortColumns="False" BorderThickness="1" BorderBrush="#646464" ItemsSource="{Binding TrendCloudTypes, DataType=vm:FormattingViewModel}">
+                                    <Interaction.Behaviors>
+                                        <behaviors:DataGridCellEndEditBehavior Command="{Binding CellEditEndingCommand, DataType=vm:FormattingViewModel}" DataGridName="TrendCloudTypes"/>
+                                    </Interaction.Behaviors>
+                                    <DataGrid.Styles>
+                                        <Style Selector="DataGrid:focus DataGridCell:current /template/ Grid#FocusVisual">
+                                            <Setter Property="IsVisible" Value="False" />
+                                        </Style>
+                                    </DataGrid.Styles>
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn FontFamily="{StaticResource Monospace}" Header="Acronym" Width="150" IsReadOnly="True" Binding="{Binding Acronym, DataType=models:CloudTypeMeta}"/>
+                                        <DataGridTextColumn FontFamily="{StaticResource Monospace}" Header="Text" Width="1*" Binding="{Binding Text, DataType=models:CloudTypeMeta}" IsReadOnly="False"/>
+                                        <DataGridTextColumn FontFamily="{StaticResource Monospace}" Header="Spoken" Width="1*" Binding="{Binding Spoken, DataType=models:CloudTypeMeta}" IsReadOnly="False"/>
+                                    </DataGrid.Columns>
+                                    </DataGrid>
+                        <WrapPanel Grid.Row="2" Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
+<Button
+    Theme="{StaticResource DarkVariable}"
+    ToolTip.Tip="The cloud layer groups from the METAR (e.g. &quot;SCT150 FEW200&quot;)"
+    Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}"
+    CommandParameter="{Binding $self.Content}">
+    {clouds}
+</Button>
+</WrapPanel>
                         </Grid>
-                        <Grid ColumnDefinitions="100,10,*,10,*">
-                            <TextBlock Grid.Column="0" VerticalAlignment="Center">NOSIG</TextBlock>
-                            <TextBox FontFamily="{StaticResource Monospace}" Grid.Column="2" Text="{Binding NosigTextValue, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"></TextBox>
-                            <TextBox FontFamily="{StaticResource Monospace}" Grid.Column="4" Text="{Binding NosigVoiceValue, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"></TextBox>
-                        </Grid>
-                        <Grid ColumnDefinitions="100,10,*,10,*">
-                            <TextBlock Grid.Column="0" VerticalAlignment="Center">BECMG</TextBlock>
-                            <TextBox FontFamily="{StaticResource Monospace}" Grid.Column="2" Text="{Binding BecomingTextValue, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"></TextBox>
-                            <TextBox FontFamily="{StaticResource Monospace}" Grid.Column="4" Text="{Binding BecomingVoiceValue, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"></TextBox>
-                        </Grid>
-                        <Grid ColumnDefinitions="100,10,*,10,*">
-                            <TextBlock Grid.Column="0" VerticalAlignment="Center">TEMPO</TextBlock>
-                            <TextBox FontFamily="{StaticResource Monospace}" Grid.Column="2" Text="{Binding TemporaryTextValue, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"></TextBox>
-                            <TextBox FontFamily="{StaticResource Monospace}" Grid.Column="4" Text="{Binding TemporaryVoiceValue, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"></TextBox>
-                        </Grid>
-                        <Grid ColumnDefinitions="100,10,*,10,*">
-                            <TextBlock Grid.Column="0" VerticalAlignment="Center" ToolTip.Tip="Text to print and/or say when the TREND is not available in the METAR">Not Available</TextBlock>
-                            <TextBox FontFamily="{StaticResource Monospace}" Grid.Column="2" Text="{Binding TrendNotAvailableTextValue, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"></TextBox>
-                            <TextBox FontFamily="{StaticResource Monospace}" Grid.Column="4" Text="{Binding TrendNotAvailableVoiceValue, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"></TextBox>
-                        </Grid>
-                    </StackPanel>
-                </groupBox:GroupBoxControl>
-                <groupBox:GroupBoxControl Grid.Row="1" Header="Template" Theme="{StaticResource GroupBoxClassic}">
-                    <StackPanel Orientation="Vertical" Spacing="10">
-                        <Grid ColumnDefinitions="100,10,*,10,*">
-                            <TextBlock Grid.Column="2">Text</TextBlock>
-                            <TextBlock Grid.Column="4">Voice</TextBlock>
-                        </Grid>
-                        <Grid ColumnDefinitions="100,10,*,10,*">
-                            <TextBlock Grid.Column="0" VerticalAlignment="Center">Template</TextBlock>
-                            <controls:TemplateVariableTextBox Grid.Column="2" PlaceholderText="Text" Text="{Binding TrendTemplateText, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"/>
-                            <controls:TemplateVariableTextBox Grid.Column="4" PlaceholderText="Voice" Text="{Binding TrendTemplateVoice, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"/>
-                        </Grid>
-                        <WrapPanel Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
-                            <Button
-                                Theme="{StaticResource DarkVariable}"
-                                ToolTip.Tip="This will be replaced by the trend forecast (e.g. NOSIG)."
-                                Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}"
-                                CommandParameter="{Binding $self.Content}">
-                                {Trend}
-                            </Button>
-                        </WrapPanel>
-                    </StackPanel>
-                </groupBox:GroupBoxControl>
+                    </TabItem>
+                </TabControl>
             </Grid>
 			<!--Transition Level-->
 			<Grid RowDefinitions="*" RowSpacing="10" IsVisible="{Binding SelectedFormattingOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Transition Level', FallbackValue=False}">

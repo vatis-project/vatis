@@ -13,6 +13,7 @@ using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Avalonia;
@@ -133,6 +134,22 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     private string? _trendTemplateVoice;
     private string? _trendNotAvailableText;
     private string? _trendNotAvailableVoice;
+    private string? _trendWindStandardText;
+    private string? _trendWindStandardVoice;
+    private string? _trendWindStandardGustText;
+    private string? _trendWindStandardGustVoice;
+    private string? _trendWindVariableText;
+    private string? _trendWindVariableVoice;
+    private string? _trendWindVariableGustText;
+    private string? _trendWindVariableGustVoice;
+    private string? _trendVisibilityTextTemplate;
+    private string? _trendVisibilityVoiceTemplate;
+    private string? _trendCavokText;
+    private string? _trendCavokVoice;
+    private ObservableCollection<PresentWeatherMeta>? _trendPresentWeatherTypes;
+    private ObservableCollection<CloudTypeMeta>? _trendCloudTypes;
+    private string? _trendCloudsTextTemplate;
+    private string? _trendCloudsVoiceTemplate;
     private ObservableCollection<RunwayConditionTermMeta>? _runwayConditionTerms;
     private string? _runwayConditionText;
     private string? _runwayConditionVoice;
@@ -1652,6 +1669,262 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     }
 
     /// <summary>
+    /// Gets or sets the text template for the standard wind in TEMPO and BECMG groups.
+    /// </summary>
+    public string? TrendWindStandardText
+    {
+        get
+        {
+            return _trendWindStandardText;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendWindStandardText, value);
+            _changeTracker.TrackChange(nameof(TrendWindStandardText), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the voice template for the standard wind in TEMPO and BECMG groups.
+    /// </summary>
+    public string? TrendWindStandardVoice
+    {
+        get
+        {
+            return _trendWindStandardVoice;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendWindStandardVoice, value);
+            _changeTracker.TrackChange(nameof(TrendWindStandardVoice), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the text template for the gust wind in TEMPO and BECMG groups.
+    /// </summary>
+    public string? TrendWindStandardGustText
+    {
+        get
+        {
+            return _trendWindStandardGustText;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendWindStandardGustText, value);
+            _changeTracker.TrackChange(nameof(TrendWindStandardGustText), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the voice template for the gust wind in TEMPO and BECMG groups.
+    /// </summary>
+    public string? TrendWindStandardGustVoice
+    {
+        get
+        {
+            return _trendWindStandardGustVoice;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendWindStandardGustVoice, value);
+            _changeTracker.TrackChange(nameof(TrendWindStandardGustVoice), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the text template for the variable wind in TEMPO and BECMG groups.
+    /// </summary>
+    public string? TrendWindVariableText
+    {
+        get
+        {
+            return _trendWindVariableText;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendWindVariableText, value);
+            _changeTracker.TrackChange(nameof(TrendWindVariableText), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the voice template for the variable wind in TEMPO and BECMG groups.
+    /// </summary>
+    public string? TrendWindVariableVoice
+    {
+        get
+        {
+            return _trendWindVariableVoice;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendWindVariableVoice, value);
+            _changeTracker.TrackChange(nameof(TrendWindVariableVoice), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the text template for the variable gust wind in TEMPO and BECMG groups.
+    /// </summary>
+    public string? TrendWindVariableGustText
+    {
+        get
+        {
+            return _trendWindVariableGustText;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendWindVariableGustText, value);
+            _changeTracker.TrackChange(nameof(TrendWindVariableGustText), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the voice template for the variable gust wind in TEMPO and BECMG groups.
+    /// </summary>
+    public string? TrendWindVariableGustVoice
+    {
+        get
+        {
+            return _trendWindVariableGustVoice;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendWindVariableGustVoice, value);
+            _changeTracker.TrackChange(nameof(TrendWindVariableGustVoice), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the text template for the visibility in TEMPO and BECMG groups.
+    /// </summary>
+    public string? TrendVisibilityTextTemplate
+    {
+        get
+        {
+            return _trendVisibilityTextTemplate;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendVisibilityTextTemplate, value);
+            _changeTracker.TrackChange(nameof(TrendVisibilityTextTemplate), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the voice template for the visibility in TEMPO and BECMG groups.
+    /// </summary>
+    public string? TrendVisibilityVoiceTemplate
+    {
+        get
+        {
+            return _trendVisibilityVoiceTemplate;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendVisibilityVoiceTemplate, value);
+            _changeTracker.TrackChange(nameof(TrendVisibilityVoiceTemplate), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the CAVOK text value in TEMPO and BECMG groups.
+    /// </summary>
+    public string? TrendCavokText
+    {
+        get
+        {
+            return _trendCavokText;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendCavokText, value);
+            _changeTracker.TrackChange(nameof(TrendCavokText), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the CAVOK voice value in TEMPO and BECMG groups.
+    /// </summary>
+    public string? TrendCavokVoice
+    {
+        get
+        {
+            return _trendCavokVoice;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendCavokVoice, value);
+            _changeTracker.TrackChange(nameof(TrendCavokVoice), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the editable present weather types used in TEMPO and BECMG groups.
+    /// </summary>
+    public ObservableCollection<PresentWeatherMeta>? TrendPresentWeatherTypes
+    {
+        get => _trendPresentWeatherTypes;
+        set => this.RaiseAndSetIfChanged(ref _trendPresentWeatherTypes, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the editable cloud types used in TEMPO and BECMG groups.
+    /// </summary>
+    public ObservableCollection<CloudTypeMeta>? TrendCloudTypes
+    {
+        get => _trendCloudTypes;
+        set => this.RaiseAndSetIfChanged(ref _trendCloudTypes, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the text template for the cloud layers in TEMPO and BECMG groups.
+    /// </summary>
+    public string? TrendCloudsTextTemplate
+    {
+        get
+        {
+            return _trendCloudsTextTemplate;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendCloudsTextTemplate, value);
+            _changeTracker.TrackChange(nameof(TrendCloudsTextTemplate), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the voice template for the cloud layers in TEMPO and BECMG groups.
+    /// </summary>
+    public string? TrendCloudsVoiceTemplate
+    {
+        get
+        {
+            return _trendCloudsVoiceTemplate;
+        }
+
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendCloudsVoiceTemplate, value);
+            _changeTracker.TrackChange(nameof(TrendCloudsVoiceTemplate), value);
+        }
+    }
+
+    /// <summary>
     /// Gets or sets the editable runway condition wording terms.
     /// </summary>
     public ObservableCollection<RunwayConditionTermMeta>? RunwayConditionTerms
@@ -2779,6 +3052,83 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
             SelectedStation.AtisFormat.Trend.NotAvailableVoice = TrendNotAvailableVoiceValue;
         }
 
+        var prevailingWind = SelectedStation.AtisFormat.SurfaceWind;
+        if (TrendWindStandardText != prevailingWind.Standard.Template.Text ||
+            TrendWindStandardVoice != prevailingWind.Standard.Template.Voice ||
+            TrendWindStandardGustText != prevailingWind.StandardGust.Template.Text ||
+            TrendWindStandardGustVoice != prevailingWind.StandardGust.Template.Voice ||
+            TrendWindVariableText != prevailingWind.Variable.Template.Text ||
+            TrendWindVariableVoice != prevailingWind.Variable.Template.Voice ||
+            TrendWindVariableGustText != prevailingWind.VariableGust.Template.Text ||
+            TrendWindVariableGustVoice != prevailingWind.VariableGust.Template.Voice)
+        {
+            var wind = SelectedStation.AtisFormat.Trend.SurfaceWind ??= CopyFormat(prevailingWind);
+            wind.Standard.Template.Text = TrendWindStandardText;
+            wind.Standard.Template.Voice = TrendWindStandardVoice;
+            wind.StandardGust.Template.Text = TrendWindStandardGustText;
+            wind.StandardGust.Template.Voice = TrendWindStandardGustVoice;
+            wind.Variable.Template.Text = TrendWindVariableText;
+            wind.Variable.Template.Voice = TrendWindVariableVoice;
+            wind.VariableGust.Template.Text = TrendWindVariableGustText;
+            wind.VariableGust.Template.Voice = TrendWindVariableGustVoice;
+        }
+        else if (SelectedStation.AtisFormat.Trend.SurfaceWind != null)
+        {
+            SelectedStation.AtisFormat.Trend.SurfaceWind = null;
+        }
+
+        var prevailingVisibility = SelectedStation.AtisFormat.Visibility;
+        if (TrendVisibilityTextTemplate != prevailingVisibility.Template.Text ||
+            TrendVisibilityVoiceTemplate != prevailingVisibility.Template.Voice ||
+            TrendCavokText != prevailingVisibility.CavokText ||
+            TrendCavokVoice != prevailingVisibility.CavokVoice)
+        {
+            var visibility = SelectedStation.AtisFormat.Trend.Visibility ??= CopyFormat(prevailingVisibility);
+            visibility.Template.Text = TrendVisibilityTextTemplate;
+            visibility.Template.Voice = TrendVisibilityVoiceTemplate;
+            visibility.CavokText = TrendCavokText ?? visibility.CavokText;
+            visibility.CavokVoice = TrendCavokVoice ?? visibility.CavokVoice;
+        }
+        else if (SelectedStation.AtisFormat.Trend.Visibility != null)
+        {
+            SelectedStation.AtisFormat.Trend.Visibility = null;
+        }
+
+        var prevailingWeather = SelectedStation.AtisFormat.PresentWeather;
+        var trendWeatherTypes = TrendPresentWeatherTypes?.ToDictionary(
+            x => x.Key,
+            x => new PresentWeather.WeatherDescriptorType(x.Text, x.Spoken));
+        if (trendWeatherTypes != null && !WeatherTypesEqual(prevailingWeather.PresentWeatherTypes, trendWeatherTypes))
+        {
+            var presentWeather = SelectedStation.AtisFormat.Trend.PresentWeather ??= CopyFormat(prevailingWeather);
+            presentWeather.PresentWeatherTypes = trendWeatherTypes;
+        }
+        else if (SelectedStation.AtisFormat.Trend.PresentWeather != null)
+        {
+            SelectedStation.AtisFormat.Trend.PresentWeather = null;
+        }
+
+        var prevailingClouds = SelectedStation.AtisFormat.Clouds;
+        var trendCloudTypes = TrendCloudTypes?.ToDictionary(
+            x => x.Acronym,
+            meta => new CloudType(meta.Text, meta.Spoken));
+        if (TrendCloudsTextTemplate != prevailingClouds.Template.Text ||
+            TrendCloudsVoiceTemplate != prevailingClouds.Template.Voice ||
+            (trendCloudTypes != null && !CloudTypesEqual(prevailingClouds.Types, trendCloudTypes)))
+        {
+            var clouds = SelectedStation.AtisFormat.Trend.Clouds ??= CopyFormat(prevailingClouds);
+            clouds.Template.Text = TrendCloudsTextTemplate;
+            clouds.Template.Voice = TrendCloudsVoiceTemplate;
+            if (trendCloudTypes != null)
+            {
+                clouds.Types = trendCloudTypes;
+            }
+        }
+        else if (SelectedStation.AtisFormat.Trend.Clouds != null)
+        {
+            SelectedStation.AtisFormat.Trend.Clouds = null;
+        }
+
         if (SelectedStation.AtisFormat.RunwayCondition.TextTemplate != RunwayConditionText)
         {
             SelectedStation.AtisFormat.RunwayCondition.TextTemplate = RunwayConditionText;
@@ -2969,6 +3319,7 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
             "Clouds" => [("Template", 0), ("Options", 1), ("Cloud Types", 2), ("Convective Cloud Types", 3), ("Variable Format", 4)],
             "Temperature" or "Dewpoint" or "Altimeter" => [("Template", 0), ("Variable Format", 1)],
             "Runway Condition" => [("Template", 0), ("Wording", 1)],
+            "Trend Forecast" => [("Trend", 0), ("Wind", 1), ("Visibility", 2), ("Present Weather", 3), ("Clouds", 4)],
             "Transition Level" => [("Template", 0), ("Transition Levels", 1)],
             _ => [],
         };
@@ -2986,6 +3337,35 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
                 ? match.Value.ToSerialFormat() ?? match.Value
                 : int.Parse(match.Value, CultureInfo.InvariantCulture).ToWordString());
     }
+
+    /// <summary>
+    /// Creates a deep copy of a format section so trend overrides can be edited without touching the prevailing
+    /// settings they started from.
+    /// </summary>
+    /// <typeparam name="T">The format section type.</typeparam>
+    /// <param name="value">The value to copy.</param>
+    /// <returns>The copied value.</returns>
+    private static T CopyFormat<T>(T value) =>
+        JsonSerializer.Deserialize<T>(
+            JsonSerializer.Serialize(value, SourceGenerationContext.NewDefault.Options),
+            SourceGenerationContext.NewDefault.Options)!;
+
+    /// <summary>
+    /// Compares two present weather type dictionaries regardless of their order.
+    /// </summary>
+    private static bool WeatherTypesEqual(
+        Dictionary<string, PresentWeather.WeatherDescriptorType> a,
+        Dictionary<string, PresentWeather.WeatherDescriptorType> b) =>
+        a.Count == b.Count && a.All(kvp => b.TryGetValue(kvp.Key, out var other) &&
+            other.Text == kvp.Value.Text && other.Spoken == kvp.Value.Spoken);
+
+    /// <summary>
+    /// Compares two cloud type dictionaries regardless of their order.
+    /// </summary>
+    private static bool CloudTypesEqual(
+        Dictionary<string, CloudType> a, Dictionary<string, CloudType> b) =>
+        a.Count == b.Count && a.All(kvp => b.TryGetValue(kvp.Key, out var other) &&
+            other.Text == kvp.Value.Text && other.Voice == kvp.Value.Voice);
 
     private void HandleAtisStationChanged(AtisStation? station)
     {
@@ -3132,6 +3512,7 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
         TrendTemplateVoice = station.AtisFormat.Trend.TemplateVoice;
         TrendNotAvailableTextValue = station.AtisFormat.Trend.NotAvailableText;
         TrendNotAvailableVoiceValue = station.AtisFormat.Trend.NotAvailableVoice;
+        LoadTrendConditionFields(station);
         RunwayConditionText = station.AtisFormat.RunwayCondition.TextTemplate;
         RunwayConditionVoice = station.AtisFormat.RunwayCondition.VoiceTemplate;
 
@@ -3454,6 +3835,54 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
             .ToList();
     }
 
+    /// <summary>
+    /// Loads the trend condition editor fields from the station, using the trend overrides when they are set and the
+    /// prevailing formats otherwise.
+    /// </summary>
+    /// <param name="station">The station to load from.</param>
+    private void LoadTrendConditionFields(AtisStation station)
+    {
+        var wind = station.AtisFormat.Trend.SurfaceWind ?? station.AtisFormat.SurfaceWind;
+        TrendWindStandardText = wind.Standard.Template.Text;
+        TrendWindStandardVoice = wind.Standard.Template.Voice;
+        TrendWindStandardGustText = wind.StandardGust.Template.Text;
+        TrendWindStandardGustVoice = wind.StandardGust.Template.Voice;
+        TrendWindVariableText = wind.Variable.Template.Text;
+        TrendWindVariableVoice = wind.Variable.Template.Voice;
+        TrendWindVariableGustText = wind.VariableGust.Template.Text;
+        TrendWindVariableGustVoice = wind.VariableGust.Template.Voice;
+
+        var visibility = station.AtisFormat.Trend.Visibility ?? station.AtisFormat.Visibility;
+        TrendVisibilityTextTemplate = visibility.Template.Text;
+        TrendVisibilityVoiceTemplate = visibility.Template.Voice;
+        TrendCavokText = visibility.CavokText;
+        TrendCavokVoice = visibility.CavokVoice;
+
+        var presentWeather = station.AtisFormat.Trend.PresentWeather ?? station.AtisFormat.PresentWeather;
+        TrendPresentWeatherTypes = [];
+        foreach (var kvp in presentWeather.PresentWeatherTypes.OrderBy(n => n.Key))
+        {
+            TrendPresentWeatherTypes.Add(new PresentWeatherMeta(kvp.Key, kvp.Value.Text, kvp.Value.Spoken));
+        }
+
+        // Track the initial trend present weather types.
+        _changeTracker.TrackChange(nameof(TrendPresentWeatherTypes), TrendPresentWeatherTypes?.Select(item =>
+            new PresentWeatherMeta(item.Key, item.Text, item.Spoken)).ToList());
+
+        var clouds = station.AtisFormat.Trend.Clouds ?? station.AtisFormat.Clouds;
+        TrendCloudsTextTemplate = clouds.Template.Text;
+        TrendCloudsVoiceTemplate = clouds.Template.Voice;
+        TrendCloudTypes = [];
+        foreach (var item in clouds.Types)
+        {
+            TrendCloudTypes.Add(new CloudTypeMeta(item.Key, item.Value.Voice, item.Value.Text));
+        }
+
+        // Track the initial trend cloud types.
+        _changeTracker.TrackChange(nameof(TrendCloudTypes), TrendCloudTypes?.Select(item =>
+            new CloudTypeMeta(item.Acronym, item.Spoken, item.Text)).ToList());
+    }
+
     private void HandleCellEditEnding(DataGridCellEndEditEventArgEx e)
     {
         if (e.Args.EditAction == DataGridEditAction.Commit)
@@ -3466,6 +3895,14 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
                     break;
                 case nameof(CloudTypes):
                     _changeTracker.TrackChange(nameof(CloudTypes), CloudTypes?.Select(item =>
+                        new CloudTypeMeta(item.Acronym, item.Spoken, item.Text)).ToList());
+                    break;
+                case nameof(TrendPresentWeatherTypes):
+                    _changeTracker.TrackChange(nameof(TrendPresentWeatherTypes), TrendPresentWeatherTypes?.Select(item =>
+                        new PresentWeatherMeta(item.Key, item.Text, item.Spoken)).ToList());
+                    break;
+                case nameof(TrendCloudTypes):
+                    _changeTracker.TrackChange(nameof(TrendCloudTypes), TrendCloudTypes?.Select(item =>
                         new CloudTypeMeta(item.Acronym, item.Spoken, item.Text)).ToList());
                     break;
                 case nameof(RunwayConditionTerms):
