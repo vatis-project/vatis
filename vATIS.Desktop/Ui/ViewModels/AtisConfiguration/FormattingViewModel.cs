@@ -408,7 +408,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? AtisTimeTextTemplate
     {
-        get => _atisTimeTextTemplate;
+        get
+        {
+            return _atisTimeTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _atisTimeTextTemplate, value);
@@ -421,7 +425,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? AtisTimeVoiceTemplate
     {
-        get => _atisTimeVoiceTemplate;
+        get
+        {
+            return _atisTimeVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _atisTimeVoiceTemplate, value);
@@ -1082,7 +1090,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? RvrTextTemplate
     {
-        get => _rvrTextTemplate;
+        get
+        {
+            return _rvrTextTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _rvrTextTemplate, value);
@@ -1095,7 +1107,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? RvrVoiceTemplate
     {
-        get => _rvrVoiceTemplate;
+        get
+        {
+            return _rvrVoiceTemplate;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _rvrVoiceTemplate, value);
@@ -1935,7 +1951,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     /// </summary>
     public string? TransitionLevelAirports
     {
-        get => _transitionLevelAirports;
+        get
+        {
+            return _transitionLevelAirports;
+        }
+
         set
         {
             this.RaiseAndSetIfChanged(ref _transitionLevelAirports, value);

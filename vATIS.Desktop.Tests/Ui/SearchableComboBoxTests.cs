@@ -63,7 +63,7 @@ public class SearchableComboBoxTests
 
             Assert.Equal(
                 ["WEST - SIMUL INST", "EAST - SIMUL INST AND VISUAL", "EAST - SIMUL INST"],
-                combo.Matches.Cast<AtisPreset>().Select(x => x.Name).ToArray());
+                combo.Matches.Cast<AtisPreset>().Select(x => x.Name!).ToArray());
         });
     }
 
@@ -80,7 +80,7 @@ public class SearchableComboBoxTests
             combo.SearchQuery = "EAST sim";
             Assert.Equal(
                 ["EAST - SIMUL INST AND VISUAL", "EAST - SIMUL INST"],
-                combo.Matches.Cast<AtisPreset>().Select(x => x.Name).ToArray());
+                combo.Matches.Cast<AtisPreset>().Select(x => x.Name!).ToArray());
         });
     }
 
@@ -105,7 +105,7 @@ public class SearchableComboBoxTests
 
             Assert.Equal(
                 ["27/36L - ILS", "LAND 27 START 36L"],
-                combo.Matches.Cast<AtisPreset>().Select(x => x.Name).ToArray());
+                combo.Matches.Cast<AtisPreset>().Select(x => x.Name!).ToArray());
         });
     }
 
@@ -145,7 +145,7 @@ public class SearchableComboBoxTests
         UiThread.Run(() =>
         {
             var combo = CreateCombo();
-            var selected = combo.ItemsSource.Cast<AtisPreset>().First();
+            var selected = combo.ItemsSource!.Cast<AtisPreset>().First();
             combo.SelectedItem = selected;
 
             combo.SearchQuery = "north";
@@ -167,7 +167,7 @@ public class SearchableComboBoxTests
 
             block.SearchQuery = "sim";
 
-            var runs = block.Inlines.OfType<Run>().ToArray();
+            var runs = block.Inlines!.OfType<Run>().ToArray();
             Assert.Equal(3, runs.Length);
             Assert.Equal("WEST - ", runs[0].Text);
             Assert.Equal("SIM", runs[1].Text);
@@ -186,7 +186,7 @@ public class SearchableComboBoxTests
 
             block.SearchQuery = "AA A";
 
-            var runs = block.Inlines.OfType<Run>().ToArray();
+            var runs = block.Inlines!.OfType<Run>().ToArray();
             Assert.Single(runs);
             Assert.Equal("AAAA", runs[0].Text);
         });

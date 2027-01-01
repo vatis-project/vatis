@@ -348,33 +348,63 @@ public class MainWindowViewModel : ReactiveViewModelBase, IDisposable
 
         SelectedTabIndex = 0;
 
-        // Pre-fetch the conditions for every station in a single request so they're visible before any
-        // preset is selected or the ATIS is connected.
+        // Pre-fetch the conditions for every station so they're visible before any preset is
+        // selected or the ATIS is connected. Stations with a custom METAR URL are fetched from
+        // their own source and registered for interval polling; the rest share one request.
         if (createdStations.Count > 0)
         {
-            var identifiers = createdStations.Select(x => x.Identifier)
-                .Where(id => !string.IsNullOrEmpty(id)).Select(id => id!).ToList();
-            _metarRepository.GetMetars(identifiers)
-                .ContinueWith(task =>
-                {
-                    if (task.IsFaulted || task.IsCanceled)
-                    {
-                        Log.Error(task.Exception, "Error pre-fetching METARs");
-                        return;
-                    }
+            var customStations = createdStations
+                .Where(x => !string.IsNullOrEmpty(x.Identifier) &&
+                            !string.IsNullOrWhiteSpace(x.AtisStation.CustomMetarUrl))
+                .ToList();
+            var standardStations = createdStations
+                .Where(x => !string.IsNullOrEmpty(x.Identifier) &&
+                            string.IsNullOrWhiteSpace(x.AtisStation.CustomMetarUrl))
+                .ToList();
 
-                    foreach (var (identifier, metar) in task.Result)
+            foreach (var vm in customStations)
+            {
+                _metarRepository.GetMetar(vm.Identifier!, monitor: true, triggerMessageBus: false,
+                        customUrl: vm.AtisStation.CustomMetarUrl,
+                        pollingIntervalSeconds: vm.AtisStation.MetarPollingIntervalSeconds)
+                    .ContinueWith(task =>
                     {
-                        // A profile can host several stations (e.g. arrival and departure) at the same
-                        // identifier, so apply the METAR to every matching station.
-                        foreach (var vm in createdStations.Where(x =>
-                                     string.Equals(x.Identifier, identifier, StringComparison.OrdinalIgnoreCase)))
+                        if (task.IsFaulted || task.IsCanceled || task.Result == null)
                         {
-                            vm.ApplyInitialMetar(metar);
+                            Log.Error(task.Exception, "Error pre-fetching METAR for {Station}", vm.Identifier);
+                            return;
                         }
-                    }
-                }, TaskScheduler.Default)
-                .SafeFireAndForget(onException: ex => Log.Error(ex, "Error pre-fetching METARs"));
+
+                        vm.ApplyInitialMetar(task.Result);
+                    }, TaskScheduler.Default)
+                    .SafeFireAndForget(onException: ex => Log.Error(ex, "Error pre-fetching METAR for {Station}", vm.Identifier));
+            }
+
+            if (standardStations.Count > 0)
+            {
+                var identifiers = standardStations.Select(x => x.Identifier!).ToList();
+                _metarRepository.GetMetars(identifiers)
+                    .ContinueWith(task =>
+                    {
+                        if (task.IsFaulted || task.IsCanceled)
+                        {
+                            Log.Error(task.Exception, "Error pre-fetching METARs");
+                            return;
+                        }
+
+                        foreach (var (identifier, metar) in task.Result)
+                        {
+                            // A profile can host several stations (e.g. arrival and departure) at the same
+                            // identifier, so apply the METAR to every matching station.
+                            foreach (var vm in standardStations.Where(x =>
+                                         string.Equals(x.Identifier, identifier, StringComparison.OrdinalIgnoreCase)))
+                            {
+                                vm.ApplyInitialMetar(metar);
+                            }
+                        }
+                    }, TaskScheduler.Default)
+                    .SafeFireAndForget(onException: ex => Log.Error(ex, "Error pre-fetching METARs"));
+            }
         }
     }
 

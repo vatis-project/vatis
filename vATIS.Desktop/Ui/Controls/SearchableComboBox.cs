@@ -269,7 +269,7 @@ public class SearchableComboBox : NonNavigableComboBox
 
         if (_searchBox != null)
         {
-            _searchBox.Watermark = SearchPlaceholder;
+            _searchBox.PlaceholderText = SearchPlaceholder;
         }
 
         if (_clearButton != null)
@@ -362,6 +362,7 @@ public class SearchableComboBox : NonNavigableComboBox
         if (ContainerFromIndex(Items.IndexOf(_matches[_highlightIndex])) is { } container)
         {
             container.Classes.Add("highlight");
+
             // The keyboard highlight owns the shading until the mouse moves again; the style set gates the pointer
             // hover on this class so the two never light the same list at once.
             Classes.Add("kbd-nav");

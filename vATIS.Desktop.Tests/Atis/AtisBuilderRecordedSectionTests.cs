@@ -175,7 +175,7 @@ public class AtisBuilderRecordedSectionTests
     private sealed class FakeMetarRepository : IMetarRepository
     {
         public Task<DecodedMetar?> GetMetar(string station, bool monitor = false, bool triggerMessageBus = true,
-            string? customUrl = null) => Task.FromResult<DecodedMetar?>(null);
+            string? customUrl = null, int pollingIntervalSeconds = 0) => Task.FromResult<DecodedMetar?>(null);
 
         public Task<Dictionary<string, DecodedMetar>> GetMetars(IEnumerable<string> stations, string? customUrl = null) =>
             Task.FromResult(new Dictionary<string, DecodedMetar>());
