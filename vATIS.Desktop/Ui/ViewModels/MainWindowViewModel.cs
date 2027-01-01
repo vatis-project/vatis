@@ -364,7 +364,7 @@ public class MainWindowViewModel : ReactiveViewModelBase, IDisposable
 
             foreach (var vm in customStations)
             {
-                _metarRepository.GetMetar(vm.Identifier, monitor: true, triggerMessageBus: false,
+                _metarRepository.GetMetar(vm.Identifier!, monitor: true, triggerMessageBus: false,
                         customUrl: vm.AtisStation.CustomMetarUrl,
                         pollingIntervalSeconds: vm.AtisStation.MetarPollingIntervalSeconds)
                     .ContinueWith(task =>

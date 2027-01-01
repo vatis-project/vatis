@@ -55,13 +55,16 @@ public class ListBoxSelectedItemsBehavior : Behavior<ListBox>
 
     private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (SelectedItems is not { } target || AssociatedObject is not { } list)
+        var target = SelectedItems;
+        var list = AssociatedObject as ListBox;
+        var selected = list?.SelectedItems;
+        if (target == null || selected == null)
         {
             return;
         }
 
         target.Clear();
-        foreach (var item in list.SelectedItems)
+        foreach (var item in selected)
         {
             target.Add(item);
         }
