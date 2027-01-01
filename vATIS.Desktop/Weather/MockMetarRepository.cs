@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using Vatsim.Vatis.Events;
 using Vatsim.Vatis.Events.EventBus;
 using Vatsim.Vatis.Io;
@@ -20,9 +21,14 @@ namespace Vatsim.Vatis.Weather;
 /// </summary>
 public class MockMetarRepository : IMetarRepository
 {
+    private const int DefaultUpdateIntervalSeconds = 300;
     private readonly IDownloader _downloader;
     private readonly Decoder.MetarDecoder _metarDecoder;
     private readonly string _localMetarServiceUrl = $"http://{IPAddress.Loopback}:5500/metar?id=";
+    private readonly DispatcherTimer _customUpdateTimer;
+    private readonly Dictionary<string, string> _customUrls = [];
+    private readonly Dictionary<string, int> _customIntervals = [];
+    private readonly Dictionary<string, DateTime> _lastCustomFetch = [];
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MockMetarRepository"/> class.
@@ -32,7 +38,18 @@ public class MockMetarRepository : IMetarRepository
     {
         _downloader = downloader;
         _metarDecoder = new Decoder.MetarDecoder();
+
+        // Mirror the real repository: stations with a custom URL poll at their own interval,
+        // and the timer ticks at the shortest interval in use.
+        _customUpdateTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(DefaultUpdateIntervalSeconds) };
+        _customUpdateTimer.Tick += async (_, _) => { await UpdateCustomAsync(); };
+        _customUpdateTimer.Start();
     }
+
+    /// <summary>
+    /// Gets the interval of the timer that polls custom METAR sources.
+    /// </summary>
+    internal TimeSpan CustomUpdateTimerInterval => _customUpdateTimer.Interval;
 
     /// <inheritdoc />
     public async Task<DecodedMetar?> GetMetar(string station, bool monitor = false, bool triggerMessageBus = true,
@@ -40,6 +57,16 @@ public class MockMetarRepository : IMetarRepository
     {
         if (!string.IsNullOrWhiteSpace(customUrl))
         {
+            if (monitor)
+            {
+                _customUrls[station] = customUrl.Trim();
+                _customIntervals[station] = pollingIntervalSeconds > 0
+                    ? pollingIntervalSeconds
+                    : DefaultUpdateIntervalSeconds;
+                _lastCustomFetch[station] = DateTime.UtcNow;
+                RefreshCustomTimerInterval();
+            }
+
             var customMetar = await FetchCustomMetarAsync(station, customUrl.Trim());
             if (customMetar != null)
             {
@@ -102,7 +129,70 @@ public class MockMetarRepository : IMetarRepository
     /// <inheritdoc />
     public void RemoveMetar(string station)
     {
-        // Ignore
+        _customUrls.Remove(station);
+        _customIntervals.Remove(station);
+        _lastCustomFetch.Remove(station);
+        RefreshCustomTimerInterval();
+    }
+
+    /// <summary>
+    /// Determines whether the custom METAR for <paramref name="station"/> is due for a fetch at
+    /// <paramref name="now"/>, based on the station's configured polling interval and last fetch time.
+    /// </summary>
+    /// <param name="station">The station identifier.</param>
+    /// <param name="now">The current time, compared against the station's last fetch time.</param>
+    /// <returns>
+    /// true if the station is monitored with a custom URL and its polling interval has elapsed; otherwise false.
+    /// </returns>
+    internal bool ShouldFetchCustomMetar(string station, DateTime now)
+    {
+        if (!_customUrls.ContainsKey(station))
+        {
+            return false;
+        }
+
+        var interval = _customIntervals.TryGetValue(station, out var seconds) ? seconds : DefaultUpdateIntervalSeconds;
+        return (now - _lastCustomFetch.GetValueOrDefault(station)).TotalSeconds >= interval;
+    }
+
+    private async Task UpdateCustomAsync()
+    {
+        var now = DateTime.UtcNow;
+        foreach (var (station, url) in _customUrls)
+        {
+            if (!ShouldFetchCustomMetar(station, now))
+            {
+                continue;
+            }
+
+            _lastCustomFetch[station] = now;
+            var metar = await FetchCustomMetarAsync(station, url);
+            if (metar != null)
+            {
+                EventBus.Instance.Publish(new MetarReceived(metar));
+            }
+            else
+            {
+                // Custom source unavailable, fall back to the local mock service.
+                var fallback = await _downloader.DownloadStringAsync(_localMetarServiceUrl + station);
+                if (!string.IsNullOrEmpty(fallback))
+                {
+                    var decoded = _metarDecoder.ParseNotStrict(fallback);
+                    EventBus.Instance.Publish(new MetarReceived(decoded));
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Sets the custom timer to the shortest polling interval currently in use.
+    /// </summary>
+    private void RefreshCustomTimerInterval()
+    {
+        var interval = _customIntervals.Count == 0
+            ? DefaultUpdateIntervalSeconds
+            : _customIntervals.Values.Min();
+        _customUpdateTimer.Interval = TimeSpan.FromSeconds(interval);
     }
 
     private async Task<DecodedMetar?> FetchCustomMetarAsync(string station, string urlTemplate)
