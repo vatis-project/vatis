@@ -23,6 +23,12 @@ public class Clouds : BaseFormat
     }
 
     /// <summary>
+    /// Gets or sets the separator placed between cloud layers in the text ATIS. Use a line break to put each
+    /// layer on its own line.
+    /// </summary>
+    public string TextLayerSeparator { get; set; } = " ";
+
+    /// <summary>
     /// Gets or sets a value indicating whether to identify the ceiling layer.
     /// </summary>
     public bool IdentifyCeilingLayer { get; set; } = true;
