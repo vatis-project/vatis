@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 ### Added
+- Added a text layer separator to the cloud formatting, so each cloud layer can be placed on its own line in the text ATIS (set the separator to a line break) or with a custom separator. The voice ATIS is unchanged.
 - Added custom formats for TEMPO and BECMG groups in the Trend Forecast settings. Wind, visibility, present weather and clouds each get their own tab; editing a value there gives TEMPO and BECMG groups their own format for that section, starting from a copy of the prevailing one, while the section keeps following the prevailing format until it is edited.
 - Added a per-station `MetarPollingIntervalSeconds` option on ATIS stations with a custom (third-party) METAR URL, so each station can poll its feed at its own rate.
 - Added fetching and display of the station's METAR as soon as the ATIS station is opened, so the prevailing conditions are visible before a preset is selected and the ATIS is connected. It refreshes automatically every five minutes while the ATIS is disconnected.

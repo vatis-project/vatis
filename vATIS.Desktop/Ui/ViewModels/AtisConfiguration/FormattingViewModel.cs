@@ -85,6 +85,9 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     private string? _recentWeatherVoiceTemplate;
     private string? _cloudsTextTemplate;
     private string? _cloudsVoiceTemplate;
+    private string _cloudsTextLayerSeparator = " ";
+    private string _cloudsTextLayerSeparatorOption = "Default (Space)";
+    private string _cloudsTextLayerSeparatorCustom = string.Empty;
     private string? _temperatureTextTemplate;
     private string? _temperatureVoiceTemplate;
     private string? _dewpointTextTemplate;
@@ -150,6 +153,9 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     private ObservableCollection<CloudTypeMeta>? _trendCloudTypes;
     private string? _trendCloudsTextTemplate;
     private string? _trendCloudsVoiceTemplate;
+    private string _trendCloudsTextLayerSeparator = " ";
+    private string _trendCloudsTextLayerSeparatorOption = "Default (Space)";
+    private string _trendCloudsTextLayerSeparatorCustom = string.Empty;
     private ObservableCollection<RunwayConditionTermMeta>? _runwayConditionTerms;
     private string? _runwayConditionText;
     private string? _runwayConditionVoice;
@@ -876,6 +882,88 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
         {
             this.RaiseAndSetIfChanged(ref _cloudsVoiceTemplate, value);
             _changeTracker.TrackChange(nameof(CloudsVoiceTemplate), value);
+        }
+    }
+
+    /// <summary>
+    /// The separator choices offered by the layer separator drop-downs.
+    /// </summary>
+    public IReadOnlyList<string> LayerSeparatorOptions { get; } = ["Default (Space)", "Line break", "Custom"];
+
+    /// <summary>
+    /// Maps a drop-down choice to the separator it stands for.
+    /// </summary>
+    private static string? SeparatorForOption(string option, string defaultSeparator, string custom) => option switch
+    {
+        "Default (Space)" => defaultSeparator,
+        "Line break" => "\n",
+        "Custom" => custom,
+        _ => null,
+    };
+
+    /// <summary>
+    /// Describes a separator value as a drop-down choice and, when custom, as free text.
+    /// </summary>
+    private static (string Option, string Custom) DescribeLayerSeparator(string separator, string defaultSeparator)
+    {
+        if (separator == defaultSeparator)
+        {
+            return ("Default (Space)", string.Empty);
+        }
+
+        if (separator == "\n")
+        {
+            return ("Line break", string.Empty);
+        }
+
+        return ("Custom", separator);
+    }
+
+    /// <summary>
+    /// Gets or sets the separator placed between cloud layers in the text ATIS.
+    /// </summary>
+    public string CloudsTextLayerSeparator
+    {
+        get => _cloudsTextLayerSeparator;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _cloudsTextLayerSeparator, value);
+            _changeTracker.TrackChange(nameof(CloudsTextLayerSeparator), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the drop-down choice describing the text layer separator.
+    /// </summary>
+    public string CloudsTextLayerSeparatorOption
+    {
+        get => _cloudsTextLayerSeparatorOption;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _cloudsTextLayerSeparatorOption, value);
+
+            var separator = SeparatorForOption(value, " ", CloudsTextLayerSeparatorCustom);
+            if (separator != null)
+            {
+                CloudsTextLayerSeparator = separator;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the free-text layer separator shown when the choice is Custom.
+    /// </summary>
+    public string CloudsTextLayerSeparatorCustom
+    {
+        get => _cloudsTextLayerSeparatorCustom;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _cloudsTextLayerSeparatorCustom, value);
+
+            if (CloudsTextLayerSeparatorOption == "Custom")
+            {
+                CloudsTextLayerSeparator = value;
+            }
         }
     }
 
@@ -1925,6 +2013,54 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
     }
 
     /// <summary>
+    /// Gets or sets the separator placed between cloud layers in the text ATIS of TEMPO and BECMG groups.
+    /// </summary>
+    public string TrendCloudsTextLayerSeparator
+    {
+        get => _trendCloudsTextLayerSeparator;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendCloudsTextLayerSeparator, value);
+            _changeTracker.TrackChange(nameof(TrendCloudsTextLayerSeparator), value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the drop-down choice describing the text layer separator of TEMPO and BECMG groups.
+    /// </summary>
+    public string TrendCloudsTextLayerSeparatorOption
+    {
+        get => _trendCloudsTextLayerSeparatorOption;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendCloudsTextLayerSeparatorOption, value);
+
+            var separator = SeparatorForOption(value, " ", TrendCloudsTextLayerSeparatorCustom);
+            if (separator != null)
+            {
+                TrendCloudsTextLayerSeparator = separator;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the free-text text layer separator shown when the choice is Custom.
+    /// </summary>
+    public string TrendCloudsTextLayerSeparatorCustom
+    {
+        get => _trendCloudsTextLayerSeparatorCustom;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _trendCloudsTextLayerSeparatorCustom, value);
+
+            if (TrendCloudsTextLayerSeparatorOption == "Custom")
+            {
+                TrendCloudsTextLayerSeparator = value;
+            }
+        }
+    }
+
+    /// <summary>
     /// Gets or sets the editable runway condition wording terms.
     /// </summary>
     public ObservableCollection<RunwayConditionTermMeta>? RunwayConditionTerms
@@ -2690,6 +2826,11 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
             SelectedStation.AtisFormat.Clouds.Template.Voice = CloudsVoiceTemplate;
         }
 
+        if (SelectedStation.AtisFormat.Clouds.TextLayerSeparator != CloudsTextLayerSeparator)
+        {
+            SelectedStation.AtisFormat.Clouds.TextLayerSeparator = CloudsTextLayerSeparator;
+        }
+
         if (SelectedStation.AtisFormat.Temperature.Template.Text != TemperatureTextTemplate)
         {
             SelectedStation.AtisFormat.Temperature.Template.Text = TemperatureTextTemplate;
@@ -3114,11 +3255,13 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
             meta => new CloudType(meta.Text, meta.Spoken));
         if (TrendCloudsTextTemplate != prevailingClouds.Template.Text ||
             TrendCloudsVoiceTemplate != prevailingClouds.Template.Voice ||
+            TrendCloudsTextLayerSeparator != prevailingClouds.TextLayerSeparator ||
             (trendCloudTypes != null && !CloudTypesEqual(prevailingClouds.Types, trendCloudTypes)))
         {
             var clouds = SelectedStation.AtisFormat.Trend.Clouds ??= CopyFormat(prevailingClouds);
             clouds.Template.Text = TrendCloudsTextTemplate;
             clouds.Template.Voice = TrendCloudsVoiceTemplate;
+            clouds.TextLayerSeparator = TrendCloudsTextLayerSeparator;
             if (trendCloudTypes != null)
             {
                 clouds.Types = trendCloudTypes;
@@ -3241,6 +3384,17 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
         if (_sessionManager.CurrentProfile != null)
         {
             _profileRepository.Save(_sessionManager.CurrentProfile);
+        }
+
+        // The free-text separator box only matters while Custom is selected; clear it once the choice is saved.
+        if (CloudsTextLayerSeparatorOption != "Custom")
+        {
+            CloudsTextLayerSeparatorCustom = string.Empty;
+        }
+
+        if (TrendCloudsTextLayerSeparatorOption != "Custom")
+        {
+            TrendCloudsTextLayerSeparatorCustom = string.Empty;
         }
 
         hasErrors = false;
@@ -3445,6 +3599,9 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
         RecentWeatherTextTemplate = station.AtisFormat.RecentWeather.Template.Text;
         CloudsTextTemplate = station.AtisFormat.Clouds.Template.Text;
         CloudsVoiceTemplate = station.AtisFormat.Clouds.Template.Voice;
+        CloudsTextLayerSeparator = station.AtisFormat.Clouds.TextLayerSeparator;
+        (CloudsTextLayerSeparatorOption, CloudsTextLayerSeparatorCustom) =
+            DescribeLayerSeparator(CloudsTextLayerSeparator, " ");
         TemperatureTextTemplate = station.AtisFormat.Temperature.Template.Text;
         TemperatureVoiceTemplate = station.AtisFormat.Temperature.Template.Voice;
         DewpointTextTemplate = station.AtisFormat.Dewpoint.Template.Text;
@@ -3872,6 +4029,9 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
         var clouds = station.AtisFormat.Trend.Clouds ?? station.AtisFormat.Clouds;
         TrendCloudsTextTemplate = clouds.Template.Text;
         TrendCloudsVoiceTemplate = clouds.Template.Voice;
+        TrendCloudsTextLayerSeparator = clouds.TextLayerSeparator;
+        (TrendCloudsTextLayerSeparatorOption, TrendCloudsTextLayerSeparatorCustom) =
+            DescribeLayerSeparator(TrendCloudsTextLayerSeparator, " ");
         TrendCloudTypes = [];
         foreach (var item in clouds.Types)
         {
@@ -3980,6 +4140,14 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
                 return;
             }
 
+            if (focusedElement is Visual focusedCloudVisual &&
+                (focusedCloudVisual as DataGrid ?? focusedCloudVisual.FindAncestorOfType<DataGrid>()) is
+                { Name: "CloudTypes" or "TrendCloudTypes" } cloudGrid)
+            {
+                InsertIntoCloudTypeCell(cloudGrid, variable);
+                return;
+            }
+
             if (variable?.Replace("__", "_") == QfeElevationToken &&
                 focusedElement is TemplateVariableTextBox or TextArea)
             {
@@ -4065,6 +4233,37 @@ public class FormattingViewModel : ReactiveViewModelBase, IDisposable
 
         var header = column.Header as string;
         if (header is not ("Text" or "Voice") || (token == VisibilityFormatRule.RawToken && header == "Voice"))
+        {
+            return;
+        }
+
+        if (column.GetCellContent(grid.SelectedItem) is not TextBox)
+        {
+            grid.BeginEdit();
+        }
+
+        if (column.GetCellContent(grid.SelectedItem) is not TextBox editor)
+        {
+            return;
+        }
+
+        var text = editor.Text ?? string.Empty;
+        var start = Math.Min(editor.SelectionStart, editor.SelectionEnd);
+        var end = Math.Max(editor.SelectionStart, editor.SelectionEnd);
+        editor.Text = text[..start] + token + text[end..];
+        editor.CaretIndex = start + token.Length;
+        editor.Focus();
+    }
+
+    // Appends a cloud variable to the Text or Spoken cell being edited in the cloud types grid.
+    private void InsertIntoCloudTypeCell(DataGrid grid, string? token)
+    {
+        if (string.IsNullOrEmpty(token) || grid.SelectedItem == null || grid.CurrentColumn is not { } column)
+        {
+            return;
+        }
+
+        if (column.Header as string is not ("Text" or "Spoken"))
         {
             return;
         }

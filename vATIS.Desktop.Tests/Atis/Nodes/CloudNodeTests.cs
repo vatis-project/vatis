@@ -33,6 +33,17 @@ public class CloudNodeTests
         Assert.Equal("FEW030", node.TextAtis);
     }
 
+    [Fact]
+    public void LayerSeparator_PlacesEachLayerOnItsOwnLine()
+    {
+        var station = new AtisStation { Identifier = "EPWA", Name = "EPWA" };
+        station.AtisFormat.Clouds.TextLayerSeparator = "\n";
+        var node = new CloudNode { Station = station };
+        node.Parse(new MetarDecoder().ParseNotStrict("EPWA 011650Z 25009KT 9999 FEW030 SCT040 05/02 Q1015"));
+        Assert.Equal("FEW030\nSCT040", node.TextAtis);
+        Assert.Contains(", ", node.VoiceAtis);
+    }
+
     private static CloudNode ParseWith(string clouds, string voiceTemplate)
     {
         var station = new AtisStation { Identifier = "EPWA", Name = "EPWA" };

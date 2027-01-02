@@ -905,6 +905,16 @@
                                 </StackPanel>
                             </StackPanel>
                             <StackPanel Spacing="6">
+                                <TextBlock FontWeight="SemiBold" Text="Layer separator"/>
+                                <Grid Margin="15,0,0,0" ColumnDefinitions="Auto,10,*,10,*">
+                                    <TextBlock Grid.Column="0" VerticalAlignment="Center" ToolTip.Tip="The separator placed between cloud layers in the text ATIS." Text="Separator:"/>
+                                    <Grid Grid.Column="2" ColumnDefinitions="200,10,*">
+                                        <ComboBox Classes="Dark" ItemsSource="{Binding LayerSeparatorOptions, DataType=vm:FormattingViewModel}" SelectedItem="{Binding CloudsTextLayerSeparatorOption, DataType=vm:FormattingViewModel}"/>
+                                        <TextBox Grid.Column="2" IsVisible="{Binding CloudsTextLayerSeparatorOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Custom'}" Text="{Binding CloudsTextLayerSeparatorCustom, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"/>
+                                    </Grid>
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Spacing="6">
                                 <TextBlock FontWeight="SemiBold" Text="Undetermined height (///)"/>
                                 <Grid Margin="15,0,0,0" ColumnDefinitions="170,10,*,20,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
                                     <TextBlock Grid.Row="0" Grid.Column="2" Opacity="0.7" Text="Text ATIS"/>
@@ -920,7 +930,7 @@
                         </StackPanel>
                     </TabItem>
 					<TabItem Header="Cloud Types">
-						<Grid RowDefinitions="Auto,*" RowSpacing="10">
+						<Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
 							<Button Grid.Row="0" HorizontalAlignment="Right" Theme="{StaticResource Dark}" Content="Template variables">
 								<Button.Flyout>
 									<Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="variables">
@@ -939,7 +949,14 @@
 									</Flyout>
 								</Button.Flyout>
 							</Button>
-	<DataGrid Grid.Row="1" GridLinesVisibility="All" CanUserReorderColumns="False" CanUserResizeColumns="False" CanUserSortColumns="False" BorderThickness="1" BorderBrush="#646464" ItemsSource="{Binding CloudTypes, DataType=vm:FormattingViewModel}">
+							<WrapPanel Grid.Row="1" Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
+							<Button Theme="{StaticResource DarkVariable}" ToolTip.Tip="Cloud base height. Replaced with the undetermined text when the height is ///." Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}" CommandParameter="{Binding $self.Content}">{altitude}</Button>
+							<Button Theme="{StaticResource DarkVariable}" ToolTip.Tip="Text ATIS only. Height zero-padded to N digits, for example {altitude:2} gives 03 for 300 ft." Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}" CommandParameter="{Binding $self.Content}">{altitude:N}</Button>
+							<Button Theme="{StaticResource DarkVariable}" ToolTip.Tip="CB or TCU type, if reported. Spoken form is set in Convective Cloud Types." Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}" CommandParameter="{Binding $self.Content}">{convective}</Button>
+							<Button Theme="{StaticResource DarkVariable}" ToolTip.Tip="Undetermined (UND) row only. The layer amount, such as FEW or BKN." Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}" CommandParameter="{Binding $self.Content}">{amount}</Button>
+							<Button Theme="{StaticResource DarkVariable}" ToolTip.Tip="&quot;feet&quot; when the height is known, and empty when it is ///, so the unit is dropped with the height." Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}" CommandParameter="{Binding $self.Content}">{feet}</Button>
+						</WrapPanel>
+<DataGrid Grid.Row="2" GridLinesVisibility="All" CanUserReorderColumns="False" CanUserResizeColumns="False" CanUserSortColumns="False" BorderThickness="1" BorderBrush="#646464" ItemsSource="{Binding CloudTypes, DataType=vm:FormattingViewModel}">
 								<Interaction.Behaviors>
 									<behaviors:DataGridCellEndEditBehavior Command="{Binding CellEditEndingCommand, DataType=vm:FormattingViewModel}" DataGridName="CloudTypes"/>
 								</Interaction.Behaviors>
@@ -1759,17 +1776,40 @@
                             </DataGrid>
                     </TabItem>
                     <TabItem Header="Clouds">
-                        <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" RowSpacing="10">
                                 <Grid Grid.Row="0" ColumnDefinitions="100,10,*,10,*">
                                     <TextBlock Grid.Column="2">Text</TextBlock>
                                     <TextBlock Grid.Column="4">Voice</TextBlock>
                                 </Grid>
-                                <Grid Grid.Row="1" ColumnDefinitions="100,10,*,10,*">
+                                <Grid Grid.Row="1" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnDefinitions="100,10,*,10,*">
                                     <TextBlock Grid.Column="0" VerticalAlignment="Top" Margin="0,5,0,0">Template</TextBlock>
                                     <controls:TemplateVariableTextBox Grid.Column="2" PlaceholderText="Text" Text="{Binding TrendCloudsTextTemplate, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
                                     <controls:TemplateVariableTextBox Grid.Column="4" PlaceholderText="Voice" Text="{Binding TrendCloudsVoiceTemplate, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" Theme="{StaticResource DarkTextBox}"/>
+                                    <WrapPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
+                                        <Button
+                                            Theme="{StaticResource DarkVariable}"
+                                            ToolTip.Tip="The cloud layer groups from the METAR (e.g. &quot;SCT150 FEW200&quot;)"
+                                            Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}"
+                                            CommandParameter="{Binding $self.Content}">
+                                            {clouds}
+                                        </Button>
+                                    </WrapPanel>
                                 </Grid>
-                                <DataGrid Grid.Row="3" GridLinesVisibility="All" CanUserReorderColumns="False" CanUserResizeColumns="False" CanUserSortColumns="False" BorderThickness="1" BorderBrush="#646464" ItemsSource="{Binding TrendCloudTypes, DataType=vm:FormattingViewModel}">
+                                <Grid Grid.Row="3" ColumnDefinitions="100,10,*,10,*">
+                                    <TextBlock Grid.Column="0" VerticalAlignment="Center" ToolTip.Tip="The separator placed between cloud layers in the text ATIS.">Layer sep</TextBlock>
+                                    <Grid Grid.Column="2" ColumnDefinitions="200,10,*">
+                                        <ComboBox Classes="Dark" ItemsSource="{Binding LayerSeparatorOptions, DataType=vm:FormattingViewModel}" SelectedItem="{Binding TrendCloudsTextLayerSeparatorOption, DataType=vm:FormattingViewModel}"/>
+                                        <TextBox Grid.Column="2" IsVisible="{Binding TrendCloudsTextLayerSeparatorOption, DataType=vm:FormattingViewModel, Converter={StaticResource StringToBoolConverter}, ConverterParameter='Custom'}" Text="{Binding TrendCloudsTextLayerSeparatorCustom, DataType=vm:FormattingViewModel}" Theme="{StaticResource DarkTextBox}"/>
+                                    </Grid>
+                                </Grid>
+                                                                <WrapPanel Grid.Row="6" Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
+                                	<Button Theme="{StaticResource DarkVariable}" ToolTip.Tip="Cloud base height. Replaced with the undetermined text when the height is ///." Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}" CommandParameter="{Binding $self.Content}">{altitude}</Button>
+                                	<Button Theme="{StaticResource DarkVariable}" ToolTip.Tip="Text ATIS only. Height zero-padded to N digits, for example {altitude:2} gives 03 for 300 ft." Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}" CommandParameter="{Binding $self.Content}">{altitude:N}</Button>
+                                	<Button Theme="{StaticResource DarkVariable}" ToolTip.Tip="CB or TCU type, if reported. Spoken form is set in Convective Cloud Types." Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}" CommandParameter="{Binding $self.Content}">{convective}</Button>
+                                	<Button Theme="{StaticResource DarkVariable}" ToolTip.Tip="Undetermined (UND) row only. The layer amount, such as FEW or BKN." Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}" CommandParameter="{Binding $self.Content}">{amount}</Button>
+                                	<Button Theme="{StaticResource DarkVariable}" ToolTip.Tip="&quot;feet&quot; when the height is known, and empty when it is ///, so the unit is dropped with the height." Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}" CommandParameter="{Binding $self.Content}">{feet}</Button>
+                                </WrapPanel>
+<DataGrid Grid.Row="5" GridLinesVisibility="All" CanUserReorderColumns="False" CanUserResizeColumns="False" CanUserSortColumns="False" BorderThickness="1" BorderBrush="#646464" ItemsSource="{Binding TrendCloudTypes, DataType=vm:FormattingViewModel}">
                                     <Interaction.Behaviors>
                                         <behaviors:DataGridCellEndEditBehavior Command="{Binding CellEditEndingCommand, DataType=vm:FormattingViewModel}" DataGridName="TrendCloudTypes"/>
                                     </Interaction.Behaviors>
@@ -1784,15 +1824,6 @@
                                         <DataGridTextColumn FontFamily="{StaticResource Monospace}" Header="Spoken" Width="1*" Binding="{Binding Spoken, DataType=models:CloudTypeMeta}" IsReadOnly="False"/>
                                     </DataGrid.Columns>
                                     </DataGrid>
-                        <WrapPanel Grid.Row="2" Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
-<Button
-    Theme="{StaticResource DarkVariable}"
-    ToolTip.Tip="The cloud layer groups from the METAR (e.g. &quot;SCT150 FEW200&quot;)"
-    Command="{Binding TemplateVariableClicked, DataType=vm:FormattingViewModel}"
-    CommandParameter="{Binding $self.Content}">
-    {clouds}
-</Button>
-</WrapPanel>
                         </Grid>
                     </TabItem>
                 </TabControl>

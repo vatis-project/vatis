@@ -136,7 +136,8 @@ public class CloudNode : BaseNode<CloudLayer>
         if (textTemplate != null)
         {
             TextAtis = textAtis.Count > 0
-                ? Regex.Replace(textTemplate, "{clouds}", string.Join(" ", textAtis).Trim(' '),
+                ? Regex.Replace(textTemplate, "{clouds}",
+                    string.Join(Station.AtisFormat.Clouds.TextLayerSeparator, textAtis).Trim(' '),
                     RegexOptions.IgnoreCase)
                 : string.Empty;
         }
