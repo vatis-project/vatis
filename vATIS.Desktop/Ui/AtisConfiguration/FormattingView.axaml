@@ -558,7 +558,7 @@
 				<TabControl Classes="Pages" SelectedIndex="{Binding SelectedFormattingPage, DataType=vm:FormattingViewModel, Mode=OneWay}">
 					<TabItem Header="Template">
 						<groupBox:GroupBoxControl Theme="{StaticResource GroupBoxSection}">
-							<Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="10">
+							<Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
 								<Grid RowDefinitions="Auto,Auto" Grid.Row="0">
 									<TextBlock Text="Text:" VerticalAlignment="Center"/>
 									<controls:TemplateVariableTextBox Grid.Row="1" Text="{Binding VisibilityTextTemplate, DataType=vm:FormattingViewModel}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="80" MaxHeight="180" Theme="{StaticResource DarkTextBox}"/>
@@ -576,7 +576,6 @@
 										{visibility}
 									</Button>
 								</WrapPanel>
-								<TextBlock Grid.Row="3" TextWrapping="Wrap" Opacity="0.8" IsVisible="{Binding !SelectedStation.IsFaaAtis, DataType=vm:FormattingViewModel, FallbackValue=False}" Text="CAVOK does not use the template. Its text and voice are set in the CAVOK fields on the ICAO Formatting tab."/>
 							</Grid>
 						</groupBox:GroupBoxControl>
 					</TabItem>
